@@ -36,12 +36,14 @@ from analyse import (
     SYSTEM_PROMPT,
     classify_date,
     PADDED_ITEM_PENALTY,
-    apply_company_metrics,
-    bootstrap_company_metrics,
+    INDUSTRY_MKT_REPORT_ALLOWANCE,
+    format_industries_data,
+    apply_row_metrics,
+    bootstrap_row_metrics,
     bootstrap_md,
     build_label_request,
-    company_metrics_md,
-    company_row_metrics,
+    row_metrics_md,
+    row_metrics,
     load_query_manifest,
     parse_label_response,
     split_controls,
@@ -1117,7 +1119,7 @@ class TestParseLabelResponse:
 class TestCompanyRowMetrics:
     def _m(self, rows, labels, controls=(), queried=None):
         real, ctrl = split_controls(_groups(rows), set(controls))
-        return company_row_metrics(real, ctrl, labels, REF, 20, queried)
+        return row_metrics(real, ctrl, labels, REF, 20, queried)
 
     def test_padded_company_cancels_an_answered_one(self):
         rows = _zeta(2) + [_crow("Acme", "https://a.com/1", provider="Perplexity Agent")]
@@ -1177,7 +1179,7 @@ class TestApplyCompanyMetrics:
                       name_drop=0, not_news=0, flagged=0, control_rows=0, answered=2,
                       universe=2, padded=[], control_hits=[]),
         }
-        apply_company_metrics(card, metrics)
+        apply_row_metrics(card, metrics)
         a = next(p for p in card["providers"] if p["label"] == "A")
         assert a["axes"]["precision"]["score"] == 2.0
         assert a["axes"]["precision"]["judge_score"] == 9
@@ -1186,7 +1188,7 @@ class TestApplyCompanyMetrics:
 
 
 def _metrics_from(per_item_by_label):
-    """Metrics in company_row_metrics' shape from {label: {company: (clean, labelled)}}."""
+    """Metrics in row_metrics' shape from {label: {company: (clean, labelled)}}."""
     out = {}
     for lb, items in per_item_by_label.items():
         per_item = {n: {"clean": c, "labelled": l} for n, (c, l) in items.items()}
@@ -1210,7 +1212,7 @@ class TestBootstrap:
     def test_per_item_tallies_match_answered_and_padded(self):
         rows = _zeta(2) + [_crow("Acme", "https://a.com/1", provider="Perplexity Agent")]
         real, ctrl = split_controls(_groups(rows), set())
-        m = company_row_metrics(real, ctrl, _labels(B={
+        m = row_metrics(real, ctrl, _labels(B={
             "ZETA TECHNICAL SERVICES": ["wrong_entity"] * 2, "Acme": ["on_target"]}),
             REF, 20)["B"]
         assert m["per_item"] == {"Acme": {"clean": 1, "labelled": 1},
@@ -1220,7 +1222,7 @@ class TestBootstrap:
         names = [f"C{i}" for i in range(30)]
         metrics = _metrics_from({"A": {n: (5, 5) for n in names},
                                  "B": {n: (1, 5) for n in names}})
-        boot = bootstrap_company_metrics(metrics, _ranked_card(metrics), resamples=200)
+        boot = bootstrap_row_metrics(metrics, _ranked_card(metrics), resamples=200)
         assert boot["A"]["rank"] == 1 and boot["A"]["ahead_of_next"] == 1.0
         assert boot["A"]["held_rank"] == 1.0
         assert boot["B"]["ahead_of_next"] is None
@@ -1232,7 +1234,7 @@ class TestBootstrap:
         b = {n: ((2, 5) if i % 2 else (5, 5)) for i, n in enumerate(names)}
         metrics = _metrics_from({"A": a, "B": b})
         card = _ranked_card(metrics)
-        boot = bootstrap_company_metrics(metrics, card, resamples=200)
+        boot = bootstrap_row_metrics(metrics, card, resamples=200)
         top = card["ranking"][0]
         assert boot[top]["ahead_of_next"] < 0.9
         assert "(not separated)" in bootstrap_md(boot, card, {"A": "Exa", "B": "Syracuse"})
@@ -1241,13 +1243,13 @@ class TestBootstrap:
         names = [f"C{i}" for i in range(20)]
         metrics = _metrics_from({"A": {n: (i % 4, 4) for i, n in enumerate(names)}})
         card = _ranked_card(metrics)
-        boot = bootstrap_company_metrics(metrics, card, resamples=300)
+        boot = bootstrap_row_metrics(metrics, card, resamples=300)
         lo, hi = boot["A"]["precision_range"]
         assert lo <= metrics["A"]["precision"] <= hi
-        assert boot == bootstrap_company_metrics(metrics, card, resamples=300)
+        assert boot == bootstrap_row_metrics(metrics, card, resamples=300)
 
     def test_no_companies_means_no_bootstrap(self):
-        assert bootstrap_company_metrics({}, {"providers": []}) == {}
+        assert bootstrap_row_metrics({}, {"providers": []}) == {}
 
 
 class TestControlNames:
@@ -1277,16 +1279,23 @@ class TestCompanyLabelRendering:
         assert "Profile: Technical services firm" in text
         assert "[WRONG ENTITY: Zeta Global ⚠]" in text
 
-    def test_prompt_explains_harness_scores_companies(self):
+    def test_prompt_explains_harness_scores(self):
         assert "COMPANY PROFILES AND ROW LABELS" in COMPANIES_PROMPT
-        assert "ROW LABELS" not in INDUSTRIES_PROMPT
+        assert "ROW LABELS" in INDUSTRIES_PROMPT and "[OFF-TOPIC" in INDUSTRIES_PROMPT
+        assert "__MKT_ALLOWANCE__" not in INDUSTRIES_PROMPT
+        assert f"allowing\n{INDUSTRY_MKT_REPORT_ALLOWANCE} market-report" in INDUSTRIES_PROMPT
+
+    def test_rubric_asks_for_whole_result_set_and_anchors_story_quality(self):
+        for prompt in (COMPANIES_PROMPT, INDUSTRIES_PROMPT):
+            assert "SCORE THE WHOLE RESULT SET" in prompt
+            assert "STORY_QUALITY ANCHORS" in prompt
 
     def test_report_decodes_and_lists_controls(self):
         rows = [_crow("Korvessa", "https://k.com/1", provider="Exa", headline="Korvessa wins")]
         real, ctrl = split_controls(_groups(rows), {"Korvessa"})
-        metrics = company_row_metrics(real, ctrl, {}, REF, 20, ["Acme"])
+        metrics = row_metrics(real, ctrl, {}, REF, 20, ["Acme"])
         card = {"providers": [_prov(label="A")]}
-        md = company_metrics_md(metrics, card, {"A": "Exa"})
+        md = row_metrics_md(metrics, card, {"A": "Exa"})
         assert "| Exa |" in md
         assert "CONTROL Korvessa (made-up): 1 rows — Korvessa wins" in md
         assert "check the headlines" not in md
@@ -1295,9 +1304,9 @@ class TestCompanyLabelRendering:
         controls = {"Korvessa", "Draymont"}
         def md_for(rows):
             real, ctrl = split_controls(_groups(rows), controls)
-            metrics = company_row_metrics(real, ctrl, {}, REF, 20, ["Acme"])
+            metrics = row_metrics(real, ctrl, {}, REF, 20, ["Acme"])
             card = {"providers": [_prov(label="A"), _prov(label="B")]}
-            return company_metrics_md(metrics, card, {"A": "Exa", "B": "Agent"}, controls)
+            return row_metrics_md(metrics, card, {"A": "Exa", "B": "Agent"}, controls)
         k = lambda p, i: _crow("Korvessa", f"https://k.com/{p}{i}", provider=p)
         d = lambda p: _crow("Draymont", f"https://d.com/{p}", provider=p)
         # Exa pads every control; only Agent is selective → no flag.
@@ -1306,3 +1315,76 @@ class TestCompanyLabelRendering:
         # Both selective and both answer Korvessa → flag it.
         md = md_for([k("Exa", 1), k("Perplexity Agent", 1), d("Exa"), d("Perplexity Agent")][:2])
         assert md.rstrip().endswith("Korvessa")
+
+
+# ---------------------------------------------------------------------------
+# Industry row labels
+# ---------------------------------------------------------------------------
+
+def _irow(url, provider="Exa", headline=None, industry="LABORATORY", location="Africa",
+          published_by="Reuters"):
+    return {
+        "provider": provider, "company": "", "industry": industry, "location": location,
+        "headline": headline or f"Lab news {url}", "published_by": published_by,
+        "published_date_clean": "2026-04-10T00:00:00+00:00",
+        "published_date": "", "document_url": url,
+        "summary_text": "", "activity_type": "",
+    }
+
+
+def _igroups(rows):
+    return group_rows(rows, {"Exa": "A", "Perplexity Agent": "B"}, "industries")
+
+
+TOPIC = "LABORATORY | Africa"
+
+
+class TestIndustryRowLabels:
+    def test_label_request_uses_topic_prompt(self):
+        prompt, id_map = build_label_request(TOPIC, "", _igroups([_irow("https://l.com/1")]),
+                                             20, "industries")
+        assert prompt.startswith("Queried topic: LABORATORY | Africa")
+        assert "Profile:" not in prompt and len(id_map) == 1
+
+    def test_company_prompt_is_the_default(self):
+        prompt, _ = build_label_request(TOPIC, "", _igroups([_irow("https://l.com/1")]), 20)
+        assert prompt.startswith("Queried company:")
+
+    def test_judge_sees_off_topic_marker(self):
+        text = format_industries_data(
+            [_irow("https://l.com/1")], {"Exa": "A"}, 20, REF,
+            row_labels={"A": {TOPIC: [{"label": "wrong_entity", "about": "Cyprus gas"}]}},
+        )
+        assert "[OFF-TOPIC: Cyprus gas ⚠]" in text
+        assert "WRONG ENTITY" not in text
+
+    def test_market_reports_within_allowance_stay_clean(self):
+        rows = [_irow(f"https://openpr.com/{i}", headline=f"Lab report {i}",
+                      published_by="openpr") for i in range(4)]
+        labels = _labels(A={TOPIC: ["on_target"] * 4})
+        m = row_metrics(_igroups(rows), {}, labels, REF, 20,
+                        mkt_allowance=INDUSTRY_MKT_REPORT_ALLOWANCE)["A"]
+        assert m["clean"] == INDUSTRY_MKT_REPORT_ALLOWANCE
+        assert m["flagged"] == 4 - INDUSTRY_MKT_REPORT_ALLOWANCE
+        assert row_metrics(_igroups(rows), {}, labels, REF, 20)["A"]["clean"] == 0
+
+    def test_off_topic_only_topic_is_padded(self):
+        rows = [_irow("https://l.com/1"), _irow("https://c.com/1", industry="CONSTRUCTION",
+                                                 location="Europe")]
+        labels = _labels(A={TOPIC: ["wrong_entity"], "CONSTRUCTION | Europe": ["on_target"]})
+        m = row_metrics(_igroups(rows), {}, labels, REF, 20)["A"]
+        assert m["answered"] == 1 and [p["item"] for p in m["padded"]] == [TOPIC]
+
+    def test_apply_and_report_use_topic_wording(self):
+        rows = [_irow("https://l.com/1")]
+        metrics = row_metrics(_igroups(rows), {}, _labels(A={TOPIC: ["wrong_entity"]}), REF, 20)
+        card = {"providers": [_prov(label="A")]}
+        apply_row_metrics(card, metrics, "industries")
+        ev = card["providers"][0]["axes"]
+        assert "1 off-topic" in ev["precision"]["evidence"][0]
+        assert "control" not in ev["precision"]["evidence"][0]
+        assert "0/1 topics with a clean row" in ev["coverage"]["evidence"][0]
+        md = row_metrics_md(metrics, card, {"A": "Exa"}, kind="industries")
+        assert "## Row labels (harness" in md and "controls hit" not in md
+        header, sep, row = [l for l in md.splitlines() if l.startswith("|")]
+        assert header.count("|") == sep.count("|") == row.count("|")

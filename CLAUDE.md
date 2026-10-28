@@ -238,19 +238,54 @@ is a floor: catalogues, registry listings and blogs still rely on the judge.
 Global rows for "ZETA TECHNICAL SERVICES" entirely (precision 9, company counted
 as answered), and on a re-run of identical data moved coverage by two points. An
 interim fix that asked the same judge for a per-company checklist found the rows
-but changed no score. Now `label_company_rows` makes one small call per company
+but changed no score. Now `label_rows` makes one small call per company
 showing every provider's rows for it — shuffled under opaque ids, so the
 labeller cannot see which provider a row came from — and labels each row
-`on_target` / `name_drop` / `wrong_entity` / `not_news`. `company_row_metrics`
+`on_target` / `name_drop` / `wrong_entity` / `not_news`. `row_metrics`
 counts: precision = 10 × clean share of shown rows (clean = on-target and not
 flagged dup/stale/undated/market-report/not-news); coverage = 10 × (companies
 with a clean row − `PADDED_ITEM_PENALTY` × (padded companies + control companies
-answered)) / companies. `apply_company_metrics` overwrites the judge's two
+answered)) / companies. `apply_row_metrics` overwrites the judge's two
 scores (kept as `judge_score`) before caps and ranking. The labels are still a
 model's reading, so they are saved per run as `row-labels-{timestamp}.json` and
-shown to the big judge inline. Industries are unchanged: wrong segment/region is
-too fuzzy for a row label. Company precision/coverage from runs analysed before
-2026-10-26 are not comparable with later ones.
+shown to the big judge inline. Company precision/coverage from runs analysed
+before 2026-10-26 are not comparable with later ones.
+
+**Why industry precision and coverage are counted too:** they were left to the
+judge on the view that wrong segment / region is too fuzzy for a row label.
+Then swapping Opus 4.7 for Opus 5.5 on identical 2026-10-25 data moved
+Syracuse's industry precision from 7 to 3 and its rank from 2nd to 3rd: 4.7
+quoted its best topic (Construction | Europe), 5.5 its worst (Cyprus gas for
+"LABORATORY | Africa", Meta's $25B privacy ruling for "PROFESSIONAL SERVICES |
+LATAM"). Both were accurate; the score depended on where the judge looked.
+Most off-topic rows are not borderline, so the same pipeline now runs per topic
+with a topic prompt (`LABEL_PROMPTS["industries"]`): `wrong_entity` means
+off-topic (wrong segment, wrong sense of the term, wrong region) and is shown
+to the judge as `[OFF-TOPIC: …]`; `name_drop` means the segment or region only
+in passing. The prompt judges against the `(intent: …)` clause and counts a
+supplier's or customer's story when it reports on the segment's demand there.
+The rubric's allowance of a few market-report pages per topic is kept as
+`INDUSTRY_MKT_REPORT_ALLOWANCE` (2): the first two flagged rows per topic can
+still be clean. There are no industry controls. The borderline cases are
+company results in an adjacent sector (Holcim, Rexel for Construction |
+Europe), which label as name-drop. Industry precision/coverage from runs
+analysed before 2026-10-27 are not comparable with later ones.
+
+**Why the judge must cite weak and strong items, with story-quality
+anchors:** the same model swap moved story_quality by 3 points for three
+providers. The rubric now says to score a provider's typical row across all
+items, to cite one weak and one strong item where it is uneven, and gives
+anchors for story_quality by share of rows (specific facts beyond the
+headline / mostly headline repeats / boilerplate). Metadata_integrity and trust
+already rest on harness counts.
+
+**Why effort is pinned (`EFFORT`):** Opus 5.5 cannot turn thinking off and
+defaults to `medium` effort, where 4.7 (as called here) did not think at all.
+Every call passes `output_config={"effort": EFFORT}` (`high`) so a change of
+server default cannot move scores on identical data. Thinking counts against
+`max_tokens`; the 1024-token README call was being truncated silently, so
+`_response_text` raises on `stop_reason == "max_tokens"` and the judge call
+streams with a 64k budget.
 
 **Why padding scores below silence:** the rubric always said false positives
 matter more than false negatives, but a company answered only with wrong-entity
@@ -286,13 +321,13 @@ plus a single Syracuse hit.
 
 **Why there is a "How sure is the ranking?" section:** with ~40 companies, a
 0.5-point gap between providers can be nothing more than which companies
-happen to be in `examples.py`. Since company precision and coverage are
-counted, `bootstrap_company_metrics` can resample the companies (paired: all
-providers on the same resample) 2000 times at no API cost and recount
+happen to be in `examples.py`. Since precision and coverage are counted,
+`bootstrap_row_metrics` can resample the companies — and, separately, the ~20
+topics — (paired: all providers on the same resample) 2000 times at no API cost and recount
 precision, coverage, final score and rank. It reports 95% ranges, how often
 each provider held its rank, and how often it stayed ahead of the next one;
 under `SEPARATION_THRESHOLD` (90%) the README summary is told to call the pair
-not clearly separated. Only company sampling is covered — the judge's axes and
+not clearly separated. Only item sampling is covered — the judge's axes and
 the row labels are held fixed — so it understates the true uncertainty.
 
 **Why `main.py` writes `queries.json`:** a control company answered by nobody

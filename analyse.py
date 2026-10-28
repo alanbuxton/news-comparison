@@ -34,7 +34,11 @@ from utils import publisher_domain
 
 load_dotenv()
 
-DEFAULT_MODEL = "claude-opus-4-7"
+DEFAULT_MODEL = "claude-opus-5-5"
+# Opus 5.5 always thinks and defaults to "medium" effort. Pinned so a change
+# of server default cannot move scores between runs on identical data; "high"
+# because a judge that reads every item before scoring varies less run to run.
+EFFORT = "high"
 DEFAULT_MAX_ARTICLES = 20   # per company/topic per provider
 MAX_SUMMARY_CHARS = 200     # truncate summaries to keep prompt manageable
 STALE_DAYS = 90             # articles older than this are flagged as stale
@@ -547,26 +551,46 @@ def score_table_md(diag: dict[str, dict], label_to_provider: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-# --- Company row labels (companies only) -----------------------------------
-# Company precision and coverage are computed by the harness, not scored by the
-# judge. A separate pass labels every shown row, one small call per company with
-# every provider's rows for that company together, and the harness counts.
+# --- Row labels -------------------------------------------------------------
+# Precision and coverage are computed by the harness, not scored by the judge.
+# A separate pass labels every shown row, one small call per company or topic
+# with every provider's rows for it together, and the harness counts.
 # Why: the single big judge call scored on overall impression. It skipped
 # Perplexity Agent's six Zeta Global rows for "ZETA TECHNICAL SERVICES"
 # entirely, and moved coverage two points between runs on identical data
-# (2026-10-25). A small per-company prompt gets the labeller's full attention,
-# and the numbers are counted rather than guessed. The labels are still a
-# model's reading — they are saved per run so they can be audited.
+# (2026-10-25). Industries were left judged at first, on the view that wrong
+# segment / region is too fuzzy for a row label, until swapping Opus 4.7 for
+# Opus 5.5 on the same 2026-10-25 data moved Syracuse's industry precision from
+# 7 to 3: one judge quoted its best topic, the other its worst. Rows like
+# Cyprus gas for "LABORATORY | Africa" are not borderline. A small per-item
+# prompt gets the labeller's full attention, and the numbers are counted rather
+# than guessed. The labels are still a model's reading — they are saved per run
+# so they can be audited.
 
+# One vocabulary for both query types so the counting, bootstrap and reports
+# are shared. For topics, wrong_entity means off-topic (wrong segment, wrong
+# sense of the term, wrong region) and name_drop means a passing mention.
 ROW_LABELS = ("on_target", "name_drop", "wrong_entity", "not_news")
 
-# A company answered only with false positives is worse than one left
+# A company or topic answered only with false positives is worse than one left
 # unanswered: the caller acts on padding but knows to look elsewhere after
-# silence. Each padded company (and each control company answered) cancels this
+# silence. Each padded item (and each control company answered) cancels this
 # many genuinely answered ones in the coverage score.
 PADDED_ITEM_PENALTY = 1.0
 
+# The industries rubric counts up to this many market-report pages per topic as
+# useful state-of-market context; only the excess is a false positive. Company
+# queries allow none.
+INDUSTRY_MKT_REPORT_ALLOWANCE = 2
+
 LABEL_WORKERS = 4
+
+# Per query type: the word for an item, and the word for a wrong_entity row in
+# reports and evidence strings.
+_KIND_WORDS = {
+    "companies": {"item": "company", "items": "companies", "wrong": "wrong-entity"},
+    "industries": {"item": "topic", "items": "topics", "wrong": "off-topic"},
+}
 
 
 def load_query_manifest(results_dir: str) -> dict:
@@ -604,13 +628,35 @@ def _real_rows(arts: list[dict]) -> list[dict]:
     return [a for a in arts if a.get("headline") != "*** ERROR ***"]
 
 
-LABEL_SYSTEM_PROMPT = """\
+LABEL_SYSTEM_PROMPTS = {
+    "companies": """\
 You label news search results for whether they are about one queried company.
 Be strict and literal: a row is on-target only if the row itself supports it.
 Everything in a row — headline, summary, publisher — is the search provider's
-claim; judge from what the whole row supports. Output JSON only."""
+claim; judge from what the whole row supports. Output JSON only.""",
+    "industries": """\
+You label news search results for whether they are about one queried industry
+in one queried geography. Be strict and literal: a row is on-target only if the
+row itself supports it. Everything in a row — headline, summary, publisher — is
+the search provider's claim; judge from what the whole row supports. Output
+JSON only.""",
+}
 
-LABEL_PROMPT = """\
+_LABEL_OUTPUT = """\
+Rows come from several search providers, shuffled; judge each on its own.
+
+For each wrong_entity row, also say in a few words what it is really about.
+
+Return only this JSON, with one entry for every row id:
+{"rows": [{"id": "r1", "label": "wrong_entity", "about": "__ABOUT_EXAMPLE__"},
+          {"id": "r2", "label": "on_target"}]}
+
+ROWS
+__ROWS__
+"""
+
+LABEL_PROMPTS = {
+    "companies": """\
 Queried company: __NAME__
 Profile: __PROFILE__
 
@@ -628,18 +674,38 @@ Label every row below with exactly one of:
 
 With no profile, label a row on_target or name_drop only if it plausibly
 concerns an organisation of exactly the queried name; a company sharing only
-part of the name is wrong_entity. Rows come from several search providers,
-shuffled; judge each on its own.
+part of the name is wrong_entity.
+""" + _LABEL_OUTPUT.replace("__ABOUT_EXAMPLE__", "Zeta Global (ad-tech)"),
+    "industries": """\
+Queried topic: __NAME__
+This is "industry | geography". An "(intent: …)" clause lists the sub-segments
+the query meant; judge against that sense of the industry term. A blank
+geography means any region.
 
-For each wrong_entity row, also say in a few words who it is really about.
+Label every row below with exactly one of:
+- on_target: substantive news about this industry in this geography — pricing,
+  capacity, demand, M&A, regulation, trade, or a company's moves in this
+  segment in this region. A story about one company counts if it is about that
+  company's business in this segment and region. A market-research page
+  specific to this segment and region also counts (the harness limits how many).
+  A supplier's or customer's story counts when it reports on demand or
+  conditions in this segment in this region (a cement maker's results driven by
+  European construction demand, for "Construction | Europe").
+- name_drop: the right industry or region, but only in passing — a global or
+  multi-sector wrap, an earnings round-up or a macro story that mentions the
+  segment or region with nothing specific about it there.
+- wrong_entity: off-topic — a different industry, or a different sense of the
+  term (cinema when packaging film was meant); the right industry in a clearly
+  different region; or content unrelated to the topic. A company that operates
+  in the segment, in a story about something else it does, is wrong_entity.
+- not_news: not a news article or press release — About, product or catalogue
+  pages, directory or registry listings, job ads, social posts, forum threads,
+  videos, generic market-research pages not specific to this segment and region.
 
-Return only this JSON, with one entry for every row id:
-{"rows": [{"id": "r1", "label": "wrong_entity", "about": "Zeta Global (ad-tech)"},
-          {"id": "r2", "label": "on_target"}]}
-
-ROWS
-__ROWS__
-"""
+Ask whether someone tracking this industry in this geography would want the
+row. If they would not, it is not on_target, however close the keywords are.
+""" + _LABEL_OUTPUT.replace("__ABOUT_EXAMPLE__", "US court ruling on Meta privacy"),
+}
 
 
 def _label_row_text(row_id: str, art: dict) -> str:
@@ -655,11 +721,13 @@ def _label_row_text(row_id: str, art: dict) -> str:
 
 
 def build_label_request(
-    name: str, profile: str, data: dict[str, dict[str, list[dict]]], max_articles: int
+    name: str, profile: str, data: dict[str, dict[str, list[dict]]], max_articles: int,
+    kind: str = "companies",
 ) -> tuple[str, dict[str, tuple[str, int]]]:
-    """Prompt for one company plus the map row-id → (provider label, 1-based row
-    index among that provider's shown rows). Rows are shuffled across providers
-    under opaque ids, seeded by the name so a re-run labels the same prompt."""
+    """Prompt for one company or topic plus the map row-id → (provider label,
+    1-based row index among that provider's shown rows). Rows are shuffled
+    across providers under opaque ids, seeded by the name so a re-run labels
+    the same prompt."""
     rows = [
         (label, i, art)
         for label in sorted(data)
@@ -673,7 +741,7 @@ def build_label_request(
         id_map[row_id] = (label, i)
         texts.append(_label_row_text(row_id, art))
     prompt = (
-        LABEL_PROMPT.replace("__NAME__", name)
+        LABEL_PROMPTS[kind].replace("__NAME__", name)
         .replace("__PROFILE__", profile or "none supplied — judge from the name alone")
         .replace("__ROWS__", "\n".join(texts))
     )
@@ -699,7 +767,22 @@ def parse_label_response(text: str, id_map: dict) -> dict[str, dict]:
     return out
 
 
-def _label_one_company(client, model: str, prompt: str, id_map: dict) -> dict[str, dict]:
+def _response_text(response, what: str) -> str:
+    """Text of a response, refusing to pass on output cut off at max_tokens.
+
+    Opus 5.5 always thinks and its thinking counts against max_tokens, so a
+    budget sized for the visible answer alone truncates it silently.
+    """
+    if response.stop_reason == "max_tokens":
+        raise RuntimeError(
+            f"{what}: hit max_tokens after {response.usage.output_tokens} output tokens — truncated; raise the limit"
+        )
+    return next(b for b in response.content if b.type == "text").text
+
+
+def _label_one_item(
+    client, model: str, system: str, prompt: str, id_map: dict
+) -> dict[str, dict]:
     labels: dict[str, dict] = {}
     # One retry if the labeller drops rows; whatever is still missing is
     # reported as unlabelled rather than guessed.
@@ -708,8 +791,9 @@ def _label_one_company(client, model: str, prompt: str, id_map: dict) -> dict[st
             try:
                 response = client.messages.create(
                     model=model,
-                    max_tokens=8000,
-                    system=LABEL_SYSTEM_PROMPT,
+                    max_tokens=16000,
+                    system=system,
+                    output_config={"effort": EFFORT},
                     messages=[{"role": "user", "content": prompt}],
                 )
                 break
@@ -717,31 +801,31 @@ def _label_one_company(client, model: str, prompt: str, id_map: dict) -> dict[st
                 if attempt == 3:
                     raise
                 time.sleep(30 * (attempt + 1))
-        text = next(b for b in response.content if b.type == "text").text
+        text = _response_text(response, "row labeller")
         labels.update(parse_label_response(text, id_map))
         if len(labels) == len(id_map):
             break
     return labels
 
 
-def label_company_rows(
+def label_rows(
     client, model: str, data: dict[str, dict[str, list[dict]]],
-    profiles: dict[str, str], max_articles: int,
+    profiles: dict[str, str], max_articles: int, kind: str = "companies",
 ) -> dict[str, dict[str, list[dict | None]]]:
-    """Label every shown row of every company. Returns label → company → one
-    entry per shown row ({"label", "about"}, or None if left unlabelled)."""
+    """Label every shown row of every company or topic. Returns label → item →
+    one entry per shown row ({"label", "about"}, or None if left unlabelled)."""
     from concurrent.futures import ThreadPoolExecutor
 
     names = sorted({name for items in data.values() for name in items})
     requests = {
-        name: build_label_request(name, profiles.get(name, ""), data, max_articles)
+        name: build_label_request(name, profiles.get(name, ""), data, max_articles, kind)
         for name in names
     }
     requests = {n: r for n, r in requests.items() if r[1]}
 
     def work(name):
         prompt, id_map = requests[name]
-        return name, _label_one_company(client, model, prompt, id_map)
+        return name, _label_one_item(client, model, LABEL_SYSTEM_PROMPTS[kind], prompt, id_map)
 
     out: dict[str, dict[str, list]] = defaultdict(dict)
     for label, items in data.items():
@@ -759,23 +843,26 @@ def label_company_rows(
     return out
 
 
-def company_row_metrics(
+def row_metrics(
     data: dict[str, dict[str, list[dict]]],
     controls: dict[str, dict[str, list[dict]]],
     row_labels: dict[str, dict[str, list[dict | None]]],
     reference_date: datetime,
     max_articles: int,
     queried: list[str] | None = None,
+    mkt_allowance: int = 0,
 ) -> dict[str, dict]:
     """Per provider: precision and coverage computed from the row labels.
 
     A row is *clean* if labelled on_target and not otherwise disqualified by a
     harness flag (duplicate, stale, undated, market report, not-news) — the same
-    things the rubric counts as false positives. Precision = 10 × clean share of
-    labelled shown rows, with every control-company row counted as a false
-    positive. A company is *answered* if it has a clean row and *padded* if the
-    provider returned rows but none clean. Coverage = 10 × (answered −
-    PADDED_ITEM_PENALTY × (padded + controls answered)) / companies, floored at 0.
+    things the rubric counts as false positives. The first `mkt_allowance`
+    market-report rows of each item are exempt from the market-report flag.
+    Precision = 10 × clean share of labelled shown rows, with every
+    control-company row counted as a false positive. An item is *answered* if it
+    has a clean row and *padded* if the provider returned rows but none clean.
+    Coverage = 10 × (answered − PADDED_ITEM_PENALTY × (padded + controls
+    answered)) / items, floored at 0.
     """
     names = set(queried or ()) | {n for items in data.values() for n in items}
     universe = len(names)
@@ -785,8 +872,8 @@ def company_row_metrics(
         counts.update(clean=0, flagged=0, unlabelled=0)
         answered: list[str] = []
         padded: list[dict] = []
-        # Per-company tallies, kept so bootstrap_company_metrics can resample
-        # companies without re-deriving anything.
+        # Per-item tallies, kept so bootstrap_row_metrics can resample items
+        # without re-deriving anything.
         per_item = {n: {"clean": 0, "labelled": 0} for n in sorted(names)}
         for name, arts in sorted(data.get(label, {}).items()):
             real = _real_rows(arts)
@@ -795,16 +882,20 @@ def company_row_metrics(
             shown = real[:max_articles]
             groups = _compute_dup_groups(real)[: len(shown)]
             first_seen: set[int] = set()
+            mkt_seen = 0
             labels = row_labels.get(label, {}).get(name) or [None] * len(shown)
             clean_here = 0
             wrong_about: list[str] = []
             for art, gid, entry in zip(shown, groups, labels):
                 is_dup = gid in first_seen
                 first_seen.add(gid)
+                is_mkt = _is_market_report(art)
+                if is_mkt:
+                    mkt_seen += 1
                 flagged = (
                     is_dup
                     or classify_date(art, reference_date) != "recent"
-                    or _is_market_report(art)
+                    or (is_mkt and mkt_seen > mkt_allowance)
                     or _is_not_news(art)
                 )
                 if entry is None:
@@ -860,37 +951,44 @@ def company_row_metrics(
     return out
 
 
-def apply_company_metrics(scorecard: dict, metrics: dict[str, dict]) -> dict:
-    """Replace the judge's company precision and coverage with the harness's,
-    keeping the judge's numbers as `judge_score`, then recompute and re-rank."""
+def apply_row_metrics(
+    scorecard: dict, metrics: dict[str, dict], kind: str = "companies"
+) -> dict:
+    """Replace the judge's precision and coverage with the harness's, keeping
+    the judge's numbers as `judge_score`, then recompute and re-rank."""
+    words = _KIND_WORDS[kind]
     for prov in scorecard["providers"]:
         m = metrics.get(prov["label"])
         if not m:
             continue
         axes = prov["axes"]
+        controls_p = (f", {m['control_rows']} rows for made-up control companies"
+                      if kind == "companies" else "")
+        controls_c = (f"; {len(m['control_hits'])} made-up control companies answered"
+                      if kind == "companies" else "")
         axes["precision"]["judge_score"] = axes["precision"]["score"]
         axes["precision"]["score"] = m["precision"]
         axes["precision"]["evidence"].insert(0, (
             f"harness: {m['clean']}/{m['labelled_rows']} shown rows clean; "
-            f"{m['wrong_entity']} wrong-entity, {m['name_drop']} name-drop, "
-            f"{m['not_news']} not-news, {m['flagged']} on-target but flagged, "
-            f"{m['control_rows']} rows for made-up control companies"
+            f"{m['wrong_entity']} {words['wrong']}, {m['name_drop']} name-drop, "
+            f"{m['not_news']} not-news, {m['flagged']} on-target but flagged"
+            f"{controls_p}"
         ))
         axes["coverage"]["judge_score"] = axes["coverage"]["score"]
         axes["coverage"]["score"] = m["coverage"]
         axes["coverage"]["evidence"].insert(0, (
-            f"harness: {m['answered']}/{m['universe']} companies with a clean row; "
-            f"{len(m['padded'])} answered only with false positives; "
-            f"{len(m['control_hits'])} made-up control companies answered"
+            f"harness: {m['answered']}/{m['universe']} {words['items']} with a clean row; "
+            f"{len(m['padded'])} answered only with false positives{controls_c}"
         ))
         _recompute_provider(prov)
     _rank_providers(scorecard)
     return scorecard
 
 
-# Resampling the queried companies shows how much of a gap between providers is
-# just which ~40 companies happened to be in examples.py. Paired: every provider
-# is scored on the same resample, as they were all asked the same companies.
+# Resampling the queried items shows how much of a gap between providers is
+# just which ~40 companies (or ~20 topics) happened to be in examples.py.
+# Paired: every provider is scored on the same resample, as they were all asked
+# the same items.
 BOOTSTRAP_RESAMPLES = 2000
 # A provider is "clearly ahead" of the next only if it stays ahead in at least
 # this share of resamples.
@@ -902,17 +1000,17 @@ def _percentile(values: list[float], q: float) -> float:
     return ordered[min(len(ordered) - 1, int(q * len(ordered)))]
 
 
-def bootstrap_company_metrics(
+def bootstrap_row_metrics(
     metrics: dict[str, dict], scorecard: dict,
     resamples: int = BOOTSTRAP_RESAMPLES, seed: int = 0,
 ) -> dict[str, dict]:
-    """Resample the real companies with replacement and recount precision,
+    """Resample the real items with replacement and recount precision,
     coverage, final score and rank for every provider each time.
 
-    Only company sampling is measured. The judge-scored axes are held at their
+    Only item sampling is measured. The judge-scored axes are held at their
     values, control-company hits are held fixed, and labelling noise is not
     covered, so the true uncertainty is wider than this. Run after
-    apply_company_metrics, so the scorecard holds the counted scores.
+    apply_row_metrics, so the scorecard holds the counted scores.
     """
     labels = [p["label"] for p in scorecard["providers"] if p["label"] in metrics]
     if not labels:
@@ -969,7 +1067,10 @@ def bootstrap_company_metrics(
     return out
 
 
-def bootstrap_md(boot: dict[str, dict], scorecard: dict, label_to_provider: dict) -> str:
+def bootstrap_md(
+    boot: dict[str, dict], scorecard: dict, label_to_provider: dict,
+    kind: str = "companies",
+) -> str:
     """Markdown table of the resampled ranges and how stable each rank is."""
     if not boot:
         return ""
@@ -977,9 +1078,9 @@ def bootstrap_md(boot: dict[str, dict], scorecard: dict, label_to_provider: dict
     lines = [
         "## How sure is the ranking? (harness)",
         "",
-        f"The queried companies were resampled {BOOTSTRAP_RESAMPLES} times and",
+        f"The queried {_KIND_WORDS[kind]['items']} were resampled {BOOTSTRAP_RESAMPLES} times and",
         "precision, coverage, final score and rank recounted each time. Ranges are",
-        "95%. This covers only which companies were queried — the judge's axes and",
+        "95%. This covers only which items were queried — the judge's axes and",
         "the row labels are held fixed — so the real uncertainty is wider.",
         f"Providers ahead of the next in under {SEPARATION_THRESHOLD:.0%} of",
         "resamples are not clearly separated from it.",
@@ -1000,44 +1101,55 @@ def bootstrap_md(boot: dict[str, dict], scorecard: dict, label_to_provider: dict
     return "\n".join(lines) + "\n"
 
 
-def company_metrics_md(
+def row_metrics_md(
     metrics: dict[str, dict], scorecard: dict, label_to_provider: dict,
-    controls: set[str] = frozenset(),
+    controls: set[str] = frozenset(), kind: str = "companies",
 ) -> str:
-    """Markdown report of the harness-computed company precision and coverage."""
+    """Markdown report of the harness-computed precision and coverage."""
     if not metrics:
         return ""
+    words = _KIND_WORDS[kind]
+    item = words["item"]
     judge = {
         p["label"]: (p["axes"]["precision"].get("judge_score"),
                      p["axes"]["coverage"].get("judge_score"))
         for p in scorecard.get("providers", [])
     }
+    flagged = "duplicate, stale, undated, market report or not-news"
+    if kind == "industries":
+        flagged = ("duplicate, stale, undated or not-news, or as a market report "
+                   f"beyond the first {INDUSTRY_MKT_REPORT_ALLOWANCE} for its topic")
+    title = "Row labels and controls" if kind == "companies" else "Row labels"
+    padding = ("padded companies and answered control companies each cancel"
+               if kind == "companies" else "each padded topic cancels")
     lines = [
-        "## Row labels and controls (harness — authoritative)",
+        f"## {title} (harness — authoritative)",
         "",
-        "Every shown row was labelled in a separate per-company pass; precision",
+        f"Every shown row was labelled in a separate per-{item} pass; precision",
         "and coverage are counted from those labels and replace the judge's",
-        "scores (shown in brackets). A row is clean if on-target and not flagged",
-        "as duplicate, stale, undated, market report or not-news. *Padded*",
-        "companies were answered only with false positives; padded companies and",
-        "answered control companies each cancel "
-        f"{PADDED_ITEM_PENALTY:g} answered company in coverage.",
+        f"scores (shown in brackets). A row is clean if on-target and not flagged as {flagged}.",
+        f"*Padded* {words['items']} were answered only with false positives; {padding} "
+        f"{PADDED_ITEM_PENALTY:g} answered {item} in coverage.",
         "",
-        "| Provider | precision | coverage | clean rows | wrong-entity | name-drop "
-        "| not-news | flagged | answered | padded | controls hit | unlabelled |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    ctrl_head, ctrl_sep = (" controls hit |", "---|") if kind == "companies" else ("", "")
+    lines += [
+        f"| Provider | precision | coverage | clean rows | {words['wrong']} | name-drop "
+        f"| not-news | flagged | answered | padded |{ctrl_head} unlabelled |",
+        f"|---|---|---|---|---|---|---|---|---|---|{ctrl_sep}---|",
     ]
     order = sorted(metrics, key=lambda lb: label_to_provider.get(lb, lb))
     for label in order:
         m = metrics[label]
         jp, jc = judge.get(label, (None, None))
+        ctrl = f" {len(m['control_hits'])} |" if kind == "companies" else ""
         lines.append(
             f"| {label_to_provider.get(label, label)} "
             f"| {m['precision']} ({jp}) | {m['coverage']} ({jc}) "
             f"| {m['clean']}/{m['labelled_rows']} | {m['wrong_entity']} | {m['name_drop']} "
             f"| {m['not_news']} | {m['flagged']} | {m['answered']}/{m['universe']} "
-            f"| {len(m['padded'])} | {len(m['control_hits'])} "
-            f"| {m['unlabelled']}{' ⚠' if m['unlabelled'] else ''} |"
+            f"| {len(m['padded'])} |{ctrl} "
+            f"{m['unlabelled']}{' ⚠' if m['unlabelled'] else ''} |"
         )
     for label in order:
         m = metrics[label]
@@ -1190,6 +1302,26 @@ A provider whose two spellings return the same URLs is robust; say so.
 For each axis, output a 0–10 score and an `evidence` array of 1–4 short strings.
 Each evidence string MUST name a queried entity (or industry+location) and quote
 a specific headline, source, or counted pattern. Anonymous claims are malformed.
+
+SCORE THE WHOLE RESULT SET
+Read every item a provider answered before scoring it. Each axis score is for
+the provider's typical row across all items — not its best item, and not its
+worst. Where a provider is uneven, its evidence for that axis must include at
+least one of its weakest items and one of its strongest, so the score can be
+checked against both. Two judges reading the same data should land within a
+point of each other; a score driven by whichever items you happened to quote
+will not.
+
+STORY_QUALITY ANCHORS
+  9–10: nearly every summary states specific facts beyond the headline
+        (figures, parties, what changed) — enough to act on without clicking.
+  6–8:  most summaries add specifics; a minority repeat the headline or are thin.
+  3–5:  most summaries repeat the headline, are a sentence of generic text, or
+        are missing.
+  0–2:  summaries are mostly boilerplate — cookie banners, paywall notices,
+        navigation text.
+Score against these anchors from the share of rows at each level, not from the
+best or worst examples.
 
 SCORING — COMPUTED BY THE HARNESS, NOT BY YOU
 Your axis scores are the only scoring input. After you respond, the harness
@@ -1357,6 +1489,17 @@ NOTE on social posts, forum threads, videos and About pages: flagged inline as
 beyond those shown. Every flagged row is FP-not-news and counts against
 precision.
 
+ROW LABELS
+Every shown row carries a label from a separate per-topic labelling pass:
+`[OFF-TOPIC: …]` (wrong segment, wrong sense of the term or wrong region,
+with what it is really about), `[NAME-DROP]` (the segment or region only in
+passing), `[LABELLED NOT-NEWS]`, or no label when on-topic. The harness
+computes `precision` and `coverage` from these labels, allowing
+__MKT_ALLOWANCE__ market-report pages per topic as the note above says, and
+they replace your scores on those two axes. Still score both with evidence —
+your view is kept for comparison — but spend your attention on
+metadata_integrity, story_quality and trust.
+
 __RUBRIC__
 
 ---
@@ -1368,7 +1511,11 @@ __DATA__
 
 
 def _build_prompt(template: str, query_type: str) -> str:
-    return template.replace("__RUBRIC__", _RUBRIC_BLOCK).replace("__QUERY_TYPE__", query_type)
+    return (
+        template.replace("__RUBRIC__", _RUBRIC_BLOCK)
+        .replace("__QUERY_TYPE__", query_type)
+        .replace("__MKT_ALLOWANCE__", str(INDUSTRY_MKT_REPORT_ALLOWANCE))
+    )
 
 
 COMPANIES_PROMPT = _build_prompt(COMPANIES_PROMPT, "companies")
@@ -1427,14 +1574,15 @@ Rules:
 - Be specific — name a queried entity from `evidence` to back the reason.
 - Each ranking bullet is a single sentence covering all __N_PROVIDERS__ providers
   in rank order (use the `ranking` array).
-- The companies scorecard's `row_label_metrics` were computed by the harness.
-  If a provider answered any made-up control company (`control_hits`), say so
-  in its reason — every such article is a false positive by construction.
-- The companies scorecard's `ranking_uncertainty` was computed by the harness by
-  resampling the queried companies. Where a provider's `ahead_of_next` is below
-  __SEPARATION__, say in the companies bullet that it and the next provider are
-  not clearly separated (e.g. "B and D are within noise of each other"). Do not
-  describe the order between them as a meaningful win.
+- Both scorecards' `row_label_metrics` were computed by the harness. If a
+  provider answered any made-up control company (`control_hits`, companies
+  only), say so in its reason — every such article is a false positive by
+  construction.
+- Both scorecards' `ranking_uncertainty` was computed by the harness by
+  resampling the queried companies or topics. Where a provider's
+  `ahead_of_next` is below __SEPARATION__, say in that bullet that it and the
+  next provider are not clearly separated (e.g. "B and D are within noise of
+  each other"). Do not describe the order between them as a meaningful win.
 - No [Details](...) links.
 
 ---
@@ -1666,7 +1814,7 @@ def _render_item(
         entry = row_labels[i - 1] if row_labels and i <= len(row_labels) else None
         if entry and entry["label"] == "wrong_entity":
             about = f": {entry['about']}" if entry.get("about") else ""
-            markers.append(f"WRONG ENTITY{about}")
+            markers.append(f"{'OFF-TOPIC' if kind == 'Topic' else 'WRONG ENTITY'}{about}")
         elif entry and entry["label"] == "name_drop":
             markers.append("NAME-DROP")
         elif entry and entry["label"] == "not_news":
@@ -1714,10 +1862,11 @@ def format_companies_data(
 
 
 def format_industries_data(
-    rows: list[dict], provider_to_label: dict, max_articles: int, reference_date: datetime
+    rows: list[dict], provider_to_label: dict, max_articles: int, reference_date: datetime,
+    row_labels: dict[str, dict[str, list]] | None = None,
 ) -> str:
     data = group_rows(rows, provider_to_label, "industries")
-    return _format_grouped("Topic", data, reference_date, max_articles)
+    return _format_grouped("Topic", data, reference_date, max_articles, row_labels=row_labels)
 
 
 def _format_grouped(
@@ -1809,16 +1958,19 @@ def call_claude(
     system_prompt = fill_provider_counts(SYSTEM_PROMPT, labels)
     for attempt in range(4):
         try:
-            # claude-opus-4-7 rejects the temperature param as deprecated, so
-            # run-to-run judging variance cannot be pinned down that way.
-            response = client.messages.create(
+            # Current models reject the temperature param, so run-to-run
+            # judging variance cannot be pinned down that way; effort is pinned
+            # instead (see EFFORT).
+            # Streamed: a budget this size is over the SDK's non-streaming limit.
+            with client.messages.stream(
                 model=model,
-                max_tokens=12288,
+                max_tokens=64000,
                 system=system_prompt,
+                output_config={"effort": EFFORT},
                 messages=[{"role": "user", "content": user_message}],
-            )
-            text_block = next(b for b in response.content if b.type == "text")
-            return text_block.text
+            ) as stream:
+                response = stream.get_final_message()
+            return _response_text(response, "judge")
         except anthropic.RateLimitError:
             if attempt == 3:
                 raise
@@ -2070,12 +2222,13 @@ def generate_readme_summary(
     # position; it can contradict the recomputed ranking — never show it.
     companies_scorecard = {k: v for k, v in companies_scorecard.items() if k != "ranking_rationale"}
     # Per-company tallies are the bootstrap's input, not something to summarise.
-    if "row_label_metrics" in companies_scorecard:
-        companies_scorecard["row_label_metrics"] = {
-            lb: {k: v for k, v in m.items() if k != "per_item"}
-            for lb, m in companies_scorecard["row_label_metrics"].items()
-        }
     industries_scorecard = {k: v for k, v in industries_scorecard.items() if k != "ranking_rationale"}
+    for card in (companies_scorecard, industries_scorecard):
+        if "row_label_metrics" in card:
+            card["row_label_metrics"] = {
+                lb: {k: v for k, v in m.items() if k != "per_item"}
+                for lb, m in card["row_label_metrics"].items()
+            }
     headline = _headline_sentence(companies_scorecard, industries_scorecard, label_to_provider)
     prompt = (
         fill_provider_counts(README_SUMMARY_PROMPT, list(label_to_provider))
@@ -2092,11 +2245,11 @@ def generate_readme_summary(
         try:
             response = client.messages.create(
                 model=model,
-                max_tokens=1024,
+                max_tokens=16000,
+                output_config={"effort": EFFORT},
                 messages=[{"role": "user", "content": prompt}],
             )
-            text_block = next(b for b in response.content if b.type == "text")
-            return text_block.text
+            return _response_text(response, "README summary")
         except anthropic.RateLimitError:
             if attempt == 3:
                 raise
@@ -2153,11 +2306,17 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
         group_rows(companies_rows, provider_to_label, "companies"), manifest["controls"]
     )
 
-    # Company rows are labelled before the judge call so the judge sees the
-    # labels its precision and coverage will be computed from.
+    industry_groups = group_rows(industries_rows, provider_to_label, "industries")
+
+    # Rows are labelled before the judge calls so each judge sees the labels its
+    # precision and coverage will be computed from.
     print(f"Labelling company rows ({label_model or model})…")
-    row_labels = label_company_rows(
+    row_labels = label_rows(
         client, label_model or model, company_groups, manifest["profiles"], max_articles
+    )
+    print(f"Labelling industry rows ({label_model or model})…")
+    industry_labels = label_rows(
+        client, label_model or model, industry_groups, {}, max_articles, "industries"
     )
 
     # Companies analysis
@@ -2178,7 +2337,9 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
 
     # Industries analysis
     print("\nFormatting industries data…")
-    industries_data = format_industries_data(industries_rows, provider_to_label, max_articles, reference_date)
+    industries_data = format_industries_data(
+        industries_rows, provider_to_label, max_articles, reference_date, industry_labels
+    )
 
     print("Calling Claude for industries analysis…")
     industries_analysis = call_claude(
@@ -2188,29 +2349,31 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     # Parse and recompute server-side
     print("\nParsing scorecards…")
     companies_scorecard = parse_scorecard(companies_analysis)
-    companies_metrics = company_row_metrics(
+    companies_metrics = row_metrics(
         company_groups, control_groups, row_labels, reference_date, max_articles,
         manifest["queried"],
     )
-    apply_company_metrics(companies_scorecard, companies_metrics)
-    companies_bootstrap = bootstrap_company_metrics(companies_metrics, companies_scorecard)
+    apply_row_metrics(companies_scorecard, companies_metrics)
+    companies_bootstrap = bootstrap_row_metrics(companies_metrics, companies_scorecard)
     industries_scorecard = parse_scorecard(industries_analysis)
+    industries_metrics = row_metrics(
+        industry_groups, {}, industry_labels, reference_date, max_articles,
+        mkt_allowance=INDUSTRY_MKT_REPORT_ALLOWANCE,
+    )
+    apply_row_metrics(industries_scorecard, industries_metrics, "industries")
+    industries_bootstrap = bootstrap_row_metrics(industries_metrics, industries_scorecard)
     companies_notes = extract_notes(companies_analysis)
     industries_notes = extract_notes(industries_analysis)
 
     companies_variants = variant_consistency(company_groups)
-    industries_variants = variant_consistency(
-        group_rows(industries_rows, provider_to_label, "industries")
-    )
+    industries_variants = variant_consistency(industry_groups)
     print(
         "Spelling-variant pairs found: "
         f"{len(companies_variants)} companies, {len(industries_variants)} topics"
     )
 
     companies_scores = score_diagnostics(company_groups)
-    industries_scores = score_diagnostics(
-        group_rows(industries_rows, provider_to_label, "industries")
-    )
+    industries_scores = score_diagnostics(industry_groups)
     scored_providers = sum(1 for v in companies_scores.values() if v["scored"])
     print(
         f"Providers returning a relevance score: {scored_providers}"
@@ -2230,10 +2393,11 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
 
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
 
-    # The labels drive company precision and coverage, so keep them auditable.
+    # The labels drive precision and coverage, so keep them auditable.
     labels_path = os.path.join(ai_dir, f"row-labels-{timestamp}.json")
     with open(labels_path, "w") as f:
-        json.dump({"model": label_model or model, "labels": row_labels}, f,
+        json.dump({"model": label_model or model, "effort": EFFORT, "labels": row_labels,
+                   "industry_labels": industry_labels}, f,
                   indent=2, ensure_ascii=False)
 
     key_path = os.path.join(ai_dir, f"decode-key-{timestamp}.json")
@@ -2243,6 +2407,7 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
                 "label_to_provider": label_to_provider,
                 "provider_to_label": provider_to_label,
                 "model": model,
+                "effort": EFFORT,
                 "max_articles_per_item": max_articles,
                 "generated_at": timestamp,
             },
@@ -2253,15 +2418,15 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     companies_path = os.path.join(ai_dir, f"claude-companies-{timestamp}.md")
     with open(companies_path, "w") as f:
         f.write(f"# Companies Analysis — {timestamp}\n\n")
-        f.write(f"*Model: {model} | Max articles per company per provider: {max_articles}*\n\n")
+        f.write(f"*Model: {model} (effort {EFFORT}) | Max articles per company per provider: {max_articles}*\n\n")
         f.write(f"*Provider labels were anonymised. See `decode-key-{timestamp}.json` to decode.*\n\n")
         f.write("---\n\n")
         f.write(companies_analysis)
         f.write("\n\n---\n\n")
         f.write(scorecard_table_md(companies_scorecard))
         f.write("\n---\n\n")
-        f.write(company_metrics_md(companies_metrics, companies_scorecard, label_to_provider,
-                                   manifest["controls"]))
+        f.write(row_metrics_md(companies_metrics, companies_scorecard, label_to_provider,
+                               manifest["controls"]))
         boot_md = bootstrap_md(companies_bootstrap, companies_scorecard, label_to_provider)
         if boot_md:
             f.write("\n---\n\n")
@@ -2277,12 +2442,20 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     industries_path = os.path.join(ai_dir, f"claude-industries-{timestamp}.md")
     with open(industries_path, "w") as f:
         f.write(f"# Industries Analysis — {timestamp}\n\n")
-        f.write(f"*Model: {model} | Max articles per topic per provider: {max_articles}*\n\n")
+        f.write(f"*Model: {model} (effort {EFFORT}) | Max articles per topic per provider: {max_articles}*\n\n")
         f.write(f"*Provider labels were anonymised. See `decode-key-{timestamp}.json` to decode.*\n\n")
         f.write("---\n\n")
         f.write(industries_analysis)
         f.write("\n\n---\n\n")
         f.write(scorecard_table_md(industries_scorecard))
+        f.write("\n---\n\n")
+        f.write(row_metrics_md(industries_metrics, industries_scorecard, label_to_provider,
+                               kind="industries"))
+        boot_md = bootstrap_md(industries_bootstrap, industries_scorecard, label_to_provider,
+                               "industries")
+        if boot_md:
+            f.write("\n---\n\n")
+            f.write(boot_md)
         if industries_variants:
             f.write("\n---\n\n")
             f.write(variant_table_md(industries_variants, label_to_provider))
@@ -2299,6 +2472,8 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     companies_scorecard["row_label_metrics"] = companies_metrics
     companies_scorecard["ranking_uncertainty"] = companies_bootstrap
     industries_scorecard["self_reported_scores"] = industries_scores
+    industries_scorecard["row_label_metrics"] = industries_metrics
+    industries_scorecard["ranking_uncertainty"] = industries_bootstrap
 
     companies_json_path = os.path.join(ai_dir, f"claude-companies-{timestamp}.json")
     with open(companies_json_path, "w") as f:
@@ -2446,7 +2621,7 @@ Examples:
     )
     parser.add_argument(
         "--label-model",
-        help="Model for the per-company row-labelling pass (default: same as --model)",
+        help="Model for the per-company and per-topic row-labelling passes (default: same as --model)",
     )
     parser.add_argument(
         "--readme-only",

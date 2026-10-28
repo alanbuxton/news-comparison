@@ -75,7 +75,7 @@ claude-companies-{timestamp}.md     # scored analysis for company queries
 claude-companies-{timestamp}.json   # machine-readable scorecard
 claude-industries-{timestamp}.md    # scored analysis for industry queries
 claude-industries-{timestamp}.json
-row-labels-{timestamp}.json         # per-row labels behind company precision and coverage
+row-labels-{timestamp}.json         # per-row labels behind precision and coverage
 decode-key-{timestamp}.json         # maps the anonymised letters back to provider names
 ```
 
@@ -91,8 +91,9 @@ uv run python analyse.py results/2026-03-08 --label-model claude-sonnet-4-6  # c
 uv run python analyse.py results/2026-03-08 --readme-only            # regenerate the README summary from existing analysis files
 ```
 
-The default judge model is `claude-opus-4-7`. The judge is shown up to 20
-articles per company or topic per provider.
+The default judge model is `claude-opus-5-5`, run at `high` effort (pinned in
+`analyse.py` so a change of server default cannot move scores). The judge is
+shown up to 20 articles per company or topic per provider.
 
 ## Anti-bias design
 
@@ -106,7 +107,7 @@ The author of this benchmark is also the author of Syracuse. This creates an obv
 
 **3. Ground-truth flags computed by the harness.** Dates, duplicates, market-report pages, not-news pages, missing publishers and errors are detected in code, not left to the model's judgement (see [Flags](#flags-computed-by-the-harness)). Everything a provider returns — headline, summary, publisher, any label — is treated as that provider's claim, to be checked against the rest of the row.
 
-**4. The harness does the arithmetic.** The model only scores each axis. The weighted score, the caps and the final ranking are computed in code, so the model cannot quietly reorder providers. For company queries, precision and coverage are not scored by the model at all: they are counted from per-row labels (see [How company precision and coverage are counted](#how-company-precision-and-coverage-are-counted)).
+**4. The harness does the arithmetic.** The model only scores each axis. The weighted score, the caps and the final ranking are computed in code, so the model cannot quietly reorder providers. Precision and coverage are not scored by the model at all: they are counted from per-row labels (see [How precision and coverage are counted](#how-precision-and-coverage-are-counted)). For the axes the judge does score, it must cite a weak and a strong item wherever a provider is uneven, and story quality is scored against fixed anchors, so the score does not depend on which items it happened to quote.
 
 ## What is evaluated
 
@@ -122,25 +123,25 @@ Each provider is scored 0–10 on five axes, separately for company queries and 
 
 The scoring prefers avoiding false positives over finding every story: 5 clean on-topic articles beat 30 articles of which half are about the wrong company.
 
-For industry queries the judge scores all five areas. For company queries it scores metadata integrity, story quality and trust, and the harness counts precision and coverage (below).
+The judge scores metadata integrity, story quality and trust. The harness counts precision and coverage (below).
 
-### How company precision and coverage are counted
+### How precision and coverage are counted
 
-Before the main judging call, a separate pass labels every row, one company at a time. It sees every provider's rows for that company, shuffled and unlabelled so it cannot tell which provider returned which. It also gets a one-line **profile** of the company that was meant (from `examples.py`; providers never see it). Each row gets one of four labels:
+Before the main judging call, a separate pass labels every row, one company or topic at a time. It sees every provider's rows for that item, shuffled and unlabelled so it cannot tell which provider returned which. For a company it also gets a one-line **profile** of the company that was meant (from `examples.py`; providers never see it). For a topic it gets the industry, the geography and the intended sub-segments. Each row gets one of four labels:
 
-| Label | Meaning |
-|---|---|
-| On target | Substantive news about the company, or its parent, subsidiary or brand |
-| Name-drop | The right company, mentioned only in passing |
-| Wrong entity | A different organisation sharing part of the name, or unrelated content |
-| Not news | About pages, listings, job ads, social posts, report landing pages |
+| Label | Company meaning | Topic meaning |
+|---|---|---|
+| On target | Substantive news about the company, or its parent, subsidiary or brand | Substantive news about the industry in that geography |
+| Name-drop | The right company, mentioned only in passing | The segment or region only in passing, e.g. a global wrap |
+| Wrong entity / off-topic | A different organisation sharing part of the name, or unrelated content | A different industry or sense of the term, a clearly different region, or unrelated content |
+| Not news | About pages, listings, job ads, social posts, report landing pages | The same, except a report page specific to the segment and region |
 
-A row is **clean** if it is on target and not flagged as a duplicate, stale, undated, market report or not news.
+A row is **clean** if it is on target and not flagged as a duplicate, stale, undated, market report or not news. For topics, the first two market-report pages are allowed, as useful state-of-market context.
 
 - **Precision** = 10 × clean rows ÷ all rows shown.
-- **Coverage** = 10 × (companies with at least one clean row − companies answered *only* with false positives) ÷ companies queried.
+- **Coverage** = 10 × (items with at least one clean row − items answered *only* with false positives) ÷ items queried.
 
-Returning only junk for a company therefore scores *worse* than returning nothing. The rubric ranks avoiding false positives above finding everything, and a caller acts on junk but knows to look elsewhere after silence.
+Returning only junk for a company or topic therefore scores *worse* than returning nothing. The rubric ranks avoiding false positives above finding everything, and a caller acts on junk but knows to look elsewhere after silence.
 
 The labels come from a model too, so they are saved with each run (`row-labels-{timestamp}.json`) and shown inline to the main judge.
 
@@ -152,7 +153,7 @@ The names are invented afresh for every run (`make_control_companies` in `exampl
 
 ### How sure is the ranking?
 
-About 40 companies are queried, so some of the gap between providers is just which companies happen to be on the list. Because company precision and coverage are counted rather than judged, the harness can resample the companies 2000 times, using the same resample for every provider, and recount precision, coverage, final score and rank each time. The companies report shows:
+About 40 companies and 20 topics are queried, so some of the gap between providers is just which items happen to be on the list. Because precision and coverage are counted rather than judged, the harness can resample the items 2000 times, using the same resample for every provider, and recount precision, coverage, final score and rank each time. Each report shows:
 
 - a 95% range for each provider's final score, precision and coverage
 - how often each provider kept its rank
@@ -160,7 +161,7 @@ About 40 companies are queried, so some of the gap between providers is just whi
 
 A provider ahead in under 90% of resamples is marked *not separated* from the next one, and the README summary says so rather than calling it a win.
 
-This only measures which companies were sampled. The judge's scores and the row labels are held fixed, so the real uncertainty is wider than shown.
+This only measures which items were sampled. The judge's scores and the row labels are held fixed, so the real uncertainty is wider than shown.
 
 ### Caps
 
@@ -205,9 +206,9 @@ The analysis files use the anonymised letters throughout. To decode:
 
 2. In each analysis `.md`, the **Recomputed scorecard** table is authoritative: the axis scores are the model's, and the weighted score, caps, final score and rank are recomputed by the harness. If numbers in the model's raw output disagree with it, the table wins.
 
-3. In the companies `.md`, the **Row labels and controls** section gives the counted precision and coverage next to the judge's own view (in brackets), the label counts, each provider's padded companies, and any control companies it answered.
+3. In each `.md`, the **Row labels** section gives the counted precision and coverage next to the judge's own view (in brackets), the label counts, each provider's padded companies or topics, and (for companies) any control companies it answered.
 
-4. In the companies `.md`, **How sure is the ranking?** shows which adjacent providers are within noise of each other. Don't read a gap between two providers marked *not separated* as a real difference.
+4. In each `.md`, **How sure is the ranking?** shows which adjacent providers are within noise of each other. Don't read a gap between two providers marked *not separated* as a real difference.
 
 5. The evidence strings under each axis and the **Notes** section say what each provider got wrong, with examples. That is where the most actionable competitive intelligence lives.
 

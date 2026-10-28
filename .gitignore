@@ -2,4 +2,5 @@
 !.env.sample
 **/.DS_Store
 **/__pycache__
+tmp
 
