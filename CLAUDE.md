@@ -233,6 +233,24 @@ counts them over every row, and the prompt makes each flagged row an FP. On the
 LinkedIn posts and Pulse articles) and none from the other providers. The flag
 is a floor: catalogues, registry listings and blogs still rely on the judge.
 
+**Why index pages and bad URLs cost precision:** a caller acting on a row
+opens the URL. In the 2026-10-25 run Perplexity Agent cited "Brazil mid-month
+inflation undershoots forecasts" at the bare `reuters.com/` and Linkup put a
+North America flexible-packaging headline on a clove-oil market report; the
+labeller saw only the domain and passed both as on-topic, and the judge noted
+the problem in prose without it moving a score. Two checks now catch it. The
+harness flags front pages and tag/topic/category/section index pages
+(`_is_index_page`) as `[NOT-NEWS ⚠]` — 100 Perplexity Search company rows in
+that run, a handful for everyone else. Matching is on whole segments and only
+where the taxonomy segment ends the path or is followed by one term, so
+`/category/news/2026/acme-buys-rival` and `/?p=123` are left alone; a pure
+URL-shape rule was tried and rejected because short slugs (`/pack-it-in/`) and
+query-string IDs (`?docid=256074`) are real articles. The labeller is now shown
+the full URL and has a fifth label, `bad_url`, for a row whose URL cannot be the
+story it describes; it is decided before relevance and is never clean. Row
+labels from runs analysed before 2026-10-28 have no `bad_url`, so precision is
+not comparable with later ones.
+
 **Why company precision and coverage are counted, not judged:** in the
 2026-10-25 run the single big judge call skipped Perplexity Agent's six Zeta
 Global rows for "ZETA TECHNICAL SERVICES" entirely (precision 9, company counted

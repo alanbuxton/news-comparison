@@ -682,8 +682,15 @@ class TestNotNews:
         "https://acme.com/about-us",
         "https://www.acme.com/en/company/about/",
         "https://acme.com/who-we-are",
+        "https://www.reuters.com/",
+        "https://newsforagent.com",
+        "https://business-news-today.com/tag/regus/",
+        "https://packagingnewsdaily.com/topics/markets-customers",
+        "https://cstore.news/category/deals",
+        "https://cfotech.news/tag/third-party-risk-management?page=2",
+        "https://www.packagingeurope.com/topics/",
     ])
-    def test_flags_social_posts_and_about_pages(self, url):
+    def test_flags_social_posts_about_and_index_pages(self, url):
         assert _is_not_news(self._art(url))
 
     @pytest.mark.parametrize("url", [
@@ -696,6 +703,9 @@ class TestNotNews:
         "https://www.linklaters.com/about-us/news-and-deals/deals/2026/august/linklaters-advises-x",
         "https://www.deloitte.com/us/en/about/press-room/deloitte-announces-ma-platform.html",
         "https://www.uwstout.edu/about-us/news-center/university-partner-award-green-bay-packaging",
+        "https://example.com/?p=123",
+        "https://example.com/category/news/2026/acme-buys-rival",
+        "https://reuters.com/1",
     ])
     def test_leaves_news_alone(self, url):
         assert not _is_not_news(self._art(url))
@@ -1094,6 +1104,12 @@ class TestLabelRequest:
                                         _groups(_zeta(1)), 20)
         assert "Profile: Dubai MEP firm" in prompt
 
+    def test_full_url_is_shown_so_bad_url_can_be_judged(self):
+        rows = [_crow("ZETA TECHNICAL SERVICES", "https://www.reuters.com/", provider="Exa")]
+        prompt, _ = build_label_request("ZETA TECHNICAL SERVICES", "", _groups(rows), 20)
+        assert "URL: https://www.reuters.com/" in prompt
+        assert "bad_url" in prompt
+
     def test_only_shown_rows_are_sent(self):
         _, id_map = build_label_request("ZETA TECHNICAL SERVICES", "", _groups(_zeta(5)), 3)
         assert len(id_map) == 3
@@ -1112,6 +1128,11 @@ class TestParseLabelResponse:
         assert parse_label_response(text, id_map) == {
             "r1": {"label": "wrong_entity", "about": "Zeta Global"}}
 
+    def test_accepts_bad_url(self):
+        text = '{"rows": [{"id": "r1", "label": "bad_url"}]}'
+        assert parse_label_response(text, {"r1": ("A", 1)}) == {
+            "r1": {"label": "bad_url", "about": ""}}
+
     def test_garbage_returns_empty(self):
         assert parse_label_response("no json here", {"r1": ("A", 1)}) == {}
 
@@ -1128,6 +1149,12 @@ class TestCompanyRowMetrics:
         assert m["answered"] == 1 and len(m["padded"]) == 1
         assert m["coverage"] == round(10 * (1 - PADDED_ITEM_PENALTY) / 2, 1)
         assert m["precision"] == round(10 * 1 / 3, 1)
+
+    def test_bad_url_row_is_not_clean(self):
+        rows = [_crow("Acme", f"https://a.com/{i}", provider="Exa", headline=f"Acme story {i}")
+                for i in range(2)]
+        m = self._m(rows, _labels(A={"Acme": ["on_target", "bad_url"]}))["A"]
+        assert m["bad_url"] == 1 and m["clean"] == 1 and m["precision"] == 5.0
 
     def test_padding_scores_below_silence(self):
         # Same answered company; one provider pads a second, the other is silent.
@@ -1173,10 +1200,10 @@ class TestApplyCompanyMetrics:
         card = {"providers": [_prov(precision=9, label="A"), _prov(precision=5, label="B")]}
         metrics = {
             "A": dict(precision=2.0, coverage=5.0, clean=1, labelled_rows=5, wrong_entity=4,
-                      name_drop=0, not_news=0, flagged=0, control_rows=0, answered=1,
+                      name_drop=0, not_news=0, bad_url=0, flagged=0, control_rows=0, answered=1,
                       universe=2, padded=[], control_hits=[]),
             "B": dict(precision=9.0, coverage=7.0, clean=9, labelled_rows=10, wrong_entity=1,
-                      name_drop=0, not_news=0, flagged=0, control_rows=0, answered=2,
+                      name_drop=0, not_news=0, bad_url=0, flagged=0, control_rows=0, answered=2,
                       universe=2, padded=[], control_hits=[]),
         }
         apply_row_metrics(card, metrics)

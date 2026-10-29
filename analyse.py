@@ -41,6 +41,7 @@ DEFAULT_MODEL = "claude-opus-5-5"
 EFFORT = "high"
 DEFAULT_MAX_ARTICLES = 20   # per company/topic per provider
 MAX_SUMMARY_CHARS = 200     # truncate summaries to keep prompt manageable
+MAX_LABEL_URL_CHARS = 200   # long enough for any article slug
 STALE_DAYS = 90             # articles older than this are flagged as stale
 
 # Rubric: five axes summing to 1.0. Tuneable in one place.
@@ -188,10 +189,30 @@ def _is_newsroom_segment(seg: str) -> bool:
     return "news" in seg or seg.startswith("press") or seg == "releases"
 
 
+# Index pages list stories rather than being one: /tag/regus/, /topics/markets,
+# /category/deals. Only when the taxonomy segment ends the path or is followed
+# by one term — /category/news/2026/acme-buys-rival is an article.
+_INDEX_PAGE_SEGMENTS = {
+    "tag", "tags", "topic", "topics", "category", "categories", "keyword",
+    "keywords", "section", "sections", "subjects",
+}
+
+
+def _is_index_page(parts) -> bool:
+    segments = [seg.lower() for seg in parts.path.split("/") if seg]
+    if not segments:
+        # A front page. With a query string it may be an article (/?p=123).
+        return not parts.query
+    return any(seg in _INDEX_PAGE_SEGMENTS and len(segments) - i <= 2
+               for i, seg in enumerate(segments))
+
+
 def _is_not_news(art: dict) -> bool:
     parts = urlsplit(art.get("document_url") or "")
     host = (parts.hostname or "").lower()
     if any(host == d or host.endswith("." + d) for d in _NOT_NEWS_DOMAINS):
+        return True
+    if _is_index_page(parts):
         return True
     segments = {seg.lower() for seg in parts.path.split("/") if seg}
     return (bool(segments & _ABOUT_PAGE_SEGMENTS)
@@ -570,7 +591,9 @@ def score_table_md(diag: dict[str, dict], label_to_provider: dict) -> str:
 # One vocabulary for both query types so the counting, bootstrap and reports
 # are shared. For topics, wrong_entity means off-topic (wrong segment, wrong
 # sense of the term, wrong region) and name_drop means a passing mention.
-ROW_LABELS = ("on_target", "name_drop", "wrong_entity", "not_news")
+# bad_url is a row whose URL does not lead to the story it describes — the
+# caller cannot open or verify it, whatever the headline says.
+ROW_LABELS = ("on_target", "name_drop", "wrong_entity", "not_news", "bad_url")
 
 # A company or topic answered only with false positives is worse than one left
 # unanswered: the caller acts on padding but knows to look elsewhere after
@@ -642,6 +665,14 @@ the search provider's claim; judge from what the whole row supports. Output
 JSON only.""",
 }
 
+_LABEL_BAD_URL = """\
+- bad_url: the URL cannot be the article the row describes — a site's front
+  page; a section, tag, topic, category, search or listing page; or a page
+  whose path is plainly about something else (a clove-oil market report behind
+  a packaging headline). Decide this first: a row whose URL does not lead to
+  its story is bad_url however relevant the headline and summary are.
+"""
+
 _LABEL_OUTPUT = """\
 Rows come from several search providers, shuffled; judge each on its own.
 
@@ -671,7 +702,7 @@ Label every row below with exactly one of:
 - not_news: not a news article or press release — About, product or catalogue
   pages, directory or registry listings, job ads, social posts, forum threads,
   videos, market-research report pages.
-
+""" + _LABEL_BAD_URL + """
 With no profile, label a row on_target or name_drop only if it plausibly
 concerns an organisation of exactly the queried name; a company sharing only
 part of the name is wrong_entity.
@@ -701,7 +732,7 @@ Label every row below with exactly one of:
 - not_news: not a news article or press release — About, product or catalogue
   pages, directory or registry listings, job ads, social posts, forum threads,
   videos, generic market-research pages not specific to this segment and region.
-
+""" + _LABEL_BAD_URL + """
 Ask whether someone tracking this industry in this geography would want the
 row. If they would not, it is not on_target, however close the keywords are.
 """ + _LABEL_OUTPUT.replace("__ABOUT_EXAMPLE__", "US court ruling on Meta privacy"),
@@ -717,6 +748,10 @@ def _label_row_text(row_id: str, art: dict) -> str:
         summary = summary[:MAX_SUMMARY_CHARS] + "…"
     who = " ".join(p for p in (source, f"({domain})" if domain else "") if p)
     line = f"{row_id}. {headline}" + (f" | {who}" if who else "")
+    # The full URL, not just the domain, so bad_url can be judged.
+    url = (art.get("document_url") or "").strip()
+    if url:
+        line += f"\n    URL: {url[:MAX_LABEL_URL_CHARS]}"
     return line + (f"\n    {summary}" if summary else "")
 
 
@@ -971,7 +1006,8 @@ def apply_row_metrics(
         axes["precision"]["evidence"].insert(0, (
             f"harness: {m['clean']}/{m['labelled_rows']} shown rows clean; "
             f"{m['wrong_entity']} {words['wrong']}, {m['name_drop']} name-drop, "
-            f"{m['not_news']} not-news, {m['flagged']} on-target but flagged"
+            f"{m['not_news']} not-news, {m['bad_url']} bad URL, "
+            f"{m['flagged']} on-target but flagged"
             f"{controls_p}"
         ))
         axes["coverage"]["judge_score"] = axes["coverage"]["score"]
@@ -1135,8 +1171,8 @@ def row_metrics_md(
     ctrl_head, ctrl_sep = (" controls hit |", "---|") if kind == "companies" else ("", "")
     lines += [
         f"| Provider | precision | coverage | clean rows | {words['wrong']} | name-drop "
-        f"| not-news | flagged | answered | padded |{ctrl_head} unlabelled |",
-        f"|---|---|---|---|---|---|---|---|---|---|{ctrl_sep}---|",
+        f"| not-news | bad URL | flagged | answered | padded |{ctrl_head} unlabelled |",
+        f"|---|---|---|---|---|---|---|---|---|---|---|{ctrl_sep}---|",
     ]
     order = sorted(metrics, key=lambda lb: label_to_provider.get(lb, lb))
     for label in order:
@@ -1147,7 +1183,7 @@ def row_metrics_md(
             f"| {label_to_provider.get(label, label)} "
             f"| {m['precision']} ({jp}) | {m['coverage']} ({jc}) "
             f"| {m['clean']}/{m['labelled_rows']} | {m['wrong_entity']} | {m['name_drop']} "
-            f"| {m['not_news']} | {m['flagged']} | {m['answered']}/{m['universe']} "
+            f"| {m['not_news']} | {m['bad_url']} | {m['flagged']} | {m['answered']}/{m['universe']} "
             f"| {len(m['padded'])} |{ctrl} "
             f"{m['unlabelled']}{' ⚠' if m['unlabelled'] else ''} |"
         )
@@ -1231,7 +1267,8 @@ Non-negotiable rules:
      - `[MKT-REPORT ⚠]` flags and the `mkt-report: N` header count identify
        market-research-report landing pages / SEO announcements.
      - `[NOT-NEWS ⚠]` flags and the `not-news: N` header count identify social
-       posts, forum threads, videos and company About pages. Every flagged row
+       posts, forum threads, videos, company About pages, front pages and tag,
+       topic or category index pages. Every flagged row
        is FP-not-news: count each one against precision and quote the counts.
        The flag is a floor, not a ceiling — other not-news content (product
        catalogues, registry listings, personal blogs) still needs your reading.
@@ -1410,7 +1447,8 @@ NOTE on market-report landing pages: flagged inline as `[MKT-REPORT ⚠]`; the
 header `mkt-report: N` count is ground truth. For a company query they are
 off-topic noise — count as FP-not-news.
 
-NOTE on social posts, forum threads, videos and About pages: flagged inline as
+NOTE on social posts, forum threads, videos, About pages, front pages and
+tag/topic/category index pages: flagged inline as
 `[NOT-NEWS ⚠]`; the header `not-news: N` count is ground truth and covers rows
 beyond those shown. Every flagged row is FP-not-news and counts against
 precision — the company's own LinkedIn post or About page is not news about it.
@@ -1419,8 +1457,9 @@ COMPANY PROFILES AND ROW LABELS
 Most company blocks start with a `Profile:` line saying which real company was
 meant. Providers never saw it — they got the bare name. Every shown row also
 carries a label from a separate per-company labelling pass: `[WRONG ENTITY: …]`
-(a different organisation, named), `[NAME-DROP]`, `[LABELLED NOT-NEWS]`, or no
-label when on-target. For company queries the harness computes `precision` and
+(a different organisation, named), `[NAME-DROP]`, `[LABELLED NOT-NEWS]`,
+`[BAD URL]` (the URL does not lead to the story the row describes — the caller
+cannot open or verify it), or no label when on-target. For company queries the harness computes `precision` and
 `coverage` from these labels and they replace your scores on those two axes.
 Still score both with evidence — your view is kept for comparison — but spend
 your attention on metadata_integrity, story_quality and trust.
@@ -1484,7 +1523,8 @@ TP-thin). Beyond that, surplus copies are noise — count the excess as
 FP-not-news, and treat a provider whose results are dominated by them as a
 precision failure. Do not blanket-penalise.
 
-NOTE on social posts, forum threads, videos and About pages: flagged inline as
+NOTE on social posts, forum threads, videos, About pages, front pages and
+tag/topic/category index pages: flagged inline as
 `[NOT-NEWS ⚠]`; the header `not-news: N` count is ground truth and covers rows
 beyond those shown. Every flagged row is FP-not-news and counts against
 precision.
@@ -1493,7 +1533,9 @@ ROW LABELS
 Every shown row carries a label from a separate per-topic labelling pass:
 `[OFF-TOPIC: …]` (wrong segment, wrong sense of the term or wrong region,
 with what it is really about), `[NAME-DROP]` (the segment or region only in
-passing), `[LABELLED NOT-NEWS]`, or no label when on-topic. The harness
+passing), `[LABELLED NOT-NEWS]`, `[BAD URL]` (the URL does not lead to the
+story the row describes — the caller cannot open or verify it), or no label
+when on-topic. The harness
 computes `precision` and `coverage` from these labels, allowing
 __MKT_ALLOWANCE__ market-report pages per topic as the note above says, and
 they replace your scores on those two axes. Still score both with evidence —
@@ -1819,6 +1861,8 @@ def _render_item(
             markers.append("NAME-DROP")
         elif entry and entry["label"] == "not_news":
             markers.append("LABELLED NOT-NEWS")
+        elif entry and entry["label"] == "bad_url":
+            markers.append("BAD URL")
         lines.extend(_format_article(i, art, reference_date, markers))
 
     if len(real) > max_articles:
