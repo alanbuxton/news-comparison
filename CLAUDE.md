@@ -23,6 +23,7 @@ uv add --dev <package> # add dev dependency
 |---|---|
 | `main.py` | Runs all providers, writes companies.csv + industries.csv |
 | `analyse.py` | Calls Claude API with anonymised data, writes analysis markdown |
+| `history.py` | Regenerates `docs/rank-history-{companies,industries}.svg` and the README's results-history tables from `results/history.csv`; append each new run's ranks there, and add an entry to `ERAS` when the scoring method changes |
 | `examples.py` | Company names, company profiles, made-up control companies and industry/location combos |
 | `utils.py` | Shared config: API key loading, 90-day date window, error logging, `publisher_domain` |
 | `queries.py` | Canonical query text shared by all providers |

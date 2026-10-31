@@ -1,0 +1,133 @@
+run,query_type,provider,rank,score
+2026-03-08,companies,Syracuse,1,
+2026-03-08,companies,Linkup,2,
+2026-03-08,companies,Perplexity,3,
+2026-03-08,companies,Tavily,4,
+2026-03-08,companies,Exa,5,
+2026-03-08,industries,Syracuse,1,
+2026-03-08,industries,Exa,2,
+2026-03-08,industries,Tavily,3,
+2026-03-08,industries,Perplexity,4,
+2026-03-08,industries,Linkup,5,
+2026-03-16,companies,Syracuse,1,
+2026-03-16,companies,Linkup,2,
+2026-03-16,companies,Perplexity,3,
+2026-03-16,companies,Exa,4,
+2026-03-16,companies,Tavily,5,
+2026-03-16,industries,Exa,1,
+2026-03-16,industries,Tavily,2,
+2026-03-16,industries,Perplexity,3,
+2026-03-16,industries,Syracuse,4,
+2026-03-16,industries,Linkup,5,
+2026-03-31,companies,Syracuse,1,
+2026-03-31,companies,Linkup,2,
+2026-03-31,companies,Exa,3,
+2026-03-31,companies,Perplexity,4,
+2026-03-31,companies,Tavily,5,
+2026-03-31,industries,Syracuse,1,
+2026-03-31,industries,Exa,2,
+2026-03-31,industries,Linkup,3,
+2026-03-31,industries,Perplexity,4,
+2026-03-31,industries,Tavily,5,
+2026-04-13,companies,Syracuse,1,
+2026-04-13,companies,Linkup,2,
+2026-04-13,companies,Perplexity,3,
+2026-04-13,companies,Exa,4,
+2026-04-13,companies,Tavily,5,
+2026-04-13,industries,Exa,1,
+2026-04-13,industries,Tavily,2,
+2026-04-13,industries,Linkup,3,
+2026-04-13,industries,Perplexity,4,
+2026-04-13,industries,Syracuse,5,
+2026-04-20,companies,Syracuse,1,
+2026-04-20,companies,Linkup,2,
+2026-04-20,companies,Exa,3,
+2026-04-20,companies,Perplexity,4,
+2026-04-20,companies,Tavily,5,
+2026-04-20,industries,Exa,1,
+2026-04-20,industries,Linkup,2,
+2026-04-20,industries,Perplexity,3,
+2026-04-20,industries,Syracuse,4,
+2026-04-20,industries,Tavily,5,
+2026-05-09,companies,Syracuse,1,9.3
+2026-05-09,companies,Exa,2,7.65
+2026-05-09,companies,Linkup,3,4.0
+2026-05-09,companies,Perplexity,4,4.0
+2026-05-09,companies,Tavily,5,3.0
+2026-05-09,industries,Exa,1,8.2
+2026-05-09,industries,Perplexity,2,7.95
+2026-05-09,industries,Syracuse,3,4.55
+2026-05-09,industries,Linkup,4,4.0
+2026-05-09,industries,Tavily,5,2.8
+2026-05-28,companies,Syracuse,1,8.6
+2026-05-28,companies,Perplexity,2,8.0
+2026-05-28,companies,Linkup,3,7.8
+2026-05-28,companies,Exa,4,5.0
+2026-05-28,companies,Tavily,5,2.0
+2026-05-28,industries,Exa,1,7.9
+2026-05-28,industries,Syracuse,2,6.7
+2026-05-28,industries,Perplexity,3,6.6
+2026-05-28,industries,Linkup,4,5.7
+2026-05-28,industries,Tavily,5,3.8
+2026-07-05,companies,Syracuse,1,8.0
+2026-07-05,companies,Exa,2,7.5
+2026-07-05,companies,Perplexity,3,7.05
+2026-07-05,companies,Linkup,4,4.0
+2026-07-05,companies,Tavily,5,2.7
+2026-07-05,industries,Exa,1,8.85
+2026-07-05,industries,Syracuse,2,8.1
+2026-07-05,industries,Perplexity,3,6.45
+2026-07-05,industries,Linkup,4,4.0
+2026-07-05,industries,Tavily,5,3.65
+2026-08-09,companies,Syracuse,1,8.2
+2026-08-09,companies,Perplexity,2,7.8
+2026-08-09,companies,Exa,3,7.7
+2026-08-09,companies,Linkup,4,7.3
+2026-08-09,companies,Tavily,5,1.9
+2026-08-09,industries,Exa,1,8.9
+2026-08-09,industries,Syracuse,2,7.1
+2026-08-09,industries,Perplexity,3,6.4
+2026-08-09,industries,Linkup,4,4.0
+2026-08-09,industries,Tavily,5,3.0
+2026-08-22,companies,Perplexity Agent,1,9.1
+2026-08-22,companies,Syracuse,2,7.2
+2026-08-22,companies,Linkup,3,6.3
+2026-08-22,companies,Exa,4,5.0
+2026-08-22,companies,Perplexity Search,5,5.0
+2026-08-22,companies,Tavily,6,2.2
+2026-08-22,industries,Perplexity Agent,1,9.0
+2026-08-22,industries,Syracuse,2,7.8
+2026-08-22,industries,Exa,3,7.0
+2026-08-22,industries,Perplexity Search,4,5.0
+2026-08-22,industries,Linkup,5,4.0
+2026-08-22,industries,Tavily,6,3.3
+2026-09-06,companies,Perplexity Agent,1,8.7
+2026-09-06,companies,Syracuse,2,7.7
+2026-09-06,companies,Exa,3,5.6
+2026-09-06,companies,Perplexity Search,4,5.0
+2026-09-06,companies,Linkup,5,4.0
+2026-09-06,industries,Perplexity Agent,1,9.5
+2026-09-06,industries,Syracuse,2,7.9
+2026-09-06,industries,Exa,3,6.75
+2026-09-06,industries,Perplexity Search,4,5.0
+2026-09-06,industries,Linkup,5,4.0
+2026-09-27,companies,Perplexity Agent,1,8.9
+2026-09-27,companies,Syracuse,2,8.2
+2026-09-27,companies,Linkup,3,7.1
+2026-09-27,companies,Perplexity Search,4,5.9
+2026-09-27,companies,Exa,5,5.9
+2026-09-27,industries,Perplexity Agent,1,9.3
+2026-09-27,industries,Linkup,2,7.3
+2026-09-27,industries,Exa,3,6.8
+2026-09-27,industries,Syracuse,4,6.3
+2026-09-27,industries,Perplexity Search,5,5.0
+2026-10-25,companies,Perplexity Agent,1,8.6
+2026-10-25,companies,Syracuse,2,7.0
+2026-10-25,companies,Exa,3,4.8
+2026-10-25,companies,Linkup,4,4.0
+2026-10-25,companies,Perplexity Search,5,3.8
+2026-10-25,industries,Perplexity Agent,1,8.3
+2026-10-25,industries,Exa,2,6.9
+2026-10-25,industries,Syracuse,3,5.7
+2026-10-25,industries,Perplexity Search,4,4.0
+2026-10-25,industries,Linkup,5,2.9

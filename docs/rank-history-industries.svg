@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 344" width="1000" height="344" role="img" aria-labelledby="title">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.grid{stroke-width:1}.era{stroke-width:1;stroke-dasharray:3 3}.line{fill:none!important;stroke-width:2;stroke-linejoin:round}.bridge{fill:none!important;stroke-width:2;stroke-dasharray:2 4}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#77766f}.grid{stroke:#e6e5e0}.era{stroke:#a9a8a0}.ring{stroke:#fcfcfb}.s1{stroke:#2a78d6;fill:#2a78d6}.s2{stroke:#eb6834;fill:#eb6834}.s3{stroke:#1baf7a;fill:#1baf7a}.s4{stroke:#eda100;fill:#eda100}.s5{stroke:#6250d6;fill:#6250d6}.s6{stroke:#008300;fill:#008300}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#9a998f}.grid{stroke:#2e2e2c}.era{stroke:#6b6a64}.ring{stroke:#1a1a19}.s1{stroke:#3987e5;fill:#3987e5}.s2{stroke:#d95926;fill:#d95926}.s3{stroke:#199e70;fill:#199e70}.s4{stroke:#c98500;fill:#c98500}.s5{stroke:#9085e9;fill:#9085e9}.s6{stroke:#008300;fill:#008300}}</style>
+<rect class="bg" width="1000" height="344" rx="6"/>
+<text id="title" class="t1" x="16" y="28" font-size="16" font-weight="600">Industries: provider rank per run (1 = best)</text>
+<line class="s1 line" x1="16" y1="54" x2="40" y2="54"/>
+<circle class="s1 ring" stroke-width="2" cx="28.0" cy="54.0" r="5"><title>Syracuse</title></circle>
+<text class="t2" x="47" y="58" font-size="12">Syracuse</text>
+<line class="s2 line" x1="117.8" y1="54" x2="141.8" y2="54"/>
+<rect class="s2 ring" stroke-width="2" x="125.3" y="49.5" width="9" height="9" rx="1"><title>Perplexity Agent</title></rect>
+<text class="t2" x="148.8" y="58" font-size="12">Perplexity Agent</text>
+<line class="s3 line" x1="272.4" y1="54" x2="296.4" y2="54"/>
+<polygon class="s3 ring" stroke-width="2" points="284.4,47.8 290.6,54.0 284.4,60.2 278.2,54.0"><title>Perplexity Search</title></polygon>
+<text class="t2" x="303.4" y="58" font-size="12">Perplexity Search</text>
+<line class="s4 line" x1="433.59999999999997" y1="54" x2="457.59999999999997" y2="54"/>
+<polygon class="s4 ring" stroke-width="2" points="445.6,47.8 451.2,58.0 440.0,58.0"><title>Exa</title></polygon>
+<text class="t2" x="464.59999999999997" y="58" font-size="12">Exa</text>
+<line class="s5 line" x1="502.4" y1="54" x2="526.4" y2="54"/>
+<polygon class="s5 ring" stroke-width="2" points="514.4,60.2 520.0,50.0 508.8,50.0"><title>Linkup</title></polygon>
+<text class="t2" x="533.4" y="58" font-size="12">Linkup</text>
+<line class="s6 line" x1="591.0" y1="54" x2="615.0" y2="54"/>
+<polygon class="s6 ring" stroke-width="2" points="608.6,54.0 605.8,58.9 600.2,58.9 597.4,54.0 600.2,49.1 605.8,49.1"><title>Tavily</title></polygon>
+<text class="t2" x="622.0" y="58" font-size="12">Tavily</text>
+<line class="era" x1="679.6" y1="46" x2="679.6" y2="62"/>
+<text class="t2" x="686.6" y="58" font-size="12">Scoring changed</text>
+<line class="grid" x1="154.0" y1="100" x2="846.0" y2="100"/>
+<text class="t3" x="22" y="104" font-size="11" text-anchor="end">1</text>
+<line class="grid" x1="154.0" y1="140" x2="846.0" y2="140"/>
+<text class="t3" x="22" y="144" font-size="11" text-anchor="end">2</text>
+<line class="grid" x1="154.0" y1="180" x2="846.0" y2="180"/>
+<text class="t3" x="22" y="184" font-size="11" text-anchor="end">3</text>
+<line class="grid" x1="154.0" y1="220" x2="846.0" y2="220"/>
+<text class="t3" x="22" y="224" font-size="11" text-anchor="end">4</text>
+<line class="grid" x1="154.0" y1="260" x2="846.0" y2="260"/>
+<text class="t3" x="22" y="264" font-size="11" text-anchor="end">5</text>
+<line class="grid" x1="154.0" y1="300" x2="846.0" y2="300"/>
+<text class="t3" x="22" y="304" font-size="11" text-anchor="end">6</text>
+<text class="t3" x="273.3" y="84" font-size="11" text-anchor="middle">era 1</text>
+<line class="era" x1="415.0" y1="78" x2="415.0" y2="310"/>
+<text class="t3" x="528.3" y="84" font-size="11" text-anchor="middle">era 2</text>
+<line class="era" x1="641.7" y1="78" x2="641.7" y2="310"/>
+<text class="t3" x="726.7" y="84" font-size="11" text-anchor="middle">era 3</text>
+<line class="era" x1="811.7" y1="78" x2="811.7" y2="310"/>
+<text class="t3" x="840.0" y="84" font-size="11" text-anchor="middle">era 4</text>
+<text class="t3" x="160.0" y="330" font-size="11" text-anchor="middle">Mar</text>
+<text class="t3" x="330.0" y="330" font-size="11" text-anchor="middle">Apr</text>
+<text class="t3" x="443.3" y="330" font-size="11" text-anchor="middle">May</text>
+<text class="t3" x="556.7" y="330" font-size="11" text-anchor="middle">Jul</text>
+<text class="t3" x="613.3" y="330" font-size="11" text-anchor="middle">Aug</text>
+<text class="t3" x="726.7" y="330" font-size="11" text-anchor="middle">Sep</text>
+<text class="t3" x="840.0" y="330" font-size="11" text-anchor="middle">Oct</text>
+<polyline class="s1 line" points="160.0,100 216.7,220 273.3,100 330.0,260 386.7,220 443.3,180 500.0,140 556.7,140 613.3,140 670.0,140 726.7,140 783.3,220 840.0,180"/>
+<line class="s2 bridge" x1="613.3" y1="180" x2="670.0" y2="100"/>
+<polyline class="s2 line" points="160.0,220 216.7,180 273.3,220 330.0,220 386.7,180 443.3,140 500.0,180 556.7,180 613.3,180"/>
+<polyline class="s2 line" points="670.0,100 726.7,100 783.3,100 840.0,100"/>
+<polyline class="s3 line" points="670.0,220 726.7,220 783.3,260 840.0,220"/>
+<polyline class="s4 line" points="160.0,140 216.7,100 273.3,140 330.0,100 386.7,100 443.3,100 500.0,100 556.7,100 613.3,100 670.0,180 726.7,180 783.3,180 840.0,140"/>
+<polyline class="s5 line" points="160.0,260 216.7,260 273.3,180 330.0,180 386.7,140 443.3,220 500.0,220 556.7,220 613.3,220 670.0,260 726.7,260 783.3,140 840.0,260"/>
+<polyline class="s6 line" points="160.0,180 216.7,140 273.3,260 330.0,140 386.7,260 443.3,260 500.0,260 556.7,260 613.3,260 670.0,300"/>
+<circle class="s1 ring" stroke-width="2" cx="160.0" cy="100.0" r="5"><title>Syracuse, 2026-03-08: 1st</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="216.7" cy="220.0" r="5"><title>Syracuse, 2026-03-16: 4th</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="273.3" cy="100.0" r="5"><title>Syracuse, 2026-03-31: 1st</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="330.0" cy="260.0" r="5"><title>Syracuse, 2026-04-13: 5th</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="386.7" cy="220.0" r="5"><title>Syracuse, 2026-04-20: 4th</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="443.3" cy="180.0" r="5"><title>Syracuse, 2026-05-09: 3rd · 4.55</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="500.0" cy="140.0" r="5"><title>Syracuse, 2026-05-28: 2nd · 6.7</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="556.7" cy="140.0" r="5"><title>Syracuse, 2026-07-05: 2nd · 8.1</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="613.3" cy="140.0" r="5"><title>Syracuse, 2026-08-09: 2nd · 7.1</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="670.0" cy="140.0" r="5"><title>Syracuse, 2026-08-22: 2nd · 7.8</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="726.7" cy="140.0" r="5"><title>Syracuse, 2026-09-06: 2nd · 7.9</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="783.3" cy="220.0" r="5"><title>Syracuse, 2026-09-27: 4th · 6.3</title></circle>
+<circle class="s1 ring" stroke-width="2" cx="840.0" cy="180.0" r="5"><title>Syracuse, 2026-10-25: 3rd · 5.7</title></circle>
+<rect class="s2 ring" stroke-width="2" x="155.5" y="215.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-03-08: 4th</title></rect>
+<rect class="s2 ring" stroke-width="2" x="212.2" y="175.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-03-16: 3rd</title></rect>
+<rect class="s2 ring" stroke-width="2" x="268.8" y="215.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-03-31: 4th</title></rect>
+<rect class="s2 ring" stroke-width="2" x="325.5" y="215.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-04-13: 4th</title></rect>
+<rect class="s2 ring" stroke-width="2" x="382.2" y="175.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-04-20: 3rd</title></rect>
+<rect class="s2 ring" stroke-width="2" x="438.8" y="135.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-05-09: 2nd · 7.95</title></rect>
+<rect class="s2 ring" stroke-width="2" x="495.5" y="175.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-05-28: 3rd · 6.6</title></rect>
+<rect class="s2 ring" stroke-width="2" x="552.2" y="175.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-07-05: 3rd · 6.45</title></rect>
+<rect class="s2 ring" stroke-width="2" x="608.8" y="175.5" width="9" height="9" rx="1"><title>Perplexity Sonar, 2026-08-09: 3rd · 6.4</title></rect>
+<rect class="s2 ring" stroke-width="2" x="665.5" y="95.5" width="9" height="9" rx="1"><title>Perplexity Agent, 2026-08-22: 1st · 9.0</title></rect>
+<rect class="s2 ring" stroke-width="2" x="722.2" y="95.5" width="9" height="9" rx="1"><title>Perplexity Agent, 2026-09-06: 1st · 9.5</title></rect>
+<rect class="s2 ring" stroke-width="2" x="778.8" y="95.5" width="9" height="9" rx="1"><title>Perplexity Agent, 2026-09-27: 1st · 9.3</title></rect>
+<rect class="s2 ring" stroke-width="2" x="835.5" y="95.5" width="9" height="9" rx="1"><title>Perplexity Agent, 2026-10-25: 1st · 8.3</title></rect>
+<polygon class="s3 ring" stroke-width="2" points="670.0,213.8 676.2,220.0 670.0,226.2 663.8,220.0"><title>Perplexity Search, 2026-08-22: 4th · 5.0</title></polygon>
+<polygon class="s3 ring" stroke-width="2" points="726.7,213.8 732.9,220.0 726.7,226.2 720.5,220.0"><title>Perplexity Search, 2026-09-06: 4th · 5.0</title></polygon>
+<polygon class="s3 ring" stroke-width="2" points="783.3,253.8 789.5,260.0 783.3,266.2 777.1,260.0"><title>Perplexity Search, 2026-09-27: 5th · 5.0</title></polygon>
+<polygon class="s3 ring" stroke-width="2" points="840.0,213.8 846.2,220.0 840.0,226.2 833.8,220.0"><title>Perplexity Search, 2026-10-25: 4th · 4.0</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="160.0,133.8 165.6,144.0 154.4,144.0"><title>Exa, 2026-03-08: 2nd</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="216.7,93.8 222.2,104.0 211.1,104.0"><title>Exa, 2026-03-16: 1st</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="273.3,133.8 278.9,144.0 267.8,144.0"><title>Exa, 2026-03-31: 2nd</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="330.0,93.8 335.6,104.0 324.4,104.0"><title>Exa, 2026-04-13: 1st</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="386.7,93.8 392.2,104.0 381.1,104.0"><title>Exa, 2026-04-20: 1st</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="443.3,93.8 448.9,104.0 437.8,104.0"><title>Exa, 2026-05-09: 1st · 8.2</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="500.0,93.8 505.6,104.0 494.4,104.0"><title>Exa, 2026-05-28: 1st · 7.9</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="556.7,93.8 562.2,104.0 551.1,104.0"><title>Exa, 2026-07-05: 1st · 8.85</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="613.3,93.8 618.9,104.0 607.8,104.0"><title>Exa, 2026-08-09: 1st · 8.9</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="670.0,173.8 675.6,184.0 664.4,184.0"><title>Exa, 2026-08-22: 3rd · 7.0</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="726.7,173.8 732.2,184.0 721.1,184.0"><title>Exa, 2026-09-06: 3rd · 6.75</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="783.3,173.8 788.9,184.0 777.8,184.0"><title>Exa, 2026-09-27: 3rd · 6.8</title></polygon>
+<polygon class="s4 ring" stroke-width="2" points="840.0,133.8 845.6,144.0 834.4,144.0"><title>Exa, 2026-10-25: 2nd · 6.9</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="160.0,266.2 165.6,256.0 154.4,256.0"><title>Linkup, 2026-03-08: 5th</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="216.7,266.2 222.2,256.0 211.1,256.0"><title>Linkup, 2026-03-16: 5th</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="273.3,186.2 278.9,176.0 267.8,176.0"><title>Linkup, 2026-03-31: 3rd</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="330.0,186.2 335.6,176.0 324.4,176.0"><title>Linkup, 2026-04-13: 3rd</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="386.7,146.2 392.2,136.0 381.1,136.0"><title>Linkup, 2026-04-20: 2nd</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="443.3,226.2 448.9,216.0 437.8,216.0"><title>Linkup, 2026-05-09: 4th · 4.0</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="500.0,226.2 505.6,216.0 494.4,216.0"><title>Linkup, 2026-05-28: 4th · 5.7</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="556.7,226.2 562.2,216.0 551.1,216.0"><title>Linkup, 2026-07-05: 4th · 4.0</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="613.3,226.2 618.9,216.0 607.8,216.0"><title>Linkup, 2026-08-09: 4th · 4.0</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="670.0,266.2 675.6,256.0 664.4,256.0"><title>Linkup, 2026-08-22: 5th · 4.0</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="726.7,266.2 732.2,256.0 721.1,256.0"><title>Linkup, 2026-09-06: 5th · 4.0</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="783.3,146.2 788.9,136.0 777.8,136.0"><title>Linkup, 2026-09-27: 2nd · 7.3</title></polygon>
+<polygon class="s5 ring" stroke-width="2" points="840.0,266.2 845.6,256.0 834.4,256.0"><title>Linkup, 2026-10-25: 5th · 2.9</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="165.6,180.0 162.8,184.9 157.2,184.9 154.4,180.0 157.2,175.1 162.8,175.1"><title>Tavily, 2026-03-08: 3rd</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="222.2,140.0 219.5,144.9 213.9,144.9 211.1,140.0 213.9,135.1 219.5,135.1"><title>Tavily, 2026-03-16: 2nd</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="278.9,260.0 276.1,264.9 270.5,264.9 267.8,260.0 270.5,255.1 276.1,255.1"><title>Tavily, 2026-03-31: 5th</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="335.6,140.0 332.8,144.9 327.2,144.9 324.4,140.0 327.2,135.1 332.8,135.1"><title>Tavily, 2026-04-13: 2nd</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="392.2,260.0 389.5,264.9 383.9,264.9 381.1,260.0 383.9,255.1 389.5,255.1"><title>Tavily, 2026-04-20: 5th</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="448.9,260.0 446.1,264.9 440.5,264.9 437.8,260.0 440.5,255.1 446.1,255.1"><title>Tavily, 2026-05-09: 5th · 2.8</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="505.6,260.0 502.8,264.9 497.2,264.9 494.4,260.0 497.2,255.1 502.8,255.1"><title>Tavily, 2026-05-28: 5th · 3.8</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="562.2,260.0 559.5,264.9 553.9,264.9 551.1,260.0 553.9,255.1 559.5,255.1"><title>Tavily, 2026-07-05: 5th · 3.65</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="618.9,260.0 616.1,264.9 610.5,264.9 607.8,260.0 610.5,255.1 616.1,255.1"><title>Tavily, 2026-08-09: 5th · 3.0</title></polygon>
+<polygon class="s6 ring" stroke-width="2" points="675.6,300.0 672.8,304.9 667.2,304.9 664.4,300.0 667.2,295.1 672.8,295.1"><title>Tavily, 2026-08-22: 6th · 3.3</title></polygon>
+<text class="t1" x="146.0" y="104" font-size="12" text-anchor="end">Syracuse</text>
+<text class="t1" x="854.0" y="184" font-size="12">Syracuse</text>
+<text class="t1" x="146.0" y="224" font-size="12" text-anchor="end">Perplexity Sonar</text>
+<text class="t1" x="854.0" y="104" font-size="12">Perplexity Agent</text>
+<text class="t1" x="854.0" y="224" font-size="12">Perplexity Search</text>
+<text class="t1" x="146.0" y="144" font-size="12" text-anchor="end">Exa</text>
+<text class="t1" x="854.0" y="144" font-size="12">Exa</text>
+<text class="t1" x="146.0" y="264" font-size="12" text-anchor="end">Linkup</text>
+<text class="t1" x="854.0" y="264" font-size="12">Linkup</text>
+<text class="t1" x="146.0" y="184" font-size="12" text-anchor="end">Tavily</text>
+<text class="t1" x="684.0" y="304" font-size="12">Tavily (dropped)</text>
+</svg>
