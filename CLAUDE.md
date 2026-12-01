@@ -270,6 +270,74 @@ model's reading, so they are saved per run as `row-labels-{timestamp}.json` and
 shown to the big judge inline. Company precision/coverage from runs analysed
 before 2026-10-26 are not comparable with later ones.
 
+**Why the company labeller counts a company's own partnerships as on-target:**
+in the 2026-11-28 run Syracuse's CBS News rows about CBS News New York's Check
+Out Hunger campaign with Wegmans were labelled `name_drop` — the text is mostly
+about Wegmans and food banks — while the Komen partnership row of the same
+shape, with CBS in the headline, was `on_target`. The prompt now says a story
+reporting the company's own partnership, campaign, sponsorship or initiative is
+on-target whatever the headline says, and that being the publishing outlet is
+not itself a mention (a news organisation's name appears on all its own
+content). Company precision from runs labelled before 2026-11-30 is not
+strictly comparable with later ones.
+
+**Why a parent's deals with other companies are not news about its
+subsidiary:** profiles say parent news counts (Brambles for CHEP, Asteria for
+Berkshire Labels), and in the 2026-11-28 run every provider was credited for
+"Asteria acquires Abbey Labels" under BERKSHIRE LABELS, where Berkshire appears
+only in a list of Asteria's past acquisitions. Parent news now counts only when
+it is about the group as a whole (results, financing, leadership, ownership) or
+about the queried company; a parent buying, investing in or partnering with
+another business, or a sister company's news, is name-drop or wrong entity.
+
+**Why each article is labelled once, with every provider's description:**
+the labeller used to see each provider's copy of a URL as a separate row. A
+provider that writes a query-focused LLM summary (Perplexity Agent, Linkup) got
+`on_target` for the same article that was `name_drop` or `wrong_entity` for a
+provider that returns the article's own lead text (Exa, Perplexity Search,
+Syracuse) — Alpek's PET-safeguard story and Nectar360's IAB certification in
+the 2026-11-28 run. `build_label_request` now groups rows by normalised URL and
+shows the article once with each provider's headline and summary under "Also
+described as", and the label applies to every provider that returned it. Rows
+at different URLs still carry only their own provider's summary, so the bias
+is reduced, not removed.
+
+**Why rows are labelled three times (`LABEL_PASSES`):** two single-pass runs on
+identical 2026-11-28 data disagreed on 6% of industry rows and 2% of company
+rows, enough to flip a borderline row such as Powerfleet under HR SERVICES |
+Mid Atlantic. Each item is now labelled `LABEL_PASSES` times with a different
+shuffle and the majority kept; with no majority the row is never counted
+clean, as false positives matter more than false negatives. Each entry keeps
+its `votes`, and the report's *split votes* column counts disagreements. This
+triples labelling cost; the judge calls are unchanged.
+
+**Why month-level dates are not "undated":** `parse_loose_date` returns None
+for partial dates by design, and the analysis used to treat every such row as
+`no_date` — a false positive on precision, the severe weight on metadata and,
+for Linkup, the `metadata_hard` cap. In the 2026-11-28 run 28 Linkup company
+rows dated "October 2026 (exact date not provided)" and the like were inside
+the window. `classify_date` now reads a partial date at the *start* of the raw
+string (`partial_date_range`): a month that could fall in the window is
+`partial` — clean for precision, a small metadata cost, flagged `PARTIAL DATE
+⚠`; any partial date wholly before the window is `stale` ("November 2021" was
+previously "undated"); a bare year straddling the window stays `no_date`. Only
+the start of the string counts, so a date merely mentioned in prose is not read
+as the publication date. `published_date_clean` is unchanged.
+
+**Why metadata_integrity is computed, not judged:** every input is a harness
+count, yet the judge scored identical counts (100% no-publisher, nothing else)
+6 on one run and 5 on the next, and 5 engages `metadata_soft`. `metadata_score`
+gives 10 minus `METADATA_DATE_WEIGHT` (17) × the undated-or-stale share,
+`METADATA_PUBLISHER_WEIGHT` (4) × the no-publisher share and
+`METADATA_PARTIAL_WEIGHT` (3) × the partial-date share, over every returned
+row. 17 keeps the rubric's existing rule that ~40% undated holds the axis at 3;
+4 puts a provider that never names a publisher at 6, clear of the caps, which
+were built for date failures (the axis was `recency_integrity` before
+publishers joined it). The judge's score is kept as `judge_score`. A
+publisher name that contradicts the URL (Syracuse's "Yahoo Finance" on
+pcmag.com) is a trust issue, not a metadata count. Metadata scores from runs
+analysed before 2026-12-01 are not comparable with later ones.
+
 **Why industry precision and coverage are counted too:** they were left to the
 judge on the view that wrong segment / region is too fuzzy for a row label.
 Then swapping Opus 4.7 for Opus 5.5 on identical 2026-10-25 data moved

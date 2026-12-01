@@ -48,6 +48,11 @@ ERAS = [
                    "judged; made-up control companies; not-news and bad-URL "
                    "flags; Linkup date-parsing bug fixed; judge on Opus 5.5 at "
                    "pinned effort."),
+    ("2026-11-28", "Metadata score computed from counts, not judged; "
+                   "month-level dates no longer undated; each article labelled "
+                   "once with every provider's description, by majority of 3 "
+                   "passes; a parent's deals with other firms no longer count "
+                   "for its subsidiary."),
 ]
 
 # (table column / chart line, CSV provider names it covers), in colour-slot

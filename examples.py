@@ -112,6 +112,7 @@ company_name_examples = [
     # "TRANE",
     "SEERTECH SOLUTIONS",
     "NUBIZ PLASTIC",
+    "Wise",
 ]
 
 # Who each queried company actually is. Shown only to the judge and the row

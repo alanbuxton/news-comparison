@@ -38,6 +38,7 @@ Rank · final score out of 10:
 
 | Run | Era | Syracuse | Perplexity Agent | Perplexity Search | Exa | Linkup | Tavily |
 |---|---|---|---|---|---|---|---|
+| 2026-11-28 | 5 | 2nd · 7.5 | **1st · 8.7** | last · 3.7 | 4th · 4.8 | 3rd · 6.2 | – |
 | 2026-10-25 | 4 | 2nd · 7.0 | **1st · 8.6** | last · 3.8 | 3rd · 4.8 | 4th · 4.0 | – |
 | 2026-09-27 | 3 | 2nd · 8.2 | **1st · 8.9** | 4th · 5.9 | last · 5.9 | 3rd · 7.1 | – |
 | 2026-09-06 | 3 | 2nd · 7.7 | **1st · 8.7** | 4th · 5.0 | 3rd · 5.6 | last · 4.0 | – |
@@ -60,6 +61,7 @@ Rank · final score out of 10:
 
 | Run | Era | Syracuse | Perplexity Agent | Perplexity Search | Exa | Linkup | Tavily |
 |---|---|---|---|---|---|---|---|
+| 2026-11-28 | 5 | 3rd · 6.3 | **1st · 8.0** | last · 3.6 | 2nd · 7.0 | 4th · 4.2 | – |
 | 2026-10-25 | 4 | 3rd · 5.7 | **1st · 8.3** | 4th · 4.0 | 2nd · 6.9 | last · 2.9 | – |
 | 2026-09-27 | 3 | 4th · 6.3 | **1st · 9.3** | last · 5.0 | 3rd · 6.8 | 2nd · 7.3 | – |
 | 2026-09-06 | 3 | 2nd · 7.9 | **1st · 9.5** | 4th · 5.0 | 3rd · 6.75 | last · 4.0 | – |
@@ -80,11 +82,25 @@ Rank · final score out of 10:
 2. **From 2026-05-09** — Formal rubric: 0–10 axis scores, weighted final, caps for errors / missing dates / imprecision (Opus 4.7). From 2026-07-05 the ranking is computed in code and market-report pages are flagged.
 3. **From 2026-08-22** — Measurement-bias fixes: Tavily dates no longer dropped by this repo, publisher names no longer synthesised, one shared query wording, Exa/Tavily capped at 20 results. Perplexity split into Agent and Search APIs. Query list cut to 42 companies / 20 topics. Tavily dropped from 2026-09-06.
 4. **From 2026-10-25** — Precision and coverage counted from per-row labels, not judged; made-up control companies; not-news and bad-URL flags; Linkup date-parsing bug fixed; judge on Opus 5.5 at pinned effort.
+5. **From 2026-11-28** — Metadata score computed from counts, not judged; month-level dates no longer undated; each article labelled once with every provider's description, by majority of 3 passes; a parent's deals with other firms no longer count for its subsidiary.
 <!-- history:end -->
 
 ### Notes per run
 
 Newest first. Each run's verdicts as written at the time, under that run's scoring method.
+
+#### 2026-11-28
+
+Perplexity Agent 1st in both query types.
+
+- **Companies:** Perplexity Agent 1st (8.7/10 — the cleanest set at 192/210 rows clean with complete dates and publishers, e.g. Snowflake 16/16 and Deloitte 10/10 on-target), Syracuse 2nd (7.5/10 — precise, spelling-robust and fully dated, but only 24/42 companies get a clean row, missing names with clear news such as Alpek Polyester and Lusha Systems), Linkup 3rd (6.2/10 — fact-dense summaries such as Gandhar Oil Refinery's Q2 FY27 figures, but the metadata cap is engaged for 60 no-date rows (26%) and Sigma Chemtrade is answered only with wrong-entity Chemtrade Logistics rows), Exa 4th (4.8/10 — pads every name to 20 rows, answering all 3 made-up control companies with 60 false-positive rows (e.g. Bralora Labels) and returning Zeta Global for Zeta Technical Services), Perplexity Search last (3.7/10 — the trust cap is engaged for 131 bad-URL rows and old articles re-stamped as current, such as Borouge Q3 2024 results dated 2026-09-11, and it also answered all 3 made-up control companies with 41 false-positive rows).
+- **Industries:** Perplexity Agent 1st (8.0/10 — 19/20 topics with a clean row and specific, fully dated stories such as Arla's €95M Felinfach investment for Whey Ingredients | Northern Europe, though about 17 rows point to EUWID and LatinFinance index pages), Exa 2nd (7.0/10 — full 20/20 coverage with strong PE Resins | US and Paper hits, but 18 of 20 External Manufacturing | Northern America rows are off-topic and no publisher is ever named), Syracuse 3rd (6.3/10 — clean metadata and URLs undermined by 144 off-topic rows, e.g. 17 of 20 PE Resins | US rows such as Aptar Pharma releases), Linkup 4th (4.2/10 — the metadata cap is engaged for 50 no-date rows (43%), and it also has five unanswered topics and synthetic-text artefacts like the "€? No:" Paper | Northern Europe summary), Perplexity Search last (3.6/10 — the trust and precision caps are engaged for 32% market-report spam, e.g. essentially all 19 SOLVENTS rows, and for index pages stamped with fresh dates, e.g. 13 of 18 IT & Telecom | Northern Africa rows).
+
+**Recommendation for autonomous use** (agent or human acting without manual filtering):
+
+- **Companies:** **Use Perplexity Agent** — it clears the bar comfortably with final 8.7, precision 9.1, no caps engaged and zero control-company false positives.
+- **Industries:** **Use Perplexity Agent** — it clears the bar with final 8.0, precision 7.1, no caps engaged and the cleanest metadata in the run.
+
 
 #### 2026-10-25
 

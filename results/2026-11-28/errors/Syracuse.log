@@ -1,0 +1,27 @@
+[17:04:47] API_QUERY - industry=CONSTRUCTION, industry_context=BUILDING CONSTRUCTION, ELECTRICAL INSTALLATION, HVAC INSTALLATION, location=Europe
+Error: 504 Server Error: Gateway Time-out for url: https://syracuse.1145.am/api/v1/stories/industry-location/?industry=CONSTRUCTION&activity_location=Europe&industry_context=BUILDING+CONSTRUCTION&industry_context=ELECTRICAL+INSTALLATION&industry_context=HVAC+INSTALLATION
+Data: {
+  "params": [
+    [
+      "industry",
+      "CONSTRUCTION"
+    ],
+    [
+      "activity_location",
+      "Europe"
+    ],
+    [
+      "industry_context",
+      "BUILDING CONSTRUCTION"
+    ],
+    [
+      "industry_context",
+      "ELECTRICAL INSTALLATION"
+    ],
+    [
+      "industry_context",
+      "HVAC INSTALLATION"
+    ]
+  ]
+}
+--------------------------------------------------------------------------------

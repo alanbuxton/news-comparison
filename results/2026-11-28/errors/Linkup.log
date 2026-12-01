@@ -1,0 +1,1755 @@
+[16:01:47] PARSE_DATE - company=ExxonMobil
+Error: unrecognised publication_date: 'November 2026 (exact date not stated in the supplied article)'
+Data: {
+  "headline": "ExxonMobil Declares FID on Longtail Deepwater Gas Project Offshore Guyana",
+  "publication_date": "November 2026 (exact date not stated in the supplied article)",
+  "summary": "The Journal of Petroleum Technology covers the $12.5 billion Longtail gas-and-condensate project, planned to come online in 2030. It describes supplier arrangements including SBM Offshore\u2019s phased FPSO contract and Saipem\u2019s preliminary subsea engineering and procurement work.",
+  "source": "Journal of Petroleum Technology (SPE)",
+  "url": "https://jpt.spe.org/exxonmobil-declares-fid-on-longtail-deepwater-gas-project-offshore-guyana"
+}
+--------------------------------------------------------------------------------
+[16:04:53] PARSE_DATE - company=Sigma Chemtrade
+Error: unrecognised publication_date: 'Not specified in the provided source'
+Data: {
+  "headline": "North Vancouver Chemtrade update: New suit filed",
+  "publication_date": "Not specified in the provided source",
+  "summary": "Chemtrade sued a competitor and a public-relations firm, alleging a covert campaign sought to undermine a rezoning application; the allegations have not been tested in court. The article also reports council approval for continued chlorine production at the Maplewood plant beyond 2030, subject to the relevant land arrangements.",
+  "source": "North Shore News",
+  "url": "https://www.nsnews.com/local-news/north-vancouvers-chemtrade-sues-competitor-over-astroturfing-campaign-12760774"
+}
+--------------------------------------------------------------------------------
+[16:04:53] PARSE_DATE - company=Sigma Chemtrade
+Error: unrecognised publication_date: 'October 2026; exact date not specified in the provided source'
+Data: {
+  "headline": "Chemtrade prices US$146.7M note reopening to pay down acquisition debt",
+  "publication_date": "October 2026; exact date not specified in the provided source",
+  "summary": "Chemtrade priced an additional US$146.7 million of senior notes due 2032, with proceeds intended to reduce revolving-credit-facility debt and support general corporate purposes. The report describes a refinancing and liquidity move by Chemtrade, not Sigma Chemtrade.",
+  "source": "Dealroom News",
+  "url": "https://dealroom.co/news/162246-chemtrade-prices-c-200m-note-reopening-to-pay-down-acquisition-debt/"
+}
+--------------------------------------------------------------------------------
+[16:06:01] PARSE_DATE - company=HPCL Mittal Energy
+Error: unrecognised publication_date: 'November 13, 2026 (reported); the provided material does not specify the article’s publication date'
+Data: {
+  "headline": "Adani Logistics receives first Bathinda polymer train at Gujarat\u2019s Virochannagar depot",
+  "publication_date": "November 13, 2026 (reported); the provided material does not specify the article\u2019s publication date",
+  "summary": "Adani Logistics received its first polymer train from HMEL\u2019s Bathinda refinery and petrochemical complex at its Virochannagar inland container depot in Gujarat. The rail movement adds a freight link for HMEL\u2019s polymer output; the shipment\u2019s tonnage, grades and plans for repeat services were not disclosed.",
+  "source": "Maritime Gateway",
+  "url": "https://www.maritimegateway.com/adani-logistics-receives-first-bathinda-polymer-train-at-gujarats-virochannagar-depot/"
+}
+--------------------------------------------------------------------------------
+[16:06:01] PARSE_DATE - company=HPCL Mittal Energy
+Error: unrecognised publication_date: 'October 2026 (exact date not provided)'
+Data: {
+  "headline": "Earnings call transcript: HPCL posts sharp Q2 turnaround as shares fall 3.3%",
+  "publication_date": "October 2026 (exact date not provided)",
+  "summary": "HPCL management said HMEL delivered one of its strongest first-half performances in a long time. The transcript attributes \u20b91,300 crore in H1 share of profit to HMEL; it does not provide further HMEL-specific financial details in the supplied excerpt.",
+  "source": "Investing.com",
+  "url": "https://in.investing.com/news/stock-market-news/earnings-call-transcript-hpcl-posts-sharp-q2-turnaround-as-shares-fall-33-93CH-5650128"
+}
+--------------------------------------------------------------------------------
+[16:06:01] PARSE_DATE - company=HPCL Mittal Energy
+Error: unrecognised publication_date: 'Not specified in the supplied material'
+Data: {
+  "headline": "FT: Indian steel tycoon\u2019s energy venture bought Russian oil via blacklisted ships",
+  "publication_date": "Not specified in the supplied material",
+  "summary": "A report relaying Financial Times analysis says HMEL\u2019s Bathinda refinery received at least four Russian crude shipments valued at a combined $277 million, transported on vessels that had been sanctioned by the US or EU. The account says it remains unclear who arranged the transport or whether HMEL knew of the vessels\u2019 prior involvement, making this a reported sanctions and supply-chain risk rather than a finding of HMEL\u2019s knowledge or wrongdoing.",
+  "source": "Caliber.Az, reporting on Financial Times investigation",
+  "url": "https://caliber.az/en/post/ft-indian-steel-tycoon-s-energy-venture-bought-russian-oil-via-blacklisted-ships"
+}
+--------------------------------------------------------------------------------
+[16:06:01] PARSE_DATE - company=HPCL Mittal Energy
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "India\u2019s HPCL seeks Venezuelan crude to boost heavy oil processing at refineries",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "The supplied report says HPCL is considering Venezuelan crude as part of a broader effort to increase heavy-oil processing, and notes that HPCL holds a 48.99% stake in HMEL. It reports that HMEL\u2019s Bathinda refinery is planned for a 10,000-barrel-per-day capacity increase; the material does not confirm that HMEL itself bought or processed Venezuelan crude.",
+  "source": "NPSANA",
+  "url": "https://npsana.org/article/india-s-hpcl-seeks-venezuelan-crude-to-boost-heavy-oil-processing-at-refineries"
+}
+--------------------------------------------------------------------------------
+[16:06:01] PARSE_DATE - company=HPCL Mittal Energy
+Error: unrecognised publication_date: 'Not provided in the supplied material'
+Data: {
+  "headline": "Energ\u00e9ticas Bharat Petroleum y HPCL Mittal de India compran dos millones de barriles de crudo venezolano, seg\u00fan Reuters",
+  "publication_date": "Not provided in the supplied material",
+  "summary": "A Banca y Negocios listing names a Reuters-reported item saying Bharat Petroleum and HPCL Mittal bought two million barrels of Venezuelan crude. The supplied page does not include the article text or date, so the purchase details and HMEL\u2019s specific role cannot be independently summarized from the available information.",
+  "source": "Banca y Negocios (Reuters-reported item listed on tag page)",
+  "url": "https://www.bancaynegocios.com/energeticas-bharat-petroleum-y-hpcl-mittal-de-india-compran-dos-millones-de-barriles-de-crudo-venezolano-segun-reuters/"
+}
+--------------------------------------------------------------------------------
+[16:06:56] PARSE_DATE - company=Westrock
+Error: unrecognised publication_date: '2026 (September subpoena; article date not specified)'
+Data: {
+  "headline": "DOJ subpoenas Smurfit Westrock, IP, PCA, Cascades over containerboard pricing",
+  "publication_date": "2026 (September subpoena; article date not specified)",
+  "summary": "The U.S. Department of Justice issued a grand jury subpoena as part of an investigation into containerboard pricing and sales. Smurfit Westrock said it is cooperating; the company noted that an adverse outcome could materially affect its financial condition, results or cash flows.",
+  "source": "Packaging Dive",
+  "url": "https://www.packagingdive.com/news/doj-subpoenas-smurfit-westrock-over-containerboard-pricing/873727/"
+}
+--------------------------------------------------------------------------------
+[16:06:56] PARSE_DATE - company=Westrock
+Error: unrecognised publication_date: 'September 2026'
+Data: {
+  "headline": "Smurfit Westrock acquires CMPC\u2019s Chilean packaging business in multi-million dollar deal",
+  "publication_date": "September 2026",
+  "summary": "Smurfit Westrock agreed to acquire CMPC\u2019s Chilean containerboard and corrugated packaging business for US$420 million, subject to regulatory approval and an expected first-half 2027 close. The assets include paper production, packaging and molded-packaging operations, plus a network of 12 paper collection points, expanding the company\u2019s Latin American footprint.",
+  "source": "Packaging Insights",
+  "url": "https://www.packaginginsights.com/news/smurfit-westrock-cmpc-chile-acquisition.html"
+}
+--------------------------------------------------------------------------------
+[16:06:56] PARSE_DATE - company=Westrock
+Error: unrecognised publication_date: 'Not specified'
+Data: {
+  "headline": "Smurfit Westrock develops seven-bottle fibre pack for Corona Cero",
+  "publication_date": "Not specified",
+  "summary": "Smurfit Westrock, AB InBev and branding agency JKR developed a seven-bottle paper-based pack for Corona Cero, named \u201c7 Days, 7 Moments.\u201d The company says its Design2Market process helped develop the format for scalable production and potential international rollout.",
+  "source": "PACKNODE Packaging",
+  "url": "https://www.packnode.org/en/innovation/smurfit-westrock-develops-seven-bottle-fibre-pack-for-corona-cer"
+}
+--------------------------------------------------------------------------------
+[16:06:56] PARSE_DATE - company=Westrock
+Error: unrecognised publication_date: '2026 (exact date not specified)'
+Data: {
+  "headline": "Smurfit-Westrock job cuts in Lurgan \u2018first step to closure\u2019, union warns",
+  "publication_date": "2026 (exact date not specified)",
+  "summary": "Smurfit Westrock proposed cutting 55 jobs at its Lurgan, Northern Ireland, packaging plant. Unite warned that the cuts could precede closure and said work may move to Dublin; the company described the consultation as part of a restructuring and investment programme intended to modernise operations.",
+  "source": "Armagh I",
+  "url": "https://armaghi.com/news/lurgan-news/smurfit-westrock-job-cuts-in-lurgan-first-step-to-closure-union-warns/312242"
+}
+--------------------------------------------------------------------------------
+[16:08:18] PARSE_DATE - company=International Paper
+Error: unrecognised publication_date: '2026-11-2026'
+Data: {
+  "headline": "DS Smith details \u2018transformation\u2019 prior to spinning off from IP",
+  "publication_date": "2026-11-2026",
+  "summary": "Packaging Dive reports DS Smith\u2019s plan for 29 packaging-site closures and approximately 3,100 job reductions as it prepares to separate from International Paper. The company targets \u20ac480 million in run-rate savings by the end of 2027, while shifting production across its network and prioritizing organic investment over near-term M&A.",
+  "source": "Packaging Dive",
+  "url": "https://www.packagingdive.com/news/dssmith-optimization-international-paper-company-split/873550/"
+}
+--------------------------------------------------------------------------------
+[16:08:18] PARSE_DATE - company=International Paper
+Error: unrecognised publication_date: '2026-10-2026'
+Data: {
+  "headline": "International Paper (IP) Q3 2026 Earnings Call: EBITDA Improves, Outlook Cut",
+  "publication_date": "2026-10-2026",
+  "summary": "The earnings-call coverage reports Q3 adjusted EBITDA of $843 million and a 13.6% margin, while North American results faced volume and input-cost headwinds. International Paper lowered its full-year North American adjusted EBITDA outlook to $2.27 billion\u2013$2.31 billion and said it would stop providing EMEA guidance amid the planned separation.",
+  "source": "TradingKey",
+  "url": "https://www.tradingkey.com/news/transcripts/262248000-tradingkey"
+}
+--------------------------------------------------------------------------------
+[16:08:18] PARSE_DATE - company=International Paper
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "International Paper Announces Strategic Changes",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The report describes a $250 million investment to convert the Riverdale mill\u2019s No. 16 machine in Selma, Alabama, to containerboard production. It also covers planned closures in Savannah and Riceboro, Georgia, affecting approximately 1,100 positions.",
+  "source": "Paper-World.com",
+  "url": "https://www.paper-world.com/en/newsdetail/international-paper-announces-strategic-changes"
+}
+--------------------------------------------------------------------------------
+[16:11:24] PARSE_DATE - company=Husky Technologies
+Error: unrecognised publication_date: 'Not specified in the provided source'
+Data: {
+  "headline": "GPGI earnings up next: Can Husky turnaround gain traction?",
+  "publication_date": "Not specified in the provided source",
+  "summary": "The article says Husky faced resin price shocks, tariff uncertainty and customer delays during 2026, putting pressure on sales and margins. Investors were expected to focus on whether the business could improve earnings and whether GPGI would change its full-year outlook.",
+  "source": "Investing.com",
+  "url": "https://ng.investing.com/news/stock-market-news/gpgi-earnings-up-next-can-husky-turnaround-gain-traction-93CH-2783333"
+}
+--------------------------------------------------------------------------------
+[16:11:24] PARSE_DATE - company=Husky Technologies
+Error: unrecognised publication_date: 'Not specified in the provided source'
+Data: {
+  "headline": "Husky Technologies Showcases Integrated Injection Molding Solutions at Fakuma 2026",
+  "publication_date": "Not specified in the provided source",
+  "summary": "The article describes Husky\u2019s integrated molding, hot-runner and mold-control offerings presented at Fakuma, including solutions for packaging and bio-resin applications. It also covers the Advantage+Elite monitoring service and Husky\u2019s stated focus on efficiency, material use and cybersecurity.",
+  "source": "Manufacturing Connected",
+  "url": "https://www.mfgconnected.com/products/husky-technologies-showcases-integrated-injection-molding-solutions-at-fakuma-2026"
+}
+--------------------------------------------------------------------------------
+[16:11:24] PARSE_DATE - company=Husky Technologies
+Error: unrecognised publication_date: 'Not specified in the provided source'
+Data: {
+  "headline": "Husky to present integrated molding systems at Fakuma 2026",
+  "publication_date": "Not specified in the provided source",
+  "summary": "The article previews Husky\u2019s Fakuma lineup of integrated molding technologies, including packaging and medical systems, hot runners, mold controls and production support. It also notes applications such as medical devices and the company\u2019s proactive monitoring service.",
+  "source": "Portal Plastech.pl",
+  "url": "https://www.plastech.pl/en/news/husky-to-present-integrated-molding-systems-at-fakuma-2026-22847"
+}
+--------------------------------------------------------------------------------
+[16:11:24] PARSE_DATE - company=Husky Technologies
+Error: unrecognised publication_date: 'November 2026'
+Data: {
+  "headline": "GPGI Cuts 2026 Profit Outlook as Husky Costs Offset CompoSecure Growth",
+  "publication_date": "November 2026",
+  "summary": "The source reports that GPGI lowered its adjusted EBITDA and free-cash-flow outlook while maintaining its sales forecast, citing Husky\u2019s weaker profitability, delayed cost actions, product mix and freight expenses. It says management planned continued investment and expected to pursue a return to its longer-term growth framework in 2027.",
+  "source": "TradingKey",
+  "url": "https://www.tradingkey.com/news/presentation/262286499-"
+}
+--------------------------------------------------------------------------------
+[16:12:40] PARSE_DATE - company=Jindal Films
+Error: unrecognised publication_date: 'November 2026 (effective November 13, 2026)'
+Data: {
+  "headline": "Jindal Poly Films Signs Standstill Agreement for Dispute Resolution",
+  "publication_date": "November 2026 (effective November 13, 2026)",
+  "summary": "Jindal Poly Films, its material subsidiary JPFL Films, and investor Project Holdings Fourteen agreed to pause pending legal and arbitration proceedings for 12 days to explore a settlement. The report says the investor holds about 38% of JPFL Films on a fully diluted basis; it does not report that a settlement was reached.",
+  "source": "StockWatch",
+  "url": "https://www.stockwatch.live/in/news/jindal-poly-films-signs-standstill-agreement-for-dispute-resolution-8c3547e3-c1a8-4bbd-bb23-f549d74b8864"
+}
+--------------------------------------------------------------------------------
+[16:12:40] PARSE_DATE - company=Jindal Films
+Error: unrecognised publication_date: 'Date not specified in the supplied source; the article refers to a June 2024 company statement'
+Data: {
+  "headline": "Jindal Films \u00e0 Latour : la direction annonce la suppression de 28 postes",
+  "publication_date": "Date not specified in the supplied source; the article refers to a June 2024 company statement",
+  "summary": "Jindal Films announced the removal of 28 positions at its Latour site in Belgium: 11 permanent roles and 17 temporary contracts. The report quotes a union representative saying production was being shifted toward Italy, while noting the representative\u2019s claim that the Virton site remained profitable.",
+  "source": "TV Lux",
+  "url": "https://www.tvlux.be/actu/info/economie/jindal-films-a-latour-la-direction-annonce-la-suppression-de-28-postes_52681"
+}
+--------------------------------------------------------------------------------
+[16:14:02] PARSE_DATE - company=Klöckner Pentaplast
+Error: unrecognised publication_date: '2026 (month/day not specified in supplied material)'
+Data: {
+  "headline": "Kl\u00f6ckner Pentaplast Lifts Lid on Pizza Box Innovation",
+  "publication_date": "2026 (month/day not specified in supplied material)",
+  "source": "GLOBUC",
+  "url": "https://globuc.com/klockner-pentaplast-lifts-lid-on-groundbreaking-pizza-box-innovation/",
+  "summary": "The article reports the launch of kp Infinity Tavola, a recyclable expanded-polypropylene pizza packaging format rolling out in the UK and selected European markets from August 2026. Its two interlocking trays can form an insulated takeaway box and are intended to avoid the grease and recycling issues associated with cardboard packaging."
+}
+--------------------------------------------------------------------------------
+[16:14:02] PARSE_DATE - company=Klöckner Pentaplast
+Error: unrecognised publication_date: '2026 (exact date not specified in supplied material)'
+Data: {
+  "headline": "KP St Helens Plant Earns Winner and Runner-Up Honours at the Operational Excellence Awards",
+  "publication_date": "2026 (exact date not specified in supplied material)",
+  "source": "Sustainable Packaging News",
+  "url": "https://spnews.com/kp-st-helens-plant/",
+  "summary": "The report says kp\u2019s St Helens site received recognition at the 2026 UK Operational Excellence Awards. Investment and operational improvements have made the facility a dedicated production hub for kp Infinity EPP food packaging, which the article says is designed to align with UK recycling infrastructure."
+}
+--------------------------------------------------------------------------------
+[16:15:09] PARSE_DATE - company=Klockner Pentaplast
+Error: unrecognised publication_date: '2026-10'
+Data: {
+  "headline": "Double success for Kl\u00f6ckner Pentaplast at RECOUP Awards 2026",
+  "publication_date": "2026-10",
+  "summary": "The report says kp Elite Nova received two honours at the RECOUP Awards 2026, including recognition for plastic product development for recyclability or reuse. The award coverage highlights the company\u2019s lightweight modified-atmosphere packaging tray innovation.",
+  "source": "Packaging Scotland",
+  "url": "https://packagingscotland.com/2026/10/double-success-for-klockner-pentaplast-at-recoup-awards-2026/"
+}
+--------------------------------------------------------------------------------
+[16:15:09] PARSE_DATE - company=Klockner Pentaplast
+Error: unrecognised publication_date: '2026-09'
+Data: {
+  "headline": "Avantium agrees PEF supply deal with Kl\u00f6ckner Pentaplast",
+  "publication_date": "2026-09",
+  "summary": "The article describes the capacity reservation agreement for future PEF volumes and kp\u2019s plans to assess the material for rigid food packaging. It also reports that kp completed its financial restructuring and emerged from U.S. Chapter 11 proceedings in February 2026; no specific post-restructuring earnings figures are provided in the supplied material.",
+  "source": "Eco Plastics in Packaging",
+  "url": "https://ecoplasticsinpackaging.com/bioplastics-biopolymers/kloeckner-pentaplast-pef-supply-deal-avantium/"
+}
+--------------------------------------------------------------------------------
+[16:16:23] PARSE_DATE - company=Entertainment Partners
+Error: unrecognised publication_date: 'October 2026 (exact date not provided in the supplied article text)'
+Data: {
+  "headline": "Entertainment Partners Names UK Boss For European Expansion",
+  "publication_date": "October 2026 (exact date not provided in the supplied article text)",
+  "summary": "Entertainment Partners appointed Chris Gratton as EVP and managing director of its UK business, based in London. He will lead UK operations as the company expands its production technology offering, including the UK launch of SmartStart digital onboarding and SmartTime timecards.",
+  "source": "Deadline",
+  "url": "https://deadline.com/2026/10/entertainment-partners-names-uk-boss-1237146861/"
+}
+--------------------------------------------------------------------------------
+[16:16:23] PARSE_DATE - company=Entertainment Partners
+Error: unrecognised publication_date: '2026 (exact date not provided in the supplied article text)'
+Data: {
+  "headline": "Lawmakers Unveil 20%-30% U.S. Film Incentive in Bid to Restore Hollywood Production",
+  "publication_date": "2026 (exact date not provided in the supplied article text)",
+  "summary": "A bipartisan group of lawmakers proposed a stackable federal film incentive of 20%\u201330% to encourage production in the United States. Entertainment Partners incentives executive Joe Chianese said that, if the credit stacks with state incentives, filming in states such as Georgia, California, or New York could become highly competitive.",
+  "source": "Variety",
+  "url": "https://variety.com/2026/film/news/lawmakers-federal-film-incentive-introduced-1236873572/"
+}
+--------------------------------------------------------------------------------
+[16:16:23] PARSE_DATE - company=Entertainment Partners
+Error: unrecognised publication_date: 'October 2026 (exact date not provided in the supplied article text)'
+Data: {
+  "headline": "Film & TV Production Incentive Updates: October 2026",
+  "publication_date": "October 2026 (exact date not provided in the supplied article text)",
+  "summary": "Entertainment Partners\u2019 update reports changes to production incentives across several jurisdictions, including California, Ireland, New York, Wisconsin, Germany, and Italy. It notes that Germany\u2019s federal incentive funds were closed to new 2026 applications amid record demand, while Italy tightened its production credit and saw production spending decline in 2025.",
+  "source": "Entertainment Partners",
+  "url": "https://www.ep.com/industry-news/film-tv-production-incentive-updates-october-2026/"
+}
+--------------------------------------------------------------------------------
+[16:16:23] PARSE_DATE - company=Entertainment Partners
+Error: unrecognised publication_date: 'Not provided'
+Data: {
+  "headline": "How UK Productions Are Moving Beyond Fragmented Finance Tools with EP\u2019s Production Finance Studio",
+  "publication_date": "Not provided",
+  "summary": "Entertainment Partners describes its UK Production Finance Studio as an integrated suite linking onboarding, timecards, payroll, budgeting, accounts payable, and production accounting. The article says SmartStart and SmartTime are expanding into the UK market to connect with the company\u2019s existing production finance tools.",
+  "source": "Entertainment Partners",
+  "url": "https://www.ep.com/news/how-uk-productions-are-moving-beyond-fragmented-finance-tools/"
+}
+--------------------------------------------------------------------------------
+[16:17:15] PARSE_DATE - company=Universal McCann
+Error: unrecognised publication_date: 'Not specified in the supplied article; certification issued 2026-07-09'
+Data: {
+  "headline": "Universal McCann Secures ISO 9001:2015 Certification in Nigeria",
+  "publication_date": "Not specified in the supplied article; certification issued 2026-07-09",
+  "summary": "Universal McCann Media Limited received ISO 9001:2015 quality-management certification from TNV, with the certification formally presented to the agency later. The article says the certification covers operational processes and is intended to support consistency, efficiency, and continuous improvement.",
+  "source": "Punch Nigeria",
+  "url": "https://punchng.com/universal-mccann-secures-iso-certification/"
+}
+--------------------------------------------------------------------------------
+[16:19:08] PARSE_DATE - company=Linklaters
+Error: unrecognised publication_date: 'November 2026 (exact date not provided)'
+Data: {
+  "headline": "Goldman Sachs Alternatives invests in Celnor Group",
+  "publication_date": "November 2026 (exact date not provided)",
+  "summary": "Linklaters advised Goldman Sachs Alternatives on an agreement to acquire a majority stake in Celnor Group, a testing, inspection, certification and compliance platform. The transaction is subject to customary regulatory approvals and is expected to close in the first quarter of 2027.",
+  "source": "Linklaters",
+  "url": "https://www.linklaters.com/about-us/news-and-deals/deals/2026/november/linklaters-advises-goldman-sachs-alternatives-on-its-investment-in-celnor-group"
+}
+--------------------------------------------------------------------------------
+[16:19:08] PARSE_DATE - company=Linklaters
+Error: unrecognised publication_date: 'July 2026 (updated late 2026)'
+Data: {
+  "headline": "UK Law Firms by Revenue 2026: The Top 25 Ranked",
+  "publication_date": "July 2026 (updated late 2026)",
+  "summary": "The report states that Linklaters\u2019 revenue rose 6.8% to \u00a32.47 billion, pre-tax profit was about \u00a31.2 billion, and profit per equity partner increased 11.4% to \u00a32.48 million. It also reports revenue growth of 39% in the US and 36% in Asia.",
+  "source": "Legal Desire",
+  "url": "https://legaldesire.com/uk-law-firms-by-revenue/"
+}
+--------------------------------------------------------------------------------
+[16:20:12] PARSE_DATE - company=CBS News
+Error: unrecognised publication_date: 'Not specified; the release reports 2026 revenue figures'
+Data: {
+  "headline": "A Local Innovation Goes National: CBS Television Stations Completes AR/VR Studio Rollout Across 15 Markets",
+  "publication_date": "Not specified; the release reports 2026 revenue figures",
+  "summary": "CBS Television Stations says it expanded its AR/VR studio approach across 15 markets, linking local reporting with CBS News 24/7 programming. The release reports a 133% year-over-year increase in sponsored AR/VR segment revenue in 2026.",
+  "source": "Paramount Press Express",
+  "url": "https://www.paramountpressexpress.com/cbs-news-and-stations/shows/stations/releases/?view=113514-a-local-innovation-goes-national-cbs-television-stations-completes-arvr-studio-rollout-across-15-markets"
+}
+--------------------------------------------------------------------------------
+[16:20:12] PARSE_DATE - company=CBS News
+Error: unrecognised publication_date: '2026; exact date not specified'
+Data: {
+  "headline": "CBS News set to lay off about 66 staffers and shut down radio service",
+  "publication_date": "2026; exact date not specified",
+  "summary": "CBS News reportedly planned to cut about 66 jobs, or 6% of its staff, and close CBS News Radio. The account attributes the decision to economic pressures and changes in radio-station programming strategies.",
+  "source": "Press Gazette",
+  "url": "https://pressgazette.co.uk/news/journalism-job-cuts-in-2026-updates/"
+}
+--------------------------------------------------------------------------------
+[16:21:22] PARSE_DATE - company=Deloitte
+Error: unrecognised publication_date: '2026 (exact publication date not provided)'
+Data: {
+  "headline": "Deloitte & Sirion: Providing Visibility for Supply Chains",
+  "publication_date": "2026 (exact publication date not provided)",
+  "summary": "Supply Chain Digital reports an alliance between Deloitte and Sirion to bring AI-enabled contract lifecycle management into supply-chain workflows. The collaboration is intended to help organizations track contractual obligations and identify risks such as supplier failures, price volatility and delivery delays.",
+  "source": "Supply Chain Digital",
+  "url": "https://supplychaindigital.com/news/deloitte-sirion-providing-visibility-for-supply-chains"
+}
+--------------------------------------------------------------------------------
+[16:21:22] PARSE_DATE - company=Deloitte
+Error: unrecognised publication_date: 'July 2026 (article also describes a November 2026 launch)'
+Data: {
+  "headline": "Deloitte Completes Flipside Crypto AI Acquisition, Launches Edisyl Analytics Platform",
+  "publication_date": "July 2026 (article also describes a November 2026 launch)",
+  "summary": "OneBullEx reports that Deloitte acquired Flipside Crypto\u2019s AI business and launched Edisyl, while Sonaverse separately acquired Flipside\u2019s crypto-data business. The article says the financial terms were not disclosed; its account is less independently established than the other sources listed here.",
+  "source": "OneBullEx",
+  "url": "https://www.onebullex.com/news/articles/deloitte-completes-flipside-crypto-ai-acquisition-launches-edisyl-analytics-platform"
+}
+--------------------------------------------------------------------------------
+[16:22:33] PARSE_DATE - company=Bloomberg
+Error: unrecognised publication_date: 'Not stated in the supplied source'
+Data: {
+  "headline": "Bloomberg plans to double Irish staff number in pursuit of growth",
+  "publication_date": "Not stated in the supplied source",
+  "source": "The Irish Examiner",
+  "url": "https://www.irishexaminer.com/business/companies/arid-41926151.html",
+  "summary": "The Irish Examiner reports that Bloomberg\u2019s Dublin office has reached 190 employees and is expected to double again over the next three years. The office supports engineering, product development and enterprise-data work, including products used by financial institutions globally."
+}
+--------------------------------------------------------------------------------
+[16:24:45] PARSE_DATE - company=COLES
+Error: unrecognised publication_date: 'October 2026'
+Data: {
+  "headline": "ACCC to monitor prices across eight product groups",
+  "publication_date": "October 2026",
+  "summary": "The ACCC will examine prices, costs and margins for selected grocery categories sold by Coles and Woolworths under excessive-pricing legislation. The regulator says inclusion on the list does not itself indicate unreasonable margins; it plans to publish an initial monitoring report in early 2027.",
+  "source": "Retail World Magazine",
+  "url": "https://retailworldmagazine.com.au/accc-to-monitor-prices-across-eight-product-groups/"
+}
+--------------------------------------------------------------------------------
+[16:24:45] PARSE_DATE - company=COLES
+Error: unrecognised publication_date: 'October 2026'
+Data: {
+  "headline": "'Down, down': Coles supermarket sales trail big rival",
+  "publication_date": "October 2026",
+  "summary": "Coles reported group sales growth of 2.2% to $11.2 billion for the 13 weeks ended September 27, while supermarket revenue excluding tobacco rose 3.6% to $10.3 billion. The outlet reports that softer trading led Coles to expect flat first-half supermarket EBIT and to promote lower everyday prices.",
+  "source": "Western Advocate",
+  "url": "https://www.westernadvocate.com.au/story/9383202/down-down-coles-supermarket-sales-trail-big-rival/"
+}
+--------------------------------------------------------------------------------
+[16:24:45] PARSE_DATE - company=COLES
+Error: unrecognised publication_date: 'Not specified (2026)'
+Data: {
+  "headline": "Coles Explores In-Store Robots with Ocado to Speed Online Delivery",
+  "publication_date": "Not specified (2026)",
+  "summary": "Coles and Ocado are exploring robotic micro-fulfilment systems inside existing supermarkets, building on their earlier automated fulfilment partnership. The proposed approach would use stores as local order-picking hubs, particularly where large fulfilment centres are less practical.",
+  "source": "RetailNews Asia",
+  "url": "https://retailnews.asia/coles-explores-in-store-robots-with-ocado-to-speed-online-delivery"
+}
+--------------------------------------------------------------------------------
+[16:24:45] PARSE_DATE - company=COLES
+Error: unrecognised publication_date: 'November 2026'
+Data: {
+  "headline": "Coles (COL) Investor Day: $1.1bn Savings Target",
+  "publication_date": "November 2026",
+  "summary": "The report outlines Coles\u2019 cost and automation plans, including the approximately $880 million Truganina automated distribution centre, planned for commissioning by FY30. It also describes the Coles Simply range transition and targets for supply-chain savings and the Coles Capability Centre.",
+  "source": "StockwireX",
+  "url": "https://stockwirex.com/asx-stock-news/consumer-staples/col-coles-group-investor-strategy-day-november-2026/"
+}
+--------------------------------------------------------------------------------
+[16:25:55] PARSE_DATE - company=CONSTELLIUM
+Error: unrecognised publication_date: 'Not stated in the supplied material'
+Data: {
+  "headline": "How Investors Are Reacting To Constellium (CSTM) Raised 2026 Guidance",
+  "publication_date": "Not stated in the supplied material",
+  "summary": "The article links Constellium\u2019s raised 2026 outlook to stronger aerospace demand and a reported multi-year Airbus supply agreement for aluminum alloy extrusions. It presents the contract as added volume visibility, while noting the company remains exposed to broader market conditions.",
+  "source": "Simply Wall St News",
+  "url": "https://simplywall.st/stocks/us/materials/nyse-cstm/constellium/news/how-investors-are-reacting-to-constellium-cstm-raised-2026-g"
+}
+--------------------------------------------------------------------------------
+[16:27:09] PARSE_DATE - company=SNOWFLAKE
+Error: unrecognised publication_date: 'November 2026 (transactions on November 18–19; exact publication date not provided)'
+Data: {
+  "headline": "Snowflake director Frank Slootman sells $84.4 million in stock",
+  "publication_date": "November 2026 (transactions on November 18\u201319; exact publication date not provided)",
+  "summary": "Snowflake director Frank Slootman sold shares valued at about $84.4 million and acquired shares worth about $2.7 million through stock-option exercises. The article also notes analyst ratings and strong demand for Snowflake\u2019s CoCo product.",
+  "source": "Investing.com",
+  "url": "https://www.investing.com/news/insider-trading-news/snowflake-director-frank-slootman-sells-844-million-in-stock-93CH-5042950"
+}
+--------------------------------------------------------------------------------
+[16:28:44] PARSE_DATE - company=HAIER
+Error: unrecognised publication_date: '2026-09'
+Data: {
+  "headline": "IFA 2026: Haier reveals sports-centric global strategy",
+  "publication_date": "2026-09",
+  "summary": "At IFA 2026, Haier presented AI-equipped products including a washing machine with a camera-based laundry monitoring system, a refrigerator prototype with an AI defrost drawer, and ovens with food-recognition features. The company also announced a UEFA Champions League sponsorship covering the 2027\u201328 through 2030\u201331 seasons and a planned \u20ac13 billion investment in R&D over five years.",
+  "source": "Appliance Retailer",
+  "url": "https://www.applianceretailer.com.au/ifa-2026-haier-reveals-sports-centric-global-strategy/"
+}
+--------------------------------------------------------------------------------
+[16:28:44] PARSE_DATE - company=HAIER
+Error: unrecognised publication_date: 'Not stated in the supplied material'
+Data: {
+  "headline": "Chinese appliance makers bolster Europe push, eye vertical integration",
+  "publication_date": "Not stated in the supplied material",
+  "summary": "Nikkei Asia reports that Haier and other Chinese appliance makers have gained roughly 20% of the European washing-machine and refrigerator markets, while European regulators are seeking to slow their expansion. The supplied excerpt does not provide the article\u2019s publication date or further details on the regulatory measures.",
+  "source": "Nikkei Asia",
+  "url": "https://asia.nikkei.com/business/electronics/chinese-appliance-makers-bolster-europe-push-eye-vertical-integration"
+}
+--------------------------------------------------------------------------------
+[16:28:44] PARSE_DATE - company=HAIER
+Error: unrecognised publication_date: '2026 (3Q 2026 analysis; exact date not provided)'
+Data: {
+  "headline": "Highlighted Holding: Haier Smart Home",
+  "publication_date": "2026 (3Q 2026 analysis; exact date not provided)",
+  "summary": "Pzena attributes pressure on Haier to weaker Chinese appliance demand after the government reduced and narrowed consumer subsidies, alongside a soft U.S. housing market and tariff headwinds affecting GE Appliances. It says these pressures, together with investor rotation away from Chinese consumer stocks, contributed to a substantial fall in Haier\u2019s share price from its 2024 highs.",
+  "source": "Pzena Investment Management",
+  "url": "https://www.pzena.com/americas/institutional-investors/insights/highlighted-holding-haier-smart-home-3q-2026/"
+}
+--------------------------------------------------------------------------------
+[16:28:44] PARSE_DATE - company=HAIER
+Error: unrecognised publication_date: 'Not stated in the supplied material'
+Data: {
+  "headline": "Haier India\u2019s \u201cSmart Living\u201d Communication Strategy",
+  "publication_date": "Not stated in the supplied material",
+  "summary": "The article says Bharti Enterprises and Warburg Pincus announced an agreement in December 2025 to acquire a 49% stake in Haier Appliances India, at a reported valuation near US$2 billion. It also describes Haier India\u2019s earlier manufacturing investment plans, but the supplied material attributes some details to other publications and does not provide a direct transaction source link.",
+  "source": "MarkHub24",
+  "url": "https://www.markhub24.com/post/haier-india-s-smart-living-communication-strategy"
+}
+--------------------------------------------------------------------------------
+[16:30:03] PARSE_DATE - company=FLINT GROUP
+Error: unrecognised publication_date: 'Not specified in the provided source'
+Data: {
+  "headline": "Flint Group to raise packaging ink and coating prices in North America",
+  "publication_date": "Not specified in the provided source",
+  "summary": "Flint Group Packaging Solutions plans price increases across its packaging inks and coatings in the US and Canada, effective December 14, 2026. The company attributed the adjustment to sustained cost pressures during the second half of 2026; the provided source excerpt does not give further details on specific suppliers or materials.",
+  "source": "Packaging Gateway",
+  "url": "https://www.packaging-gateway.com/news/flint-group-raise-packaging-ink-coating-prices/"
+}
+--------------------------------------------------------------------------------
+[16:30:03] PARSE_DATE - company=FLINT GROUP
+Error: unrecognised publication_date: 'Not specified in the provided source; the award was presented November 12, 2026'
+Data: {
+  "headline": "Flint Group\u3001\u7121\u6eb6\u5264Flexocure LEAP\u30d1\u30c3\u30b1\u30fc\u30b8\u30f3\u30b0\u30a4\u30f3\u30ad\u6280\u8853\u3067BCF\u30b5\u30b9\u30c6\u30ca\u30d3\u30ea\u30c6\u30a3\u8cde\u3092\u53d7\u8cde",
+  "publication_date": "Not specified in the provided source; the award was presented November 12, 2026",
+  "summary": "Flint Group Packaging Solutions won the British Coatings Federation\u2019s Sustainable Innovation Award for its Flexocure LEAP UV flexo ink system. The article describes it as a 100%-solids, VOC-free technology developed to reduce solvent-related waste and photoinitiator migration concerns, and as part of Flint\u2019s nitrocellulose-free portfolio.",
+  "source": "INKISH.NEWS",
+  "url": "https://inkish.news/ja/article/flint-group%E7%84%A1%E6%BA%B6%E5%89%A4flexocure-leap%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E3%82%A4%E3%83%B3%E3%82%AD%E6%8A%80%E8%A1%93%E3%81%A7bcf%E3%82%B5%E3%82%B9%E3%83%86%E3%83%8A%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3%E8%B3%9E%E3%82%92%E5%8F%97%E8%B3%9E"
+}
+--------------------------------------------------------------------------------
+[16:30:03] PARSE_DATE - company=FLINT GROUP
+Error: unrecognised publication_date: '2026; exact date not specified in the provided source'
+Data: {
+  "headline": "Flint Group Packaging Solutions to publish Full Year 2025 Sustainability Report",
+  "publication_date": "2026; exact date not specified in the provided source",
+  "summary": "The report announcement says Flint Group Packaging Solutions will publish an overview of its FY2025 sustainability performance under its PRISM framework. It highlights the company\u2019s second consecutive EcoVadis Gold rating and says the report will cover emissions, renewable energy, water, waste, safety, and governance.",
+  "source": "Sustainable Packaging News",
+  "url": "https://spnews.com/flint-group-full-year/"
+}
+--------------------------------------------------------------------------------
+[16:32:10] PARSE_DATE - company=BERKSHIRE LABELS
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Asteria Group continues acquisition journey with Abbey Labels",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Printweek reports Asteria Group\u2019s acquisition of Suffolk-based Abbey Labels and notes Berkshire Labels among the UK businesses acquired during Asteria\u2019s expansion. The article describes Abbey\u2019s production of more than half a billion labels annually; it does not report a standalone Berkshire Labels transaction or operating results.",
+  "source": "Printweek",
+  "url": "https://www.printweek.com/content/news/asteria-group-continues-acquisition-journey-with-abbey-labels"
+}
+--------------------------------------------------------------------------------
+[16:32:10] PARSE_DATE - company=BERKSHIRE LABELS
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Asteria Group Acquires the British Company Abbey Labels",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Print Industry News says the Abbey Labels acquisition strengthens Asteria\u2019s UK manufacturing presence, which already included Berkshire Labels and four other printing facilities. It also reports Abbey\u2019s annual capacity and certifications, but provides no Berkshire-specific financial or operational figures.",
+  "source": "Print Industry News",
+  "url": "https://www.printindustry.news/story/52905/asteria-group-acquires-the-british-company-abbey-labels"
+}
+--------------------------------------------------------------------------------
+[16:32:10] PARSE_DATE - company=BERKSHIRE LABELS
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Asteria Group continues on acquisition trail",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Printweek reports Asteria Group\u2019s acquisition of Dutch converter GT Etiketten & Labels and places it within the group\u2019s broader European expansion. Berkshire Labels is mentioned among Asteria\u2019s earlier UK acquisitions; the article does not describe a new Berkshire-specific move.",
+  "source": "Printweek",
+  "url": "https://www.printweek.com/content/news/asteria-group-continues-on-acquisition-trail"
+}
+--------------------------------------------------------------------------------
+[16:33:18] PARSE_DATE - company=CHEP
+Error: unrecognised publication_date: 'October 2026'
+Data: {
+  "headline": "Brambles Plans Major U.S. Pallet Repair Expansion",
+  "publication_date": "October 2026",
+  "summary": "Brambles plans to increase CHEP\u2019s U.S. pallet-repair capacity by about 20% over FY2027\u2013FY2028, including eight additional service centres and expanded existing facilities. The report also describes Texas-based automation work and a planned FY2027 decision on whether to roll out individual pallet tracking in North America.",
+  "source": "Packaging Revolution",
+  "url": "https://packagingrevolution.net/brambles-us-pallet-repair-expansion-automation-serialisation/"
+}
+--------------------------------------------------------------------------------
+[16:33:18] PARSE_DATE - company=CHEP
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "CHEP: EU Packaging Rules Put Pallets In Compliance Spotlight",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "The report explains how the EU Packaging and Packaging Waste Regulation brings reusable transport packaging, including pallets, into sharper focus. CHEP\u2019s pooling, recovery and reuse records may help customers document activity, but the shipper or other relevant economic operator remains responsible for its own regulatory obligations.",
+  "source": "Packaging Revolution",
+  "url": "https://packagingrevolution.net/chep-eu-packaging-rules-pallets-compliance/"
+}
+--------------------------------------------------------------------------------
+[16:33:18] PARSE_DATE - company=CHEP
+Error: unrecognised publication_date: 'August 2026'
+Data: {
+  "headline": "Brambles Ltd (ASX: BXB) $19.52",
+  "publication_date": "August 2026",
+  "summary": "The market analysis reports FY2026 underlying profit growth of 4% to US$1.49 billion despite a US$90 million U.S. repair-capacity drag. It says management expects that drag to decline in FY2027 and highlights Serialisation+ as a potential longer-term opportunity, while emphasizing execution risks.",
+  "source": "Market Matters",
+  "url": "https://marketmatters.com.au/opinion/brambles-ltd-asx-bxb-19-52/"
+}
+--------------------------------------------------------------------------------
+[16:33:18] PARSE_DATE - company=CHEP
+Error: unrecognised publication_date: 'Date not provided'
+Data: {
+  "headline": "Brambles maintains guidance despite US repair costs",
+  "publication_date": "Date not provided",
+  "summary": "The report says Brambles maintained FY2027 sales-growth guidance of 2\u20134% and underlying-profit growth guidance of 2\u20136% despite costs addressing U.S. pallet-repair problems. It also notes increased repair capacity and subcontractor turnover at some sites; the supplied material does not specify the article\u2019s publication date.",
+  "source": "Grafa",
+  "url": "https://grafa.com/en/news/australia/brambles-maintains-guidance-despite-us-repair-costs"
+}
+--------------------------------------------------------------------------------
+[16:34:22] PARSE_DATE - company=TRICON DRY CHEMICALS
+Error: unrecognised publication_date: 'Not stated in the supplied source'
+Data: {
+  "headline": "Tricon Energy\u2019s Ignacio \u2018Nacho\u2019 Torras Named 2027 Petrochemical Heritage Award Honoree",
+  "publication_date": "Not stated in the supplied source",
+  "summary": "The Science History Institute\u2019s announcement recognizes Tricon Energy founder and CEO Ignacio Torras. It describes Tricon as a global chemicals and plastics trader and distributor, but its company-level revenue and rankings are not presented as figures specifically for Tricon Dry Chemicals.",
+  "source": "Science History Institute",
+  "url": "https://www.sciencehistory.org/about/news/tricon-energys-ignacio-nacho-torras-named-2027-petrochemical-heritage-award-honoree/"
+}
+--------------------------------------------------------------------------------
+[16:34:22] PARSE_DATE - company=TRICON DRY CHEMICALS
+Error: unrecognised publication_date: 'Not stated in the supplied source'
+Data: {
+  "headline": "Tricon Energy listed on Lynx ransomware leak site",
+  "publication_date": "Not stated in the supplied source",
+  "summary": "Siberpol reports that Tricon Energy appeared on the Lynx ransomware group\u2019s leak site. The supplied source gives no details confirming the scope of any data exposure or any direct effect on Tricon Dry Chemicals or its suppliers.",
+  "source": "Siberpol",
+  "url": "https://siberpol.com/tricon-energy-listed-on-lynx-ransomware-leak-site"
+}
+--------------------------------------------------------------------------------
+[16:35:13] PARSE_DATE - company=RAINFOCUS
+Error: unrecognised publication_date: 'Not specified in the supplied article text'
+Data: {
+  "headline": "RainFocus Launches Anthropic Connector for AI Agent Access to Event Data",
+  "publication_date": "Not specified in the supplied article text",
+  "summary": "RainFocus announced a connector that links Anthropic\u2019s Claude to designated event data using OAuth-authenticated Model Context Protocol Profiles. Administrators can control the data and capabilities available to the assistant, including read and write access.",
+  "source": "PR Newswire",
+  "url": "https://www.prnewswire.com/news-releases/rainfocus-launches-anthropic-connector-for-ai-agent-access-to-event-data-302933978.html"
+}
+--------------------------------------------------------------------------------
+[16:35:13] PARSE_DATE - company=RAINFOCUS
+Error: unrecognised publication_date: 'Not specified in the supplied page'
+Data: {
+  "headline": "RainFocus Social Wall: Official Integration With Walls.io",
+  "publication_date": "Not specified in the supplied page",
+  "summary": "Walls.io describes an integration that brings live social content and user-generated posts into RainFocus event experiences. The supplied page does not state a publication date or provide details about commercial terms.",
+  "source": "Walls.io",
+  "url": "https://walls.io/partners/rainfocus"
+}
+--------------------------------------------------------------------------------
+[16:35:13] PARSE_DATE - company=RAINFOCUS
+Error: unrecognised publication_date: '2026 (exact date not specified)'
+Data: {
+  "headline": "RainFocus Revenue & Market Share 2026 | Productivity & Collaboration",
+  "publication_date": "2026 (exact date not specified)",
+  "summary": "This industry analysis places RainFocus in the enterprise event-management market alongside Cvent, Bizzabo, and Stova, and describes its work with large corporate conferences. It also identifies AI-powered personalization and CRM analytics integration as areas of strategic focus.",
+  "source": "Geo SIG AI",
+  "url": "https://geo.sig.ai/brands/rainfocus"
+}
+--------------------------------------------------------------------------------
+[16:35:13] PARSE_DATE - company=RAINFOCUS
+Error: unrecognised publication_date: '2026 (exact date not specified)'
+Data: {
+  "headline": "RainFocus Pricing, Reviews & Alternatives 2026",
+  "publication_date": "2026 (exact date not specified)",
+  "summary": "Saaskart\u2019s software profile lists RainFocus\u2019s event-marketing offering and reports several security or compliance standards, including SOC 2 Type II, ISO 27001, GDPR, HIPAA, and PCI DSS. This is a vendor-profile page, not reporting on regulatory action; the supplied material does not verify the certifications independently.",
+  "source": "Saaskart",
+  "url": "https://www.saaskart.co/software/rainfocus"
+}
+--------------------------------------------------------------------------------
+[16:36:25] PARSE_DATE - company=GANDHAR OIL REFINERY
+Error: unrecognised publication_date: '2026 (exact publication date not provided)'
+Data: {
+  "headline": "Gandhar Oil Refinery shares slide 14.88% despite Q2 FY27 revenue surging 74% YoY",
+  "publication_date": "2026 (exact publication date not provided)",
+  "summary": "The report says consolidated Q2 FY27 revenue rose about 73% year on year to roughly \u20b91,847 crore, while net profit reached \u20b9174.91 crore and EBITDA \u20b9288 crore. It highlights stronger operating margins alongside a sharp share-price decline.",
+  "source": "Trade Brains",
+  "url": "https://tradebrains.in/indian-markets/gandhar-oil-shares-slide-1488-despite-q2-fy27-revenue-surging-74-yoy-to-184954-cr-and-net-profit-jumping-to-17491-cr-12760262"
+}
+--------------------------------------------------------------------------------
+[16:37:34] PARSE_DATE - company=IMPACT RETAIL
+Error: unrecognised publication_date: 'Not specified; September 2026'
+Data: {
+  "headline": "Management Buyout Completed at Impact Retail Group",
+  "publication_date": "Not specified; September 2026",
+  "summary": "Pierce Corporate Finance describes its advisory role in the buyout of Leicester-based Impact Retail Group, which provides creative, retail and marketing services to global cosmetics brands. The new management team plans to pursue growth with existing and new customers, while Mark Sharman retains an equity stake and remains CEO.",
+  "source": "Pierce Corporate Finance",
+  "url": "https://www.pierce.co.uk/insights/pierce/management-buyout-completed-at-impact-retail-group"
+}
+--------------------------------------------------------------------------------
+[16:37:34] PARSE_DATE - company=IMPACT RETAIL
+Error: unrecognised publication_date: 'Not specified; September 2026'
+Data: {
+  "headline": "Management Buyout Completed at Impact Retail Group",
+  "publication_date": "Not specified; September 2026",
+  "summary": "Lancashire Business View reports on the buyout and its role in supporting leadership continuity while giving the next generation of directors greater ownership. The company serves major beauty brands with in-store, retail and promotional solutions and intends to pursue further growth opportunities.",
+  "source": "Lancashire Business View",
+  "url": "https://www.lancashirebusinessview.co.uk/latest-news-and-features/management-buyout-completed-at-impact-retail-group-6400"
+}
+--------------------------------------------------------------------------------
+[16:38:43] PARSE_DATE - company=REGUS BUSINESS CENTERS
+Error: unrecognised publication_date: 'Not specified (Q3 2026 results; article dated November 2026)'
+Data: {
+  "headline": "IWG passes 5,000 flexible workspace centres",
+  "publication_date": "Not specified (Q3 2026 results; article dated November 2026)",
+  "summary": "IWG, Regus\u2019s parent company, reported Q3 2026 system-wide revenue of $1.26 billion, up 12% year over year, and a global network exceeding 5,000 centres. Managed and franchised fee revenue rose 28% to $45 million; IWG also narrowed its adjusted earnings guidance and reported share buybacks.",
+  "source": "Business Quarter",
+  "url": "https://businessquarter.co.uk/iwg-passes-5000-flexible-workspace-centres/"
+}
+--------------------------------------------------------------------------------
+[16:38:43] PARSE_DATE - company=REGUS BUSINESS CENTERS
+Error: unrecognised publication_date: 'November 2026'
+Data: {
+  "headline": "IWG Adds Four Flexible Workspace Locations Across Malaysia",
+  "publication_date": "November 2026",
+  "summary": "IWG announced four new Malaysian locations, bringing its network there to 53 centres. The additions include a Regus centre at Wisma Hamzah Kwong Hing in Kuala Lumpur, alongside three HQ locations; two were scheduled to open in December 2026.",
+  "source": "AllWork.Space",
+  "url": "https://allwork.space/2026/11/iwg-adds-four-flexible-workspace-locations-across-malaysia/"
+}
+--------------------------------------------------------------------------------
+[16:38:43] PARSE_DATE - company=REGUS BUSINESS CENTERS
+Error: unrecognised publication_date: 'November 2026'
+Data: {
+  "headline": "IWG Expands with Eight New Workspace Locations",
+  "publication_date": "November 2026",
+  "summary": "IWG plans eight new flexible-workspace locations in Ireland, including five Regus sites in Dublin, Drogheda, Galway, Swords and Blanchardstown. The locations are being developed through partnerships with building owners, as part of IWG\u2019s expansion strategy.",
+  "source": "AllWork.Space (reporting on RT\u00c9)",
+  "url": "https://allwork.space/2026/11/iwg-plans-eight-new-flexible-workspaces-in-ireland/"
+}
+--------------------------------------------------------------------------------
+[16:38:43] PARSE_DATE - company=REGUS BUSINESS CENTERS
+Error: unrecognised publication_date: 'Not specified'
+Data: {
+  "headline": "IWG Expands Massachusetts Footprint With Six New Flexible Workspace Centers Across Boston, Worcester and Suburbs",
+  "publication_date": "Not specified",
+  "summary": "IWG announced six new Massachusetts centres under the Regus and HQ brands, bringing its state network to more than 50 locations. Five were reported open and one Charlestown site was scheduled for Q1 2027; the article says the company relies heavily on managed-partnership agreements for expansion.",
+  "source": "Boston Real Estate Times",
+  "url": "https://bostonrealestatetimes.com/iwg-expands-massachusetts-footprint-with-six-new-flexible-workspace-centers-across-boston-worcester-and-suburbs/"
+}
+--------------------------------------------------------------------------------
+[16:38:43] PARSE_DATE - company=REGUS BUSINESS CENTERS
+Error: unrecognised publication_date: 'October 2026'
+Data: {
+  "headline": "Regus Opens 12th Frisco Coworking Space at RealOne Plaza",
+  "publication_date": "October 2026",
+  "summary": "Regus planned a 12th Frisco location at RealOne Plaza, with an opening expected in late November 2026. The article also notes improving Dallas\u2013Fort Worth office-market indicators, while flagging an address discrepancy between the planned Regus site and property marketing materials.",
+  "source": "Hoodline",
+  "url": "https://hoodline.com/2026/10/regus-plots-12th-frisco-coworking-spot-inside-new-realone-plaza/"
+}
+--------------------------------------------------------------------------------
+[16:38:43] PARSE_DATE - company=REGUS BUSINESS CENTERS
+Error: unrecognised publication_date: 'Not specified'
+Data: {
+  "headline": "International Workplace Group Opens Two New Regus Centers in Prishtina, as Demand for Flexible Workspaces Continues to Grow",
+  "publication_date": "Not specified",
+  "summary": "IWG announced two new Regus centres in Pristina, Kosovo, scheduled to open in August and December 2026. The report describes the openings as part of IWG\u2019s partnership-led global growth and says the sites will provide offices, meeting rooms and coworking space.",
+  "source": "KOHA.net",
+  "url": "https://www.koha.net/en/reklama-marketing/international-workplace-group-hap-dy-qendra-te-reja-regus-ne-prishtine-ndersa-kerkesa-per-hapesira-fleksibile-pune-vazhdon-te-rritet"
+}
+--------------------------------------------------------------------------------
+[16:38:43] PARSE_DATE - company=REGUS BUSINESS CENTERS
+Error: unrecognised publication_date: 'Updated November 17, 2026'
+Data: {
+  "headline": "Regus Litigation History",
+  "publication_date": "Updated November 17, 2026",
+  "summary": "This report summarizes litigation disclosures attributed to Regus\u2019s 2025 Franchise Disclosure Document. It says no litigation was disclosed in the referenced item, while noting that the disclosure may not include every dispute or private arbitration; this is a disclosure summary, not a court record.",
+  "source": "FranchiseVerdict",
+  "url": "https://franchiseverdict.com/brand/regus/litigation"
+}
+--------------------------------------------------------------------------------
+[16:40:56] PARSE_DATE - company=DOMINION ENERGY
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Dominion Energy Reports 54.9GW Data Center Pipeline, Up 13% Since December",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Dominion reported 54.9 GW of Virginia data center capacity in various contracting stages, up 13% since the end of 2025, with 12.2 GW under electric service agreements. The article also reports that Coastal Virginia Offshore Wind was about 85% complete and that the proposed NextEra merger remained before state regulators.",
+  "source": "Baxtel",
+  "url": "https://baxtel.com/news/dominion-energy-reports-54-9gw-data-center-pipeline-up-13-since-december"
+}
+--------------------------------------------------------------------------------
+[16:40:56] PARSE_DATE - company=DOMINION ENERGY
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Dominion Energy Reports Offshore Wind Farm Is 85% Complete",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Dominion said Coastal Virginia Offshore Wind was 85% complete, with 44 of 176 turbines installed and all turbine nacelles, towers and blades fabricated. The project remained on track for year-end 2027 completion and within its adjusted capital budget, according to the report.",
+  "source": "The Maritime Executive",
+  "url": "https://maritime-executive.com/article/dominion-energy-reports-offshore-wind-farm-is-85-complete"
+}
+--------------------------------------------------------------------------------
+[16:40:56] PARSE_DATE - company=DOMINION ENERGY
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Dominion Energy files IRP with plans to build 3.5GW of BESS in PJM over next 20 years",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Dominion\u2019s integrated resource plan includes 3.5 GW of battery storage, more than 21 GW of solar and additional offshore wind. The report notes that project timelines face interconnection, siting and supply-chain pressures.",
+  "source": "Energy-Storage.news",
+  "url": "https://www.energy-storage.news/dominion-energy-files-irp-with-plans-to-build-3-5gw-of-bess-in-pjm-over-next-20-years/"
+}
+--------------------------------------------------------------------------------
+[16:42:29] PARSE_DATE - company=LUSHA SYSTEMS
+Error: unrecognised publication_date: 'July 2026'
+Data: {
+  "headline": "Italy's \u20ac2M Fine on Data Broker Lusha Shows GDPR's 'Monitoring' Test Now Reaches Any Foreign Contact-Enrichment Vendor",
+  "publication_date": "July 2026",
+  "summary": "People of Internet reports that Italy\u2019s data protection authority fined Lusha \u20ac2 million and ordered it to stop processing Italian residents\u2019 data and erase the records. It says the regulator treated regular profile updates as monitoring under GDPR rules, extending the law\u2019s reach to the company.",
+  "source": "People of Internet",
+  "url": "https://peopleofinternet.com/articles/italy-s-2m-fine-on-data-broker-lusha-shows-gdpr-s.html"
+}
+--------------------------------------------------------------------------------
+[16:42:29] PARSE_DATE - company=LUSHA SYSTEMS
+Error: unrecognised publication_date: '2026'
+Data: {
+  "headline": "Lusha, Apollo and the Italian Data Protection Authority: Data Buyers Are Accountable for the Supply Chain",
+  "publication_date": "2026",
+  "summary": "Bancomail\u2019s trade commentary warns organizations buying contact data to verify its provenance and lawful basis rather than relying solely on a supplier\u2019s compliance claims. It discusses the Italian enforcement action against Lusha and the potential compliance and reputational exposure for data buyers.",
+  "source": "Bancomail Blog",
+  "url": "https://www.bancomail.com/blog/en/lusha-apollo-and-the-italian-data-protection-authority-data-buyers-are-accountable-for-the-supply-chain/"
+}
+--------------------------------------------------------------------------------
+[16:42:29] PARSE_DATE - company=LUSHA SYSTEMS
+Error: unrecognised publication_date: 'January 2025'
+Data: {
+  "headline": "Lusha acquires Novacy",
+  "publication_date": "January 2025",
+  "summary": "Calcalist reports Lusha\u2019s acquisition of Novacy, an Israeli startup, as a move to add conversational-intelligence capabilities. The report also gives company scale estimates, including more than 300 employees and annual revenue in the tens of millions of dollars.",
+  "source": "Calcalist",
+  "url": "https://www.calcalistech.com/ctechnews/article/sjpjczt8yl"
+}
+--------------------------------------------------------------------------------
+[16:42:29] PARSE_DATE - company=LUSHA SYSTEMS
+Error: unrecognised publication_date: 'November 2021'
+Data: {
+  "headline": "Lusha Reaches $1.5 Billion Valuation with $205 Million Funding",
+  "publication_date": "November 2021",
+  "summary": "The announcement reports Lusha\u2019s $205 million Series B financing and a $1.5 billion valuation. It is the latest funding round identified in the provided sources; no newer funding announcement or 2026 financial results were found in the supplied material.",
+  "source": "PR Newswire",
+  "url": "https://www.prnewswire.com/il/news-releases/lusha-reaches-1-5-billion-valuation-with-205-million-funding-to-build-the-largest-crowd-sourced-data-community-for-salespeople-301420862.html"
+}
+--------------------------------------------------------------------------------
+[16:42:29] PARSE_DATE - company=LUSHA SYSTEMS
+Error: unrecognised publication_date: '2026'
+Data: {
+  "headline": "Lusha vs Cognism (2026): Price Floors, Phones, Verdict",
+  "publication_date": "2026",
+  "summary": "This market comparison notes that Lusha was added to Clay\u2019s enrichment waterfall in March 2026, with the integration promoted for improved EMEA match rates. It also summarizes the Italian regulator\u2019s 2026 action and the subsequent interim court order, with the challenge still pending in the supplied reporting.",
+  "source": "Supered",
+  "url": "https://www.supered.io/blog/lusha-vs-cognism/"
+}
+--------------------------------------------------------------------------------
+[16:45:11] PARSE_DATE - company=CHARTER NEX FILMS
+Error: unrecognised publication_date: 'October 2026 (the supplied information does not specify the article’s exact publication date)'
+Data: {
+  "headline": "CNG Expanding Recycle-Ready Films Platform",
+  "publication_date": "October 2026 (the supplied information does not specify the article\u2019s exact publication date)",
+  "summary": "Charter Next Generation introduced a new generation of machine-direction-oriented polyethylene films with heat resistance, barrier performance and matte finishes for recycle-ready packaging. The launch focuses on making mono-material formats more workable for converters and relevant to emerging recyclability and extended producer responsibility requirements.",
+  "source": "PlasticsToday",
+  "url": "https://www.plasticstoday.com/packaging/cng-expands-recycle-ready-films-platform"
+}
+--------------------------------------------------------------------------------
+[16:45:11] PARSE_DATE - company=CHARTER NEX FILMS
+Error: unrecognised publication_date: 'Not specified in the supplied information'
+Data: {
+  "headline": "Charter Next Generation Appoints Mike Manke as Chief Information Officer",
+  "publication_date": "Not specified in the supplied information",
+  "summary": "Charter Next Generation appointed Mike Manke to a newly created CIO role overseeing enterprise technology strategy. The company said the appointment supports technology integration as its operations grow in scale and complexity.",
+  "source": "Packaging Strategies",
+  "url": "https://www.packagingstrategies.com/articles/106711-charter-next-generation-appoints-mike-manke-as-chief-information-officer"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'July 2025'
+Data: {
+  "headline": "Green Bay Packaging\u2019s Great Lakes Packaging Division Expansion",
+  "publication_date": "July 2025",
+  "summary": "Green Bay Packaging completed the move of its Great Lakes Packaging Division to a new 270,000-square-foot facility in Germantown, Wisconsin. The project expanded manufacturing capacity and created 20 additional jobs.",
+  "source": "Packaging Gateway",
+  "url": "https://www.packaging-gateway.com/projects/green-bay-packaging-great-lakes-packaging-division-expansion-usa/"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'June 2024 (reported in a 2026 market release)'
+Data: {
+  "headline": "Green Bay Packaging acquired SMC Packaging Group",
+  "publication_date": "June 2024 (reported in a 2026 market release)",
+  "summary": "The Business Research Company\u2019s release says Green Bay Packaging acquired SMC Packaging Group in June 2024 for an undisclosed amount. The provided coverage does not give further transaction terms or detail the resulting operational changes.",
+  "source": "openPR / The Business Research Company",
+  "url": "https://www.openpr.com/news/4694143/insights-into-the-retail-ready-packaging-market-emphasize-major"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: '2025'
+Data: {
+  "headline": "Arkansas Kraft expansion reaches milestone with turbine generator delivery",
+  "publication_date": "2025",
+  "summary": "Green Bay Packaging delivered a 440,000-pound turbine generator for its Arkansas Kraft mill in Morrilton as part of the $1 billion Project PowerPack expansion. The unit is expected to generate up to 42 megawatts using steam from manufacturing byproducts, reducing reliance on purchased electricity.",
+  "source": "KVOM 101.7",
+  "url": "https://www.kvom.com/arkansas-kraft-expansion-reaches-milestone-with-turbine-generator-delivery/"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'October 2025'
+Data: {
+  "headline": "Arkansas Kraft participates in Arkansas Manufacturing Showcase",
+  "publication_date": "October 2025",
+  "summary": "Green Bay Packaging\u2019s Arkansas Kraft Division took part in a statewide manufacturing showcase, highlighting its role in Conway County\u2019s economy. The report says the company is investing more than $1 billion to modernize and expand its Morrilton facility; it does not specify the project\u2019s full schedule or expected job count.",
+  "source": "KVOM 101.7",
+  "url": "https://www.kvom.com/arkansas-kraft-participates-in-arkansas-manufacturing-showcase/"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "ANDRITZ to supply a new recovery boiler, evaporation plant and power boiler to Green Bay Packaging, USA",
+  "publication_date": "Not stated in the provided source",
+  "summary": "ANDRITZ received an order to supply a recovery boiler, evaporation plant, and power boiler for Green Bay Packaging\u2019s pulp mill in Morrilton, Arkansas. The companies did not disclose the contract value; the source says the equipment is intended to support efficient, reliable mill operation and future capacity flexibility.",
+  "source": "paper-world.com",
+  "url": "https://www.paper-world.com/en/newsdetail/andritz-delivery-to-green-bay-packaging-usa"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'Not stated in the provided source; system running since March 4, 2024'
+Data: {
+  "headline": "Green Bay Packaging enhances operational reliability and throughput with Voith\u2019s OnControl.Pulping Detrashing solution",
+  "publication_date": "Not stated in the provided source; system running since March 4, 2024",
+  "summary": "Green Bay Packaging implemented Voith\u2019s automated detrashing control system at its Green Bay, Wisconsin facility. The source reports steadier operations, cleaner rejects, less equipment plugging, and improved fiber recovery when processing variable mixed-paper feedstock.",
+  "source": "paper-world.com",
+  "url": "https://www.paper-world.com/en/newsdetail/voiths-oncontrolpulping-detrashing-for-green-bay-packaging"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'September 2026'
+Data: {
+  "headline": "Wisconsin Manufacturers & Commerce: Nine Wisconsin companies designated as \u2018Business Friend of the Environment\u2019",
+  "publication_date": "September 2026",
+  "summary": "Wisconsin Manufacturers & Commerce named Green Bay Packaging among the recipients of its 2026 Business Friend of the Environment Awards in the Environmental Stewardship category. The source says winners were selected by an independent panel; it does not provide specific details about GBP\u2019s award-related projects.",
+  "source": "WisBusiness",
+  "url": "https://www.wisbusiness.com/2026/wisconsin-manufacturers-commerce-nine-wisconsin-companies-designated-as-business-friend-of-the-environment/"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Green Bay Packaging Reduces Downtime Risk with AssetWatch",
+  "publication_date": "Not stated in the provided source",
+  "summary": "AssetWatch\u2019s case study describes continuous vibration monitoring of Green Bay Packaging\u2019s critical rotating equipment, with maintenance insights used to identify developing issues before failure. The account presents the system as a way to prioritize repairs and reduce downtime risk; it does not quantify financial savings or avoided outages.",
+  "source": "AssetWatch",
+  "url": "https://www.assetwatch.com/casestudies/green-bay-packaging"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'Records include an inspection opened July 11, 2025'
+Data: {
+  "headline": "Green Bay Packaging Inc. (Geneva, OH): OSHA inspections, violations & penalties",
+  "publication_date": "Records include an inspection opened July 11, 2025",
+  "summary": "The cited establishment-level OSHA record lists one inspection since 2023, with two citations and $25,000 in current penalties, involving hazardous-energy control (lockout/tagout). The source notes that its page covers the Geneva facility only, not the company as a whole.",
+  "source": "Black Belt Safety",
+  "url": "https://blackbeltsafety.com/osha/company/green-bay-packaging-geneva-oh/"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'Records include inspections from June 2024 to March 2025'
+Data: {
+  "headline": "Green Bay Packaging Inc. (Lebanon, OH): OSHA inspections, violations & penalties",
+  "publication_date": "Records include inspections from June 2024 to March 2025",
+  "summary": "The establishment-level record lists three OSHA inspections since 2023, six citations, and $31,000 in current penalties for the Lebanon, Ohio facility. The cited standards include ladders, general requirements, training, lockout/tagout, and fall protection; the source clarifies that the record is limited to this location.",
+  "source": "Black Belt Safety",
+  "url": "https://blackbeltsafety.com/osha/company/green-bay-packaging-lebanon-oh/"
+}
+--------------------------------------------------------------------------------
+[16:46:31] PARSE_DATE - company=GREEN BAY PACKAGING
+Error: unrecognised publication_date: 'Record includes an inspection opened February 5, 2025'
+Data: {
+  "headline": "Green Bay Packaging-Mill Division OSHA inspections, violations & penalties",
+  "publication_date": "Record includes an inspection opened February 5, 2025",
+  "summary": "The cited OSHA record lists one complaint inspection and one citation for the Green Bay, Wisconsin mill, with a current penalty of $7,739. The cited standard concerns pulp, paper, and paperboard mills; the record is specific to this establishment.",
+  "source": "Black Belt Safety",
+  "url": "https://blackbeltsafety.com/osha/company/green-bay-packaging-mill-division-green-bay-wi/"
+}
+--------------------------------------------------------------------------------
+[16:48:37] PARSE_DATE - company=SEERTECH SOLUTIONS
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "LMS consolidation in 2026: best platforms and buyer's guide",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "This industry guide discusses enterprise LMS consolidation and cites Seertech-reported data on organisations considering LMS replacement. It describes Trane Technologies\u2019 consolidation of four partner-training portals into one multi-tenant platform while retaining user segmentation.",
+  "source": "Compono",
+  "url": "https://www.compono.com/articles/lms-consolidation-platforms-buyers-guide"
+}
+--------------------------------------------------------------------------------
+[16:49:19] PARSE_DATE - company=NUBIZ PLASTIC
+Error: unrecognised publication_date: '2026-09 (exact date not provided)'
+Data: {
+  "headline": "InterTabac Concludes with 750 Exhibitors from 64 Countries",
+  "publication_date": "2026-09 (exact date not provided)",
+  "summary": "The article reports that the three-day InterTabac, NUBIZ and InterSupply event brought together nearly 750 exhibiting companies from 64 countries. It describes the fairs as a forum for international industry exchange, but does not mention NUBIZ PLASTIC or plastics manufacturing.",
+  "source": "Global Humo Latino",
+  "url": "https://global.humolatino.com/intertabac-concludes-with-750-exhibitors-from-64-countries/"
+}
+--------------------------------------------------------------------------------
+[16:52:18] PARSE_DATE - industry=PE Resins, industry_str=Elastomer, HDPE Bio, LDPE C4, location=US
+Error: unrecognised publication_date: 'Not specified in the provided information'
+Data: {
+  "headline": "Polyolefin Elastomers Market Size, Share Forecast 2026\u20132035",
+  "publication_date": "Not specified in the provided information",
+  "summary": "The report estimates the U.S. polyolefin elastomers market at $225.77 million in 2025, with projected growth to $480.69 million by 2035. It identifies automotive suppliers as the largest buyer group and notes demand from medical-device and flexible-packaging converters for plasticizer-free grades.",
+  "source": "SNS Insider",
+  "url": "https://www.snsinsider.com/reports/polyolefin-elastomers-market-11684"
+}
+--------------------------------------------------------------------------------
+[16:52:18] PARSE_DATE - industry=PE Resins, industry_str=Elastomer, HDPE Bio, LDPE C4, location=US
+Error: unrecognised publication_date: 'Not specified in the provided information'
+Data: {
+  "headline": "Bio-Based Foam Market Size, Share & 2032 Growth Trends Report",
+  "publication_date": "Not specified in the provided information",
+  "summary": "The report describes Braskem\u2019s sugarcane-ethanol green-ethylene platform and cites nominal capacity of 275,000 tonnes per year, alongside reported life-cycle carbon benefits for bio-based HDPE. It also notes that USDA BioPreferred procurement preferences and labeling rules may support eligible bio-based products in U.S. federal purchasing.",
+  "source": "Mordor Intelligence",
+  "url": "https://www.mordorintelligence.com/industry-reports/bio-based-foam-market"
+}
+--------------------------------------------------------------------------------
+[16:52:18] PARSE_DATE - industry=PE Resins, industry_str=Elastomer, HDPE Bio, LDPE C4, location=US
+Error: unrecognised publication_date: 'Not specified in the provided information'
+Data: {
+  "headline": "Global High Density Polyethylene (HDPE) Resins Market 2026",
+  "publication_date": "Not specified in the provided information",
+  "summary": "The report describes Braskem\u2019s bio-based HDPE development for nonwoven applications with Fitesa and Dow\u2019s Freeport HDPE/LLDPE swing unit, which it says started up in 2025. These examples illustrate product differentiation and production flexibility, though the information provided does not establish the unit\u2019s current operating status.",
+  "source": "PW Consulting",
+  "url": "https://pmarketresearch.com/worldwide-high-density-polyethylene-hdpe-resins-market-research/"
+}
+--------------------------------------------------------------------------------
+[16:52:18] PARSE_DATE - industry=PE Resins, industry_str=Elastomer, HDPE Bio, LDPE C4, location=US
+Error: unrecognised publication_date: 'Not specified in the provided information'
+Data: {
+  "headline": "High-Density Polyethylene Market Size, Share, Growth Report 2026\u20132030",
+  "publication_date": "Not specified in the provided information",
+  "summary": "The report notes that Univation Technologies launched its UNIGILITY tubular high-pressure PE process technology in June 2024, designed to produce LDPE and EVA copolymer resins. This is a process-technology development relevant to the LDPE portion of the requested resin scope.",
+  "source": "The Business Research Company",
+  "url": "https://www.thebusinessresearchcompany.com/report/high-density-polyethylene-global-market-report"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'October 2026 (exact date not provided)'
+Data: {
+  "headline": "Why are Kraft paper prices rising in India? Corrugated box makers face 25% cost surge",
+  "publication_date": "October 2026 (exact date not provided)",
+  "summary": "Kraft-paper prices reportedly rose 22%\u201325% in three months, adding Rs 7\u201310 per kg to a major input cost for corrugated-box makers. The report cites higher recycled-fibre and energy costs, international price movements and mills allocating capacity to export orders; WICMA called for box-price revisions and greater price stability.",
+  "source": "The Economic Times",
+  "url": "https://economictimes.indiatimes.com/industry/indl-goods/svs/paper-/-wood-/-glass/-plastic/-marbles/why-are-kraft-paper-prices-rising-in-india-corrugated-box-makers-face-25-cost-surge/articleshow/134852347.cms"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'September 2026 (exact date not provided)'
+Data: {
+  "headline": "Corrugated box prices raised 20% as kraft paper costs surge: South Indian manufacturers\u2019 body",
+  "publication_date": "September 2026 (exact date not provided)",
+  "summary": "SICBMA said it raised corrugated-box prices by 20% after repeated kraft-paper increases and reduced mill supply. The report also describes cash-flow pressure from input GST paid at 18% against a 5% rate on finished boxes, with the association reporting delayed refunds.",
+  "source": "The Times of India",
+  "url": "https://timesofindia.indiatimes.com/city/coimbatore/corrugated-box-prices-raised-20-as-kraft-paper-costs-surge-south-indian-manufacturers-body/articleshow/133975200.cms"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'November 2026 (exact date not provided)'
+Data: {
+  "headline": "India\u2019s aluminium can crunch: 300 million cans short as certification deadline shifts",
+  "publication_date": "November 2026 (exact date not provided)",
+  "summary": "India\u2019s beverage-can industry reportedly produced about 300 million fewer cans than an expected additional 600 million, as demand rose faster than domestic supply. BIS certification deadlines were extended into 2027 by enterprise size; the article notes that the extension gives manufacturers time but does not itself add capacity.",
+  "source": "The Metal Packager",
+  "url": "https://metalpackager.com/2026/11/indias-aluminium-can-crunch-300-million-cans-short-as-certification-deadline-shifts/"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'October 2026 (exact date not provided)'
+Data: {
+  "headline": "Aluminium Can Shortage India: Why the 2027 Delay Won\u2019t Fix It",
+  "publication_date": "October 2026 (exact date not provided)",
+  "summary": "The analysis attributes India\u2019s can shortage to insufficient packaging-grade rolled aluminium sheet and can-conversion capacity, despite strong primary aluminium output. It reports that cans\u2019 share of beer and soft-drink sales has more than doubled in two years and that imported cans cost 25%\u201330% more than domestic supply.",
+  "source": "Discovery Alert",
+  "url": "https://discoveryalert.com/analysis/aluminium-can-shortage-india-bis-delay-october-2026/"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'September 2026 (exact date not provided)'
+Data: {
+  "headline": "Glass, PET Packaging Gain Ground as Aluminium Can Shortage Hits India\u2019s Beverage Industry",
+  "publication_date": "September 2026 (exact date not provided)",
+  "summary": "The report says beverage companies are shifting some products toward glass and PET as can shortages and higher prices constrain supply. It describes increased enquiries for glass bottles and the need for brands to diversify packaging formats ahead of seasonal demand.",
+  "source": "Aabkari Times",
+  "url": "https://aabkaritimes.com/2026/09/glass-pet-packaging-gain-ground-as-aluminium-can-shortage-hits-indias/"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: '2026-04 (exact date not provided)'
+Data: {
+  "headline": "India Links Plastic EPR to Traceable Recycled Content in 2026 Rules",
+  "publication_date": "2026-04 (exact date not provided)",
+  "summary": "The article reports that India\u2019s 2026 plastic-waste amendments set recycled-content requirements for Category I rigid plastic packaging, starting at 30% in FY 2025\u201326 and reaching 60% in FY 2028\u201329. It also describes barcode or QR-code identification and audit trails intended to verify packaging origin and recycled-content claims.",
+  "source": "PlasInsight",
+  "url": "https://plasinsight.com/article/3867/EN?a=india-links-plastic-epr-to-traceable-recycled-content-in-2026-rules"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'September 2026 (exact date not provided)'
+Data: {
+  "headline": "Can India afford the food pack of tomorrow?",
+  "publication_date": "September 2026 (exact date not provided)",
+  "summary": "The feature discusses the cost and technical challenges of shifting Indian food packaging toward sustainable materials, including paper-based packs and recycled polymers. It cites volatile paper and resin costs and notes that moisture and fat barriers can be difficult for smaller producers to achieve with alternative materials.",
+  "source": "WhatPackaging India",
+  "url": "https://www.whatpackaging.co.in/article/can-india-afford-the-food-pack-of-tomorrow/452ab1rprv6631shcrcvseskmk"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'October 2026 (exact date not provided)'
+Data: {
+  "headline": "ProPak 2026: packaging industry speaks on shifts, challenges and the road ahead",
+  "publication_date": "October 2026 (exact date not provided)",
+  "summary": "Industry participants discussed raw-material volatility, sustainability, automation and packaging machinery at ProPak India. The article highlights a startup exploring AI-assisted packaging design and exhibitors\u2019 interest in practical automation, traceability and recyclable materials.",
+  "source": "WhatPackaging India",
+  "url": "https://www.whatpackaging.co.in/article/propak-2026-packaging-industry-speaks-on-shifts-challenges-and-the-road-ahead/45527jq2ywqe42h00mqz83bex3"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: '2026-11-20 (transcript disclosure date; announcement presented November 14)'
+Data: {
+  "headline": "Dhaval Packaging plans to begin manufacturing two-piece DRD metal cans in March 2027",
+  "publication_date": "2026-11-20 (transcript disclosure date; announcement presented November 14)",
+  "summary": "Dhaval Packaging announced plans to enter two-piece drawn-and-redrawn metal-can manufacturing, with production lines expected by March 2027. The report says the company presented the project during an investor conference and disclosed the transcript to the BSE.",
+  "source": "MUNDOLATAS",
+  "url": "https://mundolatas.com/en/dhaval-packaging-plans-to-begin-manufacturing-two-piece-drd-metal-cans-in-march-2027/"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "Metal Packaging Market Size, Forecasts 2035",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "The market report describes CANPACK\u2019s investment in a beverage-can plant in Uttar Pradesh, presenting it as part of capacity expansion to serve Indian demand. It also discusses metal packaging applications and broader market drivers, including recycling and circular-economy requirements.",
+  "source": "Global Market Insights",
+  "url": "https://www.gminsights.com/industry-analysis/metal-packaging-market"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "Metal Cans Market Size, Share & Trends | Industry Report 2035",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "The report says Crown Holdings broke ground in September 2026 on a two-line beverage-can plant in Unnao, Uttar Pradesh, with stated capacity of about 2.2 billion cans annually. It identifies ready-to-drink beverages and processed foods among the demand drivers for metal cans.",
+  "source": "Emergen Research",
+  "url": "https://www.emergenresearch.com/industry-report/metal-cans-market"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: 'November 2026 (exact date not provided)'
+Data: {
+  "headline": "Paper Packaging - Market Share Analysis, Industry Trends & Statistics, Growth Forecasts (2027\u20132032)",
+  "publication_date": "November 2026 (exact date not provided)",
+  "summary": "The report identifies corrugated boxes as a major paper-packaging segment and discusses demand linked to logistics and e-commerce. It notes that Oji India Packaging opened its fifth Indian plant at Sri City in March 2025, with reported annual corrugated-box capacity of 100 million square metres.",
+  "source": "GII Research",
+  "url": "https://www.giiresearch.com/report/moi2187243-paper-packaging-market-share-analysis-industry.html"
+}
+--------------------------------------------------------------------------------
+[16:55:00] PARSE_DATE - industry=Packaging Boxes, industry_str=Carton Boxes, Metal Boxes, Plastic Boxes, location=IN
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "Corrugated Packaging Market Companies, Size & Trends 2026\u20132035",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "The report describes Oji India Packaging\u2019s Sri City facility, opened in March 2025, and its focus on corrugated boxes and packaging accessories. It also highlights a DS Smith collapsible small-flute box design as an alternative to rigid pre-assembled grayboard packaging.",
+  "source": "Precedence Research",
+  "url": "https://www.precedenceresearch.com/corrugated-packaging-market"
+}
+--------------------------------------------------------------------------------
+[16:57:12] PARSE_DATE - industry=Road Freight, industry_str=Flatbed Truckload, Less than Truckload (LTL), Tanker Truckings, location=Europe
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "IRU calls for a strict 30-day transport payment limit",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The IRU is advocating a dedicated 30-calendar-day payment deadline for road transport invoices, with no exceptions. Its call comes as broader EU late-payment reform remains stalled and many transport businesses continue to wait longer for payment.",
+  "source": "trans.info",
+  "url": "https://trans.info/en/european-hauliers-call-for-a-30-day-payment-deadline-with-no-exceptions-or-extensions-508019"
+}
+--------------------------------------------------------------------------------
+[16:57:12] PARSE_DATE - industry=Road Freight, industry_str=Flatbed Truckload, Less than Truckload (LTL), Tanker Truckings, location=Europe
+Error: unrecognised publication_date: '2026-10-02 (paper date cited in article)'
+Data: {
+  "headline": "IRU calls for road freight payments within 30 days",
+  "publication_date": "2026-10-02 (paper date cited in article)",
+  "summary": "The IRU proposes a binding 30-day limit for payment of road transport services, applying to business and public-sector contracts without exceptions. It argues that lengthy payment delays disproportionately strain smaller carriers with recurring fuel, wage and vehicle costs.",
+  "source": "TrasportoEuropa",
+  "url": "https://www.trasportoeuropa.it/english/iru-calls-for-road-freight-payments-within-30-days/"
+}
+--------------------------------------------------------------------------------
+[16:57:12] PARSE_DATE - industry=Road Freight, industry_str=Flatbed Truckload, Less than Truckload (LTL), Tanker Truckings, location=Europe
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Road freight transport by journey characteristics",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Eurostat reports that EU road-freight performance increased 0.9% in 2025 to 1,886.0 billion tonne-kilometres. International road transport declined 1.1% year on year, while national transport increased 2.2%.",
+  "source": "Eurostat",
+  "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Road_freight_transport_by_journey_characteristics"
+}
+--------------------------------------------------------------------------------
+[16:57:12] PARSE_DATE - industry=Road Freight, industry_str=Flatbed Truckload, Less than Truckload (LTL), Tanker Truckings, location=Europe
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "European regulations 2027: what lies ahead for trucks and road freight transport",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The overview discusses pending EU measures affecting truck emissions, renewable transport energy, tolling and vehicle weights and dimensions. It notes that negotiations on the weights-and-dimensions revision remain unresolved, including debate over longer and heavier truck combinations.",
+  "source": "SOLUTRANS",
+  "url": "https://www.solutrans.fr/en/news/reglementations-europeennes-2027"
+}
+--------------------------------------------------------------------------------
+[16:59:34] PARSE_DATE - industry=Film, industry_str=BOPP Film, BOPET, PE Film, location=CN
+Error: unrecognised publication_date: 'Not stated; page includes 2026 price data'
+Data: {
+  "headline": "Biaxially Oriented Polypropylene (BOPP) Film Price Trend 2027",
+  "publication_date": "Not stated; page includes 2026 price data",
+  "summary": "The price analysis says China\u2019s BOPP prices fell about 4.2% from Q1 to Q4 2025 amid softer resin costs and ample capacity. It reports subsequent price firming in 2026, attributing the change to higher polypropylene resin and freight costs.",
+  "source": "Expert Market Research",
+  "url": "https://www.expertmarketresearch.com/price-forecast/biaxially-oriented-polypropylene-bopp-film-price-trends"
+}
+--------------------------------------------------------------------------------
+[16:59:34] PARSE_DATE - industry=Film, industry_str=BOPP Film, BOPET, PE Film, location=CN
+Error: unrecognised publication_date: 'Not stated; page includes 2026 price data'
+Data: {
+  "headline": "BOPET Price Trend 2027, Forecast, News, Chart & Analysis",
+  "publication_date": "Not stated; page includes 2026 price data",
+  "summary": "The analysis reports that China BOPET prices declined from about USD 1,380/MT in Q1 2025 to USD 1,320/MT in Q4 2025, with ample capacity and lower resin costs weighing on prices. It says prices firmed in early 2026 as PET resin costs rose, while high capacity continued to constrain pricing power.",
+  "source": "Expert Market Research",
+  "url": "https://www.expertmarketresearch.com/price-forecast/biaxially-oriented-polyethylene-terephthalate-bopet-price-trends"
+}
+--------------------------------------------------------------------------------
+[16:59:34] PARSE_DATE - industry=Film, industry_str=BOPP Film, BOPET, PE Film, location=CN
+Error: unrecognised publication_date: 'Not stated; article refers to 2024 market information'
+Data: {
+  "headline": "How Does BOPP Achieve a Fivefold Increase in Tensile Strength?",
+  "publication_date": "Not stated; article refers to 2024 market information",
+  "summary": "The article describes BOPE as a recyclable, all-PE film option for applications such as frozen-food and heavy-duty packaging, while noting that it is not a wholesale replacement for BOPP. It reports that China\u2019s BOPE market approached RMB 10 billion in 2024 and cites Guangdong Decro and Sinopec as large-scale producers; it also points to EU packaging rules as a driver of interest in mono-material structures.",
+  "source": "Polyester Manufacturing Insights",
+  "url": "https://www.polyestermfg.com/how-does-bopp-achieve-a-fivefold-increase-in-tensile-strength/"
+}
+--------------------------------------------------------------------------------
+[17:01:16] PARSE_DATE - industry=Converter Foil, industry_str=Aluminium, location=Northern America
+Error: unrecognised publication_date: 'March 2026'
+Data: {
+  "headline": "Aluminum Foil 2026: Packaging Prices Hold, Battery Foil Pulls Capacity East",
+  "publication_date": "March 2026",
+  "summary": "The article discusses the effects of aluminum input costs, energy, logistics and trade duties on foil pricing. It notes U.S. antidumping scope changes affecting light-gauge packaging foil and forecasts faster growth in battery-grade foil than in broader foil demand, although the cited battery-market figures are global rather than North America-specific.",
+  "source": "SpecForge (SourceBySpec)",
+  "url": "https://www.sourcebyspec.com/news/aluminum-foil-2026-packaging-prices-hold-battery-foil-pulls-capacity-east.html"
+}
+--------------------------------------------------------------------------------
+[17:01:16] PARSE_DATE - industry=Converter Foil, industry_str=Aluminium, location=Northern America
+Error: unrecognised publication_date: '2026'
+Data: {
+  "headline": "Aluminum Foil Market Size, Forecasts Report 2026\u20132035",
+  "publication_date": "2026",
+  "summary": "The report estimates the North American aluminum foil market at $4.26 billion in 2025 and describes demand from household, food-service, pharmaceutical and emerging battery applications. It also flags tariff-related input costs and margin pressure for converters; its cited Hindalco battery-foil facility is in India, not North America.",
+  "source": "Global Market Insights",
+  "url": "https://www.gminsights.com/industry-analysis/aluminum-foil-market"
+}
+--------------------------------------------------------------------------------
+[17:01:16] PARSE_DATE - industry=Converter Foil, industry_str=Aluminium, location=Northern America
+Error: unrecognised publication_date: '2026'
+Data: {
+  "headline": "Aluminum Foil Packaging Market Size, Share, Trends 2036",
+  "publication_date": "2026",
+  "summary": "The report describes global growth in ultra-thin converter foil and the use of sub-7-micron gauges in flexible packaging. It also gives global indicators for recycled content and separable laminates; the supplied material does not establish these figures as North America-specific.",
+  "source": "Future Market Insights",
+  "url": "https://www.futuremarketinsights.com/reports/aluminum-foil-market"
+}
+--------------------------------------------------------------------------------
+[17:01:16] PARSE_DATE - industry=Converter Foil, industry_str=Aluminium, location=Northern America
+Error: unrecognised publication_date: '2026'
+Data: {
+  "headline": "Commerce Issues Brass, Aluminum and Steel Duties",
+  "publication_date": "2026",
+  "summary": "The item reports a U.S. Commerce anti-circumvention proceeding involving disposable aluminum containers, alleging Chinese-origin foil was minimally converted in the UAE before export to the United States. It names Handi-Foil and Reynolds among domestic producers; the supplied excerpt does not show the proceeding\u2019s final outcome.",
+  "source": "CASRAI",
+  "url": "https://casrai.org/news/ita-antidumping-countervailing-duty-determinations-brass-aluminum-steel-2026-24174"
+}
+--------------------------------------------------------------------------------
+[17:01:16] PARSE_DATE - industry=Converter Foil, industry_str=Aluminium, location=Northern America
+Error: unrecognised publication_date: '2026'
+Data: {
+  "headline": "Section 232 Tariffs on Korean Aluminum: What Applies in 2026",
+  "publication_date": "2026",
+  "summary": "This analysis says U.S. Section 232 duties apply to Korean aluminum mill products, including foil, and outlines changes to the tariff framework in 2026. It provides relevant import-policy context, though it is a legal analysis rather than a news report.",
+  "source": "Joon Lee, attorney at law",
+  "url": "https://joonklee.com/insights/section-232-aluminum-korea/"
+}
+--------------------------------------------------------------------------------
+[17:01:16] PARSE_DATE - industry=Converter Foil, industry_str=Aluminium, location=Northern America
+Error: unrecognised publication_date: '2026'
+Data: {
+  "headline": "Foil Industry Statistics | Verified 2026 Data",
+  "publication_date": "2026",
+  "summary": "The report says Kibar Americas acquired the idled Novelis Fairmont sheet-and-foil plant, giving it a U.S. manufacturing entry without a greenfield build. The supplied excerpt does not provide the transaction date or independent confirmation, so the reported deal details should be treated cautiously.",
+  "source": "Axiobench",
+  "url": "https://axiobench.com/foil-industry-statistics/"
+}
+--------------------------------------------------------------------------------
+[17:01:16] PARSE_DATE - industry=Converter Foil, industry_str=Aluminium, location=Northern America
+Error: unrecognised publication_date: 'Not stated'
+Data: {
+  "headline": "Aluminum Foil For Food Packing: Drivers vs Headwinds",
+  "publication_date": "Not stated",
+  "summary": "The article describes North American packaging pressures from state-level U.S. and provincial Canadian producer-responsibility requirements, customer specifications and waste-reduction goals. It identifies different roles across the supply chain, including Novelis and UACJ in upstream supply and Amcor, Constantia and Reynolds in packaging or consumer products.",
+  "source": "Market Research Intellect",
+  "url": "https://www.marketresearchintellect.com/blog/why-is-aluminum-foil-for-food-packing-facing-its-hardest-test/"
+}
+--------------------------------------------------------------------------------
+[17:02:48] PARSE_DATE - industry=CONSTRUCTION, industry_str=BUILDING CONSTRUCTION, ELECTRICAL INSTALLATION, HVAC INSTALLATION, location=Europe
+Error: unrecognised publication_date: 'Not stated in the supplied material'
+Data: {
+  "headline": "Ireland forecast to maintain strong construction growth",
+  "publication_date": "Not stated in the supplied material",
+  "summary": "EY Ireland\u2019s Euroconstruct forecast puts regional construction growth at 2.0% in 2026, compared with projected growth of 5.3% in Ireland. The article attributes Ireland\u2019s outlook to housing delivery and public capital investment, while noting that uncertainty, energy costs and uneven national performance weigh on Europe overall.",
+  "source": "Irish Examiner",
+  "url": "https://www.irishexaminer.com/business/economy/arid-41938425.html"
+}
+--------------------------------------------------------------------------------
+[17:02:48] PARSE_DATE - industry=CONSTRUCTION, industry_str=BUILDING CONSTRUCTION, ELECTRICAL INSTALLATION, HVAC INSTALLATION, location=Europe
+Error: unrecognised publication_date: '2026-10 (exact date not stated)'
+Data: {
+  "headline": "Europe Construction Market Size, Share, Trends And Outlook 2034",
+  "publication_date": "2026-10 (exact date not stated)",
+  "summary": "The market report says renovation and energy-utility work are gaining importance, while construction activity varies across segments and countries. It also reports that the EPBD transposition deadline passed in May 2026 and says Member States\u2019 National Building Renovation Plans are due by the end of 2026; these claims are reported by the outlet and are not independently verified here.",
+  "source": "British Business Blog",
+  "url": "https://britishbusinessblog.co.uk/europe-construction-market-size-share-trends-and-outlook-2034/"
+}
+--------------------------------------------------------------------------------
+[17:02:48] PARSE_DATE - industry=CONSTRUCTION, industry_str=BUILDING CONSTRUCTION, ELECTRICAL INSTALLATION, HVAC INSTALLATION, location=Europe
+Error: unrecognised publication_date: '2024; updated date not stated'
+Data: {
+  "headline": "O\u015bwietlenie budynk\u00f3w a nadchodz\u0105ce regulacje UE \u2013 kalendarium zmian",
+  "publication_date": "2024; updated date not stated",
+  "summary": "Signify\u2019s partner article outlines how the revised EPBD and energy-efficiency rules affect building lighting, automation and controls. It also discusses national transposition timelines and the planned 2027 phase-out of high-pressure sodium lamps.",
+  "source": "Signify Partner Portal",
+  "url": "https://partnerportal.pl/artykuly-produktowe/oswietlenie-budynkow-a-nadchodzace-regulacje-ue-kalendarium-zmian-na-ktore-musisz-byc-gotowy/"
+}
+--------------------------------------------------------------------------------
+[17:02:48] PARSE_DATE - industry=CONSTRUCTION, industry_str=BUILDING CONSTRUCTION, ELECTRICAL INSTALLATION, HVAC INSTALLATION, location=Europe
+Error: unrecognised publication_date: '2026 (exact date not stated)'
+Data: {
+  "headline": "France Ties Heat-Pump Incentives to European Production",
+  "publication_date": "2026 (exact date not stated)",
+  "summary": "The article reports that France\u2019s heat-pump support policies are intended to strengthen European production as well as encourage replacement of fossil-fuel heating. It describes the market as having cooled after rapid earlier growth and notes that stable subsidy policy will matter for manufacturers and installers.",
+  "source": "BRG Building Solutions",
+  "url": "https://news.brgbuildingsolutions.com/post/france-ties-heat-pump-incentives-to-european-production"
+}
+--------------------------------------------------------------------------------
+[17:02:48] PARSE_DATE - industry=CONSTRUCTION, industry_str=BUILDING CONSTRUCTION, ELECTRICAL INSTALLATION, HVAC INSTALLATION, location=Europe
+Error: unrecognised publication_date: '2026 (exact date not stated)'
+Data: {
+  "headline": "Bekaert to acquire Dextra for \u20ac140 million to expand construction reinforcement portfolio",
+  "publication_date": "2026 (exact date not stated)",
+  "summary": "Bekaert agreed to acquire Dextra for an enterprise value of \u20ac140 million, adding rebar couplers, glass-fibre reinforced polymer products and engineering services to its construction reinforcement portfolio. Completion is expected in the first half of 2027, subject to regulatory approvals and customary conditions.",
+  "source": "SteelOrbis",
+  "url": "https://www.steelorbis.com/steel-news/latest-news/bekaert-to-acquire-dextra-for-140-million-to-expand-construction-reinforcement-portfolio-1489550.htm"
+}
+--------------------------------------------------------------------------------
+[17:05:38] PARSE_DATE - industry=CONVERTING AND FINISHING MACHINES, industry_str=BLENDER EQUIPMENT, CNC MACHINING CENTERS, CONVERTING LINES/MACHINES, location=Southern Asia
+Error: unrecognised publication_date: 'November 2026 (exact date not provided)'
+Data: {
+  "headline": "Industry seeks tax breaks, stronger PLI push in pre-budget consultations",
+  "publication_date": "November 2026 (exact date not provided)",
+  "summary": "Industry representatives urged the government to widen PLI support and provide targeted tax and financing measures to expand manufacturing. ASSOCHAM\u2019s proposals include support for robotics, automation equipment, sensors, and precision components; these are broader manufacturing requests rather than machine-tool-specific policy decisions.",
+  "source": "Mint",
+  "url": "https://www.livemint.com/news/india/industry-seeks-tax-breaks-stronger-pli-push-in-pre-budget-consultations/amp-11794925302075.html"
+}
+--------------------------------------------------------------------------------
+[17:05:38] PARSE_DATE - industry=CONVERTING AND FINISHING MACHINES, industry_str=BLENDER EQUIPMENT, CNC MACHINING CENTERS, CONVERTING LINES/MACHINES, location=Southern Asia
+Error: unrecognised publication_date: '2025 (exact date not provided)'
+Data: {
+  "headline": "Automation, inspection and the Make in India machine: takeaways from PackMach Asia Expo and Drinktec India",
+  "publication_date": "2025 (exact date not provided)",
+  "summary": "The article describes packaging and converting equipment expansions in India, including IMA-PG\u2019s planned Indore plant, Infinity Automated Solutions\u2019 Chakan facility, and the Valco Melton\u2013Sudha Engineering joint venture. It also reports that industry participants see local sourcing of components and demand from packaging formats as opportunities, while citing subdued investment amid oil-price and geopolitical uncertainty.",
+  "source": "WhatPackaging?",
+  "url": "https://www.whatpackaging.co.in/article/automation-inspection-and-the-make-in-india-machine-takeaways-from-packmach-asia-expo-and-drinktec-india/4bp80krg50j2334qfws4tq1dxt"
+}
+--------------------------------------------------------------------------------
+[17:05:38] PARSE_DATE - industry=CONVERTING AND FINISHING MACHINES, industry_str=BLENDER EQUIPMENT, CNC MACHINING CENTERS, CONVERTING LINES/MACHINES, location=Southern Asia
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "India\u2019s Machine Tool Industry: Imports and Capacity, 2026",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "Citing IMTMA figures, Zetwerk reports FY 2025\u201326 machine-tool consumption above \u20b935,000 crore, with imports estimated at roughly 60\u201365% of consumption. It cautions that announced factory capacity is not the same as actual output, and advises buyers to verify commissioning, product capability, and service support.",
+  "source": "Zetwerk Industrial Insights",
+  "url": "https://www.zetwerk.com/blog/capital-goods/machine-tool-industry-india/"
+}
+--------------------------------------------------------------------------------
+[17:05:38] PARSE_DATE - industry=CONVERTING AND FINISHING MACHINES, industry_str=BLENDER EQUIPMENT, CNC MACHINING CENTERS, CONVERTING LINES/MACHINES, location=Southern Asia
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "India\u2019s CNC Industry, and the Two Rajkot Companies Trying to Replace \u20b921,628 Crore of Imports",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "This sector deep dive discusses import dependence, working-capital pressures, and policy support for India\u2019s CNC industry. It reports an August 2026 MeitY approval for a \u20b91,020.65 crore electronics-components investment proposal covering domestic controllers, drives, and motors, with commercial impact described as prospective rather than immediate.",
+  "source": "Karnik (Substack)",
+  "url": "https://karnik.substack.com/p/the-mother-machines-indias-cnc-industry"
+}
+--------------------------------------------------------------------------------
+[17:05:38] PARSE_DATE - industry=CONVERTING AND FINISHING MACHINES, industry_str=BLENDER EQUIPMENT, CNC MACHINING CENTERS, CONVERTING LINES/MACHINES, location=Southern Asia
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "India Machine Tool Market Size, Share, Growth and Forecast, 2025\u20132035",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "The market report outlines Indian machine-tool supplier expansions and technology-center developments, including INDEX Machine Tools India\u2019s Bengaluru opening and Ace Designers\u2019 Ahmedabad assembly facility. It also identifies aerospace, defense, automotive, and precision manufacturing as areas supporting demand; several listed capacity developments are described as planned or ramping up.",
+  "source": "Credence Research",
+  "url": "https://www.credenceresearch.com/report/india-machine-tool-market"
+}
+--------------------------------------------------------------------------------
+[17:05:38] PARSE_DATE - industry=CONVERTING AND FINISHING MACHINES, industry_str=BLENDER EQUIPMENT, CNC MACHINING CENTERS, CONVERTING LINES/MACHINES, location=Southern Asia
+Error: unrecognised publication_date: 'October 2026 (exact date not provided)'
+Data: {
+  "headline": "Sunita Tools Expands CNC Machining Capacity as Order Book Strengthens!",
+  "publication_date": "October 2026 (exact date not provided)",
+  "summary": "Sunita Tools added two CNC turning machines made by Yantarang CNC Machines India at its subsidiary Sunita Leoquip Aerospace. The article says the equipment is intended to increase capacity and support precision-engineering and aerospace work amid stronger customer demand.",
+  "source": "MTDCNC",
+  "url": "https://mtdcnc.com/news/mtdcnc/sunita-tools-expands-cnc-machining-capacity-as-order-book-strengthens/"
+}
+--------------------------------------------------------------------------------
+[17:07:55] PARSE_DATE - industry=EXTERNAL MANUFACTURING / TOLLING, industry_str=ASSEMBLY SERVICES, METALIZATION SERVICES, POUCHING/BAGGING SERVICES, location=Northern America
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Flexibility drives machinery investment",
+  "publication_date": "Not stated in the provided source",
+  "summary": "PMMI\u2019s 2026 industry report estimates U.S. packaging machinery shipments at $11.7 billion in 2025, while Canadian shipments reached about $1.2 billion. The source identifies SKU proliferation, workforce constraints, sustainability requirements and changing packaging formats as factors driving investment in flexible, automated equipment.",
+  "source": "PKN Packaging News",
+  "url": "https://www.packagingnews.com.au/machinery/equipment-and-services/flexibility-drives-machinery-investment"
+}
+--------------------------------------------------------------------------------
+[17:07:55] PARSE_DATE - industry=EXTERNAL MANUFACTURING / TOLLING, industry_str=ASSEMBLY SERVICES, METALIZATION SERVICES, POUCHING/BAGGING SERVICES, location=Northern America
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Packaging Machinery Market Growth Amid Economic Uncertainty",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The report discussion describes packaging machinery investment continuing amid tariffs, high borrowing costs and economic uncertainty, with buyers taking a more selective approach. It highlights flexible machinery, service and parts support, and AI-enabled predictive maintenance as areas of focus.",
+  "source": "Packaging World",
+  "url": "https://www.packworld.com/home/podcast/22977755/packaging-machinery-market-growth-amid-economic-uncertainty"
+}
+--------------------------------------------------------------------------------
+[17:07:55] PARSE_DATE - industry=EXTERNAL MANUFACTURING / TOLLING, industry_str=ASSEMBLY SERVICES, METALIZATION SERVICES, POUCHING/BAGGING SERVICES, location=Northern America
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "The First BOBST EXPERT K5 with AluBond\u00ae in North America Gives FAM Ti a Competitive Edge in the High Barrier Metallized Film Market",
+  "publication_date": "Not stated in the provided source",
+  "summary": "Canadian processor FAM Ti installed North America\u2019s first BOBST EXPERT K5 vacuum metallizer with AluBond technology. The company says the equipment supports high-barrier metallized films across different substrates, including metallized PLA, and complements its toll-slitting services.",
+  "source": "BOBST",
+  "url": "https://www.bobst.com/cn/en/news/the-first-bobst-expert-k5-with-alubond-in-north-america-gives-fam-ti-a-competitive-edge-in-the-high-barrier-metallized-film-market"
+}
+--------------------------------------------------------------------------------
+[17:07:55] PARSE_DATE - industry=EXTERNAL MANUFACTURING / TOLLING, industry_str=ASSEMBLY SERVICES, METALIZATION SERVICES, POUCHING/BAGGING SERVICES, location=Northern America
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "North America Advanced Packaging Market Size Report, 2035",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The report describes investment in North American advanced semiconductor packaging, driven by AI and high-performance computing demand, automotive electrification and defense applications. It identifies CHIPS and Science Act funding and the expansion of domestic outsourced assembly and test capacity as important market factors; these are report claims rather than a standalone news report.",
+  "source": "SNS Insider",
+  "url": "https://www.snsinsider.com/reports/north-america-advanced-packaging-market-11629"
+}
+--------------------------------------------------------------------------------
+[17:07:55] PARSE_DATE - industry=EXTERNAL MANUFACTURING / TOLLING, industry_str=ASSEMBLY SERVICES, METALIZATION SERVICES, POUCHING/BAGGING SERVICES, location=Northern America
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Global Refractory Metals Market 2026",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The market report says U.S. defense procurement and capacity expansion are supporting domestic refractory-metal processing, and describes expanded North American tolling agreements for tantalum and niobium scrap recycling. The supplied material does not provide a publication date or a specific news article for these developments.",
+  "source": "PW Consulting Chemical & Energy Research Center",
+  "url": "https://pmarketresearch.com/chemi/refractory-metals-market/"
+}
+--------------------------------------------------------------------------------
+[17:07:55] PARSE_DATE - industry=EXTERNAL MANUFACTURING / TOLLING, industry_str=ASSEMBLY SERVICES, METALIZATION SERVICES, POUCHING/BAGGING SERVICES, location=Northern America
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "The supplied sources do not establish a publication date for the following market-overview items",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The Thomasnet overview reports a North American contract packaging market value of $27.2 billion for 2025 and describes services such as pouching, bagging and kitting. It is an industry overview, not a dated news article; treat its market figures as estimates from the source.",
+  "source": "Thomasnet",
+  "url": "https://www.thomasnet.com/articles/top-suppliers/co-packers-and-contract-packaging-services/"
+}
+--------------------------------------------------------------------------------
+[17:10:10] PARSE_DATE - industry=HR SERVICES, industry_str=CORPORATE SOCIAL RESPONSIBILITY (CSR), EMPLOYEE HEALTH INSURANCE, FLEET MANAGEMENT, location=Mid Atlantic
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Maryland Business Community Advances Growth and Opportunity",
+  "publication_date": "Not stated in the provided source",
+  "summary": "M&T Bank\u2019s 2025 sustainability report cites $7.8 billion in sustainable-finance loans and investments, including $1.2 billion for renewable-energy projects. It also reports an 18% reduction in the bank\u2019s Scope 1 and 2 operational greenhouse-gas emissions compared with 2023.",
+  "source": "PR Newswire",
+  "url": "https://www.prnewswire.com/news-releases/maryland-business-community-advances-growth-and-opportunity-302880045.html"
+}
+--------------------------------------------------------------------------------
+[17:10:10] PARSE_DATE - industry=HR SERVICES, industry_str=CORPORATE SOCIAL RESPONSIBILITY (CSR), EMPLOYEE HEALTH INSURANCE, FLEET MANAGEMENT, location=Mid Atlantic
+Error: unrecognised publication_date: 'Not stated in the provided source'
+Data: {
+  "headline": "Managing Fleet Costs in an Era of Permanent Volatility",
+  "publication_date": "Not stated in the provided source",
+  "summary": "The article reports that Holman\u2019s fleet maintenance prices rose about 8% year over year in 2026, while average fleet vehicle age was approximately six years. It describes older vehicles and higher repair costs as pressures on fleet budgets, while noting that vehicle ordering and parts availability have become more predictable in some areas.",
+  "source": "Automotive Fleet",
+  "url": "https://www.automotive-fleet.com/digital-cover-features/managing-fleet-costs-in-an-era-of-permanent-volatility"
+}
+--------------------------------------------------------------------------------
+[17:12:53] PARSE_DATE - industry=IT & TELECOM, industry_str=IT HARDWARE, IT NETWORK & TELECOM, IT SERVICES, IT SOFTWARE, location=Northern Africa
+Error: unrecognised publication_date: 'November 2026 (exact day not provided)'
+Data: {
+  "headline": "MENA Telecom Revenue to Reach $96.1 Billion by 2030 as Operators Invest $88.9 Billion in 5G and Network Expansion: GSMA",
+  "publication_date": "November 2026 (exact day not provided)",
+  "summary": "GSMA forecasts $88.9 billion in MENA telecom investment from 2025 to 2030 and mobile-operator revenue rising to $96.1 billion. The article notes Morocco\u2019s 5G coverage requirements and Algeria\u2019s initial 5G rollout across eight provinces.",
+  "source": "TelecomLead",
+  "url": "https://telecomlead.com/5g/mena-telecom-revenue-to-reach-96-1-billion-by-2030-as-operators-invest-88-9-billion-in-5g-and-network-expansion-gsma-128708"
+}
+--------------------------------------------------------------------------------
+[17:12:53] PARSE_DATE - industry=IT & TELECOM, industry_str=IT HARDWARE, IT NETWORK & TELECOM, IT SERVICES, IT SOFTWARE, location=Northern Africa
+Error: unrecognised publication_date: 'November 2026 (exact day not provided)'
+Data: {
+  "headline": "Vodafone, Elsewedy and Cassava plan $1 billion data center expansion in Egypt",
+  "publication_date": "November 2026 (exact day not provided)",
+  "summary": "Vodafone Egypt, Elsewedy Electric and Cassava Technologies are advancing plans for Africa Data Centres Egypt, with an initial 20 MW phase and a longer-term target of 200 MW. A separate sovereign AI facility is also planned; the source says its capacity, investment and launch date have not been disclosed.",
+  "source": "Tech Revolt",
+  "url": "https://www.techrevolt.org/articles/vodafone-elsewedy-and-cassava-plan-1-billion-data-center-expansion-in-egypt"
+}
+--------------------------------------------------------------------------------
+[17:14:41] PARSE_DATE - industry=LIQUIDS, industry_str=Adhesives, Inks, Solvents, location=Southern Africa
+Error: unrecognised publication_date: 'September 2026 (the source does not specify a publication day)'
+Data: {
+  "headline": "FESPA Africa 2026 Wraps Up, Future-Proofs Print & Signage",
+  "publication_date": "September 2026 (the source does not specify a publication day)",
+  "summary": "The Johannesburg trade show brought together more than 150 regional exhibitors and over 500 local and global brands, featuring developments in commercial, screen, packaging and textile printing. It provides a view of regional print-sector activity, but the article does not detail specific adhesive, ink or solvent product launches.",
+  "source": "ME Printer",
+  "url": "https://meprinter.com/fespa-africa-2026-future-proofing-print-signage/"
+}
+--------------------------------------------------------------------------------
+[17:14:41] PARSE_DATE - industry=LIQUIDS, industry_str=Adhesives, Inks, Solvents, location=Southern Africa
+Error: unrecognised publication_date: 'November 2024 (the source does not specify a publication day)'
+Data: {
+  "headline": "Chemicals Industry Must Succeed in Navigating Global Market Transitions to Remain Competitive \u2013 Deputy Minister Steenhuisen",
+  "publication_date": "November 2024 (the source does not specify a publication day)",
+  "summary": "At a SADC chemical-industry workshop in Durban, South Africa\u2019s Deputy Minister highlighted diversification, decarbonisation, digitalisation and downstream value addition as competitiveness priorities. The remarks also called for regional cooperation to improve supply-chain resilience and regulatory predictability.",
+  "source": "APO Group / Africa Newsroom",
+  "url": "https://www.africa-newsroom.com/press/chemicals-industry-must-succeed-in-navigating-global-market-transitions-to-remain-competitive--deputy-minister-steenhuisen?lang=en"
+}
+--------------------------------------------------------------------------------
+[17:16:37] PARSE_DATE - industry=LOGISTICS, industry_str=AIR FREIGHT, DELIVERY FLEET, OCEAN FREIGHT, location=Western Africa
+Error: unrecognised publication_date: '2026 (month not specified)'
+Data: {
+  "headline": "West African port congestion exposes gaps beyond terminal gates",
+  "publication_date": "2026 (month not specified)",
+  "summary": "The article describes congestion at ports including Tema and Abidjan, where landside constraints such as slow container evacuation, truck shortages, customs delays and limited off-dock storage undermine terminal capacity. It argues that port, road, rail and inland-logistics investment need to advance together.",
+  "source": "The Loadstar",
+  "url": "https://theloadstar.com/west-african-port-congestion-exposes-gaps-beyond-terminal-gates/"
+}
+--------------------------------------------------------------------------------
+[17:16:37] PARSE_DATE - industry=LOGISTICS, industry_str=AIR FREIGHT, DELIVERY FLEET, OCEAN FREIGHT, location=Western Africa
+Error: unrecognised publication_date: 'October 2026'
+Data: {
+  "headline": "Canada\u2013C\u00f4te d\u2019Ivoire Air Agreement: Abidjan Strengthens Its West African Hub Positioning and Bolsters Transatlantic Corridor",
+  "publication_date": "October 2026",
+  "summary": "Canada and C\u00f4te d\u2019Ivoire modernized their bilateral air-services agreement, allowing up to 10 weekly all-cargo flights per party with fifth-freedom rights. The added flexibility could support multi-stop freight routes and improve access to North American markets for regional exporters; actual services will depend on commercial viability.",
+  "source": "AeroScope Africa",
+  "url": "https://www.aeroscopeafrica.com/en/canada-cote-divoire-air-agreement-abidjan-strengthens-its-west-african-hub-positioning-and-bolsters-transatlantic-corridor/"
+}
+--------------------------------------------------------------------------------
+[17:16:37] PARSE_DATE - industry=LOGISTICS, industry_str=AIR FREIGHT, DELIVERY FLEET, OCEAN FREIGHT, location=Western Africa
+Error: unrecognised publication_date: '2026 (date not specified)'
+Data: {
+  "headline": "APM Terminals signs MoU to explore Badagry Port development",
+  "publication_date": "2026 (date not specified)",
+  "summary": "APM Terminals and Nigeria signed an MoU to explore a greenfield deepwater container port at Badagry, which could accommodate larger vessels and create transshipment opportunities. The parties also discussed the Apapa and Onne concessions; the MoU is not a final investment decision, and no construction timetable was announced.",
+  "source": "Container News",
+  "url": "https://container-news.com/apm-terminals-signs-mou-to-explore-badagry-port-development/"
+}
+--------------------------------------------------------------------------------
+[17:16:37] PARSE_DATE - industry=LOGISTICS, industry_str=AIR FREIGHT, DELIVERY FLEET, OCEAN FREIGHT, location=Western Africa
+Error: unrecognised publication_date: 'October 19–23, 2026 (workshop dates; publication date not specified)'
+Data: {
+  "headline": "Advancing maritime digitalization in West and Central Africa",
+  "publication_date": "October 19\u201323, 2026 (workshop dates; publication date not specified)",
+  "summary": "A regional workshop in Accra organized by the IMO, SSATP and World Bank focused on Maritime Single Windows and Port Community Systems in nine West and Central African countries. The initiative promotes harmonized electronic data exchange to streamline vessel and cargo clearance and reduce administrative delays.",
+  "source": "Maritimafrica",
+  "url": "https://maritimafrica.com/en/advancing-maritime-digitalization-in-west-and-central-africa/"
+}
+--------------------------------------------------------------------------------
+[17:16:37] PARSE_DATE - industry=LOGISTICS, industry_str=AIR FREIGHT, DELIVERY FLEET, OCEAN FREIGHT, location=Western Africa
+Error: unrecognised publication_date: '2026 (date not specified)'
+Data: {
+  "headline": "Airfreight in Africa: the battle for hubs to open up the continent",
+  "publication_date": "2026 (date not specified)",
+  "summary": "The article highlights how fragmented air-service rights, high costs and gaps in airport cargo and cold-chain infrastructure constrain intra-African freight. It discusses Aglow Air\u2019s short-haul West African ambitions alongside larger regional hubs, and notes that SAATM implementation remains hesitant.",
+  "source": "Air Cargo Week",
+  "url": "https://aircargoweek.com/week-issues-posts/airfreight-in-africa-the-battle-for-hubs-to-open-up-the-continent/"
+}
+--------------------------------------------------------------------------------
+[17:16:37] PARSE_DATE - industry=LOGISTICS, industry_str=AIR FREIGHT, DELIVERY FLEET, OCEAN FREIGHT, location=Western Africa
+Error: unrecognised publication_date: 'Not specified'
+Data: {
+  "headline": "New Cargo Airline starts operations to Ghana",
+  "publication_date": "Not specified",
+  "summary": "UAE-based SolitAir launched freight services to Accra, connecting Ghana with the UAE. The source presents the route as targeting trade in agricultural and other valuable goods, as well as inbound imports.",
+  "source": "AviationGhana",
+  "url": "https://aviationghana.com/new-cargo-airline-starts-operations-to-ghana/"
+}
+--------------------------------------------------------------------------------
+[17:16:37] PARSE_DATE - industry=LOGISTICS, industry_str=AIR FREIGHT, DELIVERY FLEET, OCEAN FREIGHT, location=Western Africa
+Error: unrecognised publication_date: 'Not specified'
+Data: {
+  "headline": "Air Senegal builds UAE\u2013West Africa freight links",
+  "publication_date": "Not specified",
+  "summary": "Airglow Aviation was appointed Air Senegal\u2019s UAE general sales agent to develop cargo sales and arrange interline routing into Dakar and the airline\u2019s wider West African network. The source says capacity and transit reliability will depend on partner-airline arrangements, with no tonnage target disclosed.",
+  "source": "Cargo Talk GCC",
+  "url": "https://www.cargotalkgcc.com/post/air-senegal-builds-uae-west-africa-freight-links"
+}
+--------------------------------------------------------------------------------
+[17:18:21] PARSE_DATE - industry=LABORATORY, industry_str=LAB EQUIPMENT MAINTENANCE AND REPAIR, POLYMER CHARACTERIZATION, THERMAL ANALYSIS, location=Africa
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "Polymer Material Testing Market Size & Forecast 2035",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "The market report describes thermal methods including DSC, TGA and dynamic mechanical analysis as important tools for polymer testing. It says Middle East and Africa account for 7% of the market and identifies South Africa and Egypt among regional centers of polymer conversion and related testing demand; these are market-research estimates, not reported news developments.",
+  "source": "Market Research Intellect",
+  "url": "https://www.marketresearchintellect.com/product/polymer-material-testing-market/"
+}
+--------------------------------------------------------------------------------
+[17:20:36] PARSE_DATE - industry=PACKAGING, industry_str=BAGS, BOXES, CORRUGATED, location=Oceania
+Error: unrecognised publication_date: 'September 2026'
+Data: {
+  "headline": "Australia\u2019s Packaging Industry Wanted EPR Rules, Government Refused: What It Means for Recycling Targets",
+  "publication_date": "September 2026",
+  "summary": "Australia\u2019s 2025 National Packaging Targets expired unmet, with plastic packaging recycling at 20% against a 70% target. The article reports that the federal government would not introduce a mandatory packaging scheme during this parliamentary term, while the voluntary soft-plastics recovery program and the administration of Recycling Plastics Australia illustrate pressures on the recovery sector.",
+  "source": "Down To Earth",
+  "url": "https://www.downtoearth.org.in/waste/epr-in-asia-pacific-australias-own-packaging-industry-asked-to-be-regulated-the-government-has-said-no"
+}
+--------------------------------------------------------------------------------
+[17:20:36] PARSE_DATE - industry=PACKAGING, industry_str=BAGS, BOXES, CORRUGATED, location=Oceania
+Error: unrecognised publication_date: 'September 2026'
+Data: {
+  "headline": "Recyclers warn packaging policy backflip strands invested millions",
+  "publication_date": "September 2026",
+  "summary": "Recycling businesses warned that the government\u2019s decision not to introduce a new Commonwealth packaging scheme could leave recent investments without reliable support. The article also reports that Adelaide-based Recycling Plastics Australia entered voluntary administration, putting about 60 jobs at risk.",
+  "source": "Streamline Feed",
+  "url": "https://streamlinefeed.co.ke/news/recyclers-warn-packaging-policy-backflip-strands-invested-millions"
+}
+--------------------------------------------------------------------------------
+[17:20:36] PARSE_DATE - industry=PACKAGING, industry_str=BAGS, BOXES, CORRUGATED, location=Oceania
+Error: unrecognised publication_date: '2026 (publication date not specified)'
+Data: {
+  "headline": "Australia Agricultural Packaging Market Size, Share, Growth and Forecast, 2025\u20132035",
+  "publication_date": "2026 (publication date not specified)",
+  "summary": "The report identifies corrugated fibre packaging as a major format in Australian agricultural packaging and describes flexible packaging as a growth area. It also lists recent regional developments, including Visy\u2019s Devonport hub, Amcor\u2019s merger with Berry Global, and Abbe\u2019s agreement to acquire Oji Fibre Solutions\u2019 Australian corrugated operations.",
+  "source": "Credence Research",
+  "url": "https://www.credenceresearch.com/report/australia-agricultural-packaging-market"
+}
+--------------------------------------------------------------------------------
+[17:20:36] PARSE_DATE - industry=PACKAGING, industry_str=BAGS, BOXES, CORRUGATED, location=Oceania
+Error: unrecognised publication_date: 'Not specified in the supplied source'
+Data: {
+  "headline": "Opal opens AU$70M carton packaging facility in Australia",
+  "publication_date": "Not specified in the supplied source",
+  "summary": "Opal opened a AU$70 million carton facility in Moorebank to expand local food-grade carton manufacturing. The plant uses Heidelberg printing technology and water-based inks; Opal says its changeover process can reduce board waste by up to 90%, and rail access is intended to reduce reliance on road freight.",
+  "source": "Packaging Insights",
+  "url": "https://www.packaginginsights.com/news/opal-australia-carton-packaging-facility.html"
+}
+--------------------------------------------------------------------------------
+[17:20:36] PARSE_DATE - industry=PACKAGING, industry_str=BAGS, BOXES, CORRUGATED, location=Oceania
+Error: unrecognised publication_date: 'Not specified in the supplied source'
+Data: {
+  "headline": "Visy boosts board output with Smithfield corrugator investment",
+  "publication_date": "Not specified in the supplied source",
+  "summary": "Visy commissioned a new 2.8-metre corrugator at its Smithfield, Western Sydney site following a AU$30 million investment. The company says the upgrade increased board output by 33% and supports supply to agricultural, food and beverage customers.",
+  "source": "Packaging Gateway",
+  "url": "https://www.packaging-gateway.com/news/visy-smithfield-corrugator-investment/"
+}
+--------------------------------------------------------------------------------
+[17:20:36] PARSE_DATE - industry=PACKAGING, industry_str=BAGS, BOXES, CORRUGATED, location=Oceania
+Error: unrecognised publication_date: 'Not specified in the supplied source'
+Data: {
+  "headline": "APCO maps reform through Covenant",
+  "publication_date": "Not specified in the supplied source",
+  "summary": "APCO proposed a nine-point platform for packaging reform through the existing Australian Packaging Covenant, covering areas such as design standards, labelling, recycled content and producer fees. The proposal followed the federal government\u2019s decision not to introduce a new Commonwealth packaging scheme during its current term.",
+  "source": "PKN Packaging News",
+  "url": "https://www.packagingnews.com.au/latest/apco-maps-reform-through-covenant"
+}
+--------------------------------------------------------------------------------
+[17:20:36] PARSE_DATE - industry=PACKAGING, industry_str=BAGS, BOXES, CORRUGATED, location=Oceania
+Error: unrecognised publication_date: 'September 2024'
+Data: {
+  "headline": "Next steps agreed to reform waste and recycling regulations",
+  "publication_date": "September 2024",
+  "summary": "Australian environment ministers agreed to work on strengthening packaging regulation and exploring harmonised bans on selected problematic plastic items. The items identified include heavyweight shopping bags, some expanded-plastic packaging and degradable plastics designed to fragment.",
+  "source": "The National Tribune",
+  "url": "https://www.nationaltribune.com.au/next-steps-agreed-to-reform-waste-and-recycling-regulations/"
+}
+--------------------------------------------------------------------------------
+[17:22:25] PARSE_DATE - industry=PAPER, industry_str=, location=Northern Europe
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "Cepi \u2013 A Slow Drift, New Statistics Report Shows Why Europe\u2019s Paper Industry Needs Attention Now",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "Cepi\u2019s 2025 figures show European paper and board production down 1.6% to 77.4 million tonnes, with graphic paper falling 7.3%. Early 2026 output was also reported lower year on year; the article points to import pressure and weakening industrial capacity as concerns.",
+  "source": "Paper-World",
+  "url": "https://www.paper-world.com/en/newsdetail/cepi-statistics-europes-paper-industry-needs-attention-now"
+}
+--------------------------------------------------------------------------------
+[17:22:25] PARSE_DATE - industry=PAPER, industry_str=, location=Northern Europe
+Error: unrecognised publication_date: 'January 2025'
+Data: {
+  "headline": "SCA plans price increase for NBSK pulp",
+  "publication_date": "January 2025",
+  "summary": "Swedish producer SCA announced a \u20ac? No: a $50-per-tonne increase in its European NBSK pulp price, setting a target of $1,530 per tonne from February 1. The company cited improving markets and declining producer inventories.",
+  "source": "Paper-World",
+  "url": "https://www.paper-world.com/en/newsdetail/sca-plans-price-increase-for-nbsk-pulp"
+}
+--------------------------------------------------------------------------------
+[17:22:25] PARSE_DATE - industry=PAPER, industry_str=, location=Northern Europe
+Error: unrecognised publication_date: '2026 (exact date not provided)'
+Data: {
+  "headline": "Cepi Unveils Updated Guidance on EU Deforestation Regulation, Bringing Greater Clarity to Europe's Pulp and Paper Industry",
+  "publication_date": "2026 (exact date not provided)",
+  "summary": "Cepi\u2019s updated guidance explains the revised EUDR requirements relevant to pulp and paper supply chains. The article identifies 30 December 2026 as the key implementation date for the forest-based value chain and notes exclusions for qualifying recycled materials.",
+  "source": "Pulp and Paper Chronicle",
+  "url": "https://pulpandpaperchronicle.com/cepi-unveils-updated-guidance-on-eu-deforestation-regulation-bringing-greater-clarity-to-europes-pulp-and-paper-industry"
+}
+--------------------------------------------------------------------------------
+[17:22:25] PARSE_DATE - industry=PAPER, industry_str=, location=Northern Europe
+Error: unrecognised publication_date: '2024 (announced 14 October 2024; exact completion date not provided)'
+Data: {
+  "headline": "Ahlstrom completes the divestment of Aspa pulp mill to Sweden Timber",
+  "publication_date": "2024 (announced 14 October 2024; exact completion date not provided)",
+  "summary": "Ahlstrom completed the sale of its Swedish Aspa pulp mill to Sweden Timber. The divestment lets Ahlstrom concentrate on specialty materials, while Sweden Timber adds pulp production to its business.",
+  "source": "Paper-World",
+  "url": "https://www.paper-world.com/en/newsdetail/ahlstrom-divests-aspa-pulp-mill"
+}
+--------------------------------------------------------------------------------
+[17:22:25] PARSE_DATE - industry=PAPER, industry_str=, location=Northern Europe
+Error: unrecognised publication_date: '2024 (exact date not provided)'
+Data: {
+  "headline": "Demolition project of Mets\u00e4 Fibre\u2019s old Kemi pulp mill starts",
+  "publication_date": "2024 (exact date not provided)",
+  "summary": "Mets\u00e4 Fibre began preparing its former Kemi pulp mill for demolition after the new bioproduct mill started up. The new facility is reported to produce 1.5 million tonnes of pulp annually and generate renewable electricity alongside other bioproducts.",
+  "source": "Paper-World",
+  "url": "https://www.paper-world.com/en/newsdetail/mets%C3%A4-kemi-mill-demolition-project-starts"
+}
+--------------------------------------------------------------------------------
+[17:22:25] PARSE_DATE - industry=PAPER, industry_str=, location=Northern Europe
+Error: unrecognised publication_date: 'Not provided in the supplied material'
+Data: {
+  "headline": "Joutseno pulp mill faces indefinite layoffs after months-long shutdown",
+  "publication_date": "Not provided in the supplied material",
+  "summary": "Mets\u00e4 Fibre was reported to be preparing layoff negotiations affecting around 160 employees at its Joutseno mill, which had been shut since spring. The article links the uncertainty to weak international pulp-market conditions; the supplied information does not establish an exact publication date.",
+  "source": "Daily Northern (reporting Yle)",
+  "url": "https://www.dailynorthern.com/31104/joutseno-pulp-mill-faces-indefinite-layoffs-after-months-long-shutdown/"
+}
+--------------------------------------------------------------------------------
+[17:22:25] PARSE_DATE - industry=PAPER, industry_str=, location=Northern Europe
+Error: unrecognised publication_date: 'Not provided in the supplied material'
+Data: {
+  "headline": "Sappi Europe initiates a consultation process for potential closure of PM2 at its Kirkniemi Mill in Finland",
+  "publication_date": "Not provided in the supplied material",
+  "summary": "Sappi Europe began consultations on a possible closure of Paper Machine 2 at Kirkniemi, which would remove 175,000 tonnes of coated magazine paper capacity annually. The proposed restructuring responds to declining European graphic-paper demand and could affect up to 100 positions.",
+  "source": "Paper-World",
+  "url": "https://www.paper-world.com/en/newsdetail/sappi-europe-potential-closure-of-pm2-at-kirkniemi-mill"
+}
+--------------------------------------------------------------------------------
+[17:23:15] API_QUERY - industry=SOLVENTS, industry_str=Ethyl Acetate, Acetone, MEK, location=
+Error: The Linkup API returned an insufficient credit error (429). Make sure you haven't exhausted your credits.
+Original error message: Your organization (ID eeeac39f-f40e-479e-b8ec-fe037e68a7fd) does not have enough funds to perform this request. Remaining funds: 0.013. Required funds: 0.055.
+Data: {
+  "query": "Fetch recent news related to the SOLVENTS (Ethyl Acetate, Acetone, MEK) industry in .\nFocus on:\n- market trends and macroeconomic developments\n- regulatory or policy updates\n- major deals, innovations or disruptions\n- key players and suppliers in the space\n\nOnly include content from credible business, trade, specialist or regional news outlets. Prioritise more recent news articles.\nFor each source"
+}
+--------------------------------------------------------------------------------
+[17:24:15] API_QUERY - industry=PROFESSIONAL SERVICES, industry_str=CONSULTING, FINANCIAL SERVICES, LEGAL SERVICES, location=LATAM
+Error: The Linkup API returned an insufficient credit error (429). Make sure you haven't exhausted your credits.
+Original error message: Your organization (ID eeeac39f-f40e-479e-b8ec-fe037e68a7fd) does not have enough funds to perform this request. Remaining funds: 0.013. Required funds: 0.055.
+Data: {
+  "query": "Fetch recent news related to the PROFESSIONAL SERVICES (CONSULTING, FINANCIAL SERVICES, LEGAL SERVICES) industry in LATAM.\nFocus on:\n- market trends and macroeconomic developments\n- regulatory or policy updates\n- major deals, innovations or disruptions\n- key players and suppliers in the space\n\nOnly include content from credible business, trade, specialist or regional news outlets. Prioritise more "
+}
+--------------------------------------------------------------------------------
+[17:26:14] API_QUERY - industry=Cheese, Cultures, Milk Powders, industry_str=Food Ingredients, location=US
+Error: The Linkup API returned an insufficient credit error (429). Make sure you haven't exhausted your credits.
+Original error message: Your organization (ID eeeac39f-f40e-479e-b8ec-fe037e68a7fd) does not have enough funds to perform this request. Remaining funds: 0.013. Required funds: 0.055.
+Data: {
+  "query": "Fetch recent news related to the Cheese, Cultures, Milk Powders (Food Ingredients) industry in US.\nFocus on:\n- market trends and macroeconomic developments\n- regulatory or policy updates\n- major deals, innovations or disruptions\n- key players and suppliers in the space\n\nOnly include content from credible business, trade, specialist or regional news outlets. Prioritise more recent news articles.\nFo"
+}
+--------------------------------------------------------------------------------
+[17:26:59] API_QUERY - industry=Whey Ingredients, industry_str=Dairy Inputs, location=Northern Europe
+Error: The Linkup API returned an insufficient credit error (429). Make sure you haven't exhausted your credits.
+Original error message: Your organization (ID eeeac39f-f40e-479e-b8ec-fe037e68a7fd) does not have enough funds to perform this request. Remaining funds: 0.013. Required funds: 0.055.
+Data: {
+  "query": "Fetch recent news related to the Whey Ingredients (Dairy Inputs) industry in Northern Europe.\nFocus on:\n- market trends and macroeconomic developments\n- regulatory or policy updates\n- major deals, innovations or disruptions\n- key players and suppliers in the space\n\nOnly include content from credible business, trade, specialist or regional news outlets. Prioritise more recent news articles.\nFor eac"
+}
+--------------------------------------------------------------------------------
+[17:27:41] API_QUERY - industry=Molasses, industry_str=Sugar & Sweeteners, location=Oceania
+Error: The Linkup API returned an insufficient credit error (429). Make sure you haven't exhausted your credits.
+Original error message: Your organization (ID eeeac39f-f40e-479e-b8ec-fe037e68a7fd) does not have enough funds to perform this request. Remaining funds: 0.013. Required funds: 0.055.
+Data: {
+  "query": "Fetch recent news related to the Molasses (Sugar & Sweeteners) industry in Oceania.\nFocus on:\n- market trends and macroeconomic developments\n- regulatory or policy updates\n- major deals, innovations or disruptions\n- key players and suppliers in the space\n\nOnly include content from credible business, trade, specialist or regional news outlets. Prioritise more recent news articles.\nFor each source c"
+}
+--------------------------------------------------------------------------------

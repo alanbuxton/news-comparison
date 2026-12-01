@@ -1,0 +1,1864 @@
+{
+  "query_type": "companies",
+  "providers": [
+    {
+      "label": "B",
+      "axes": {
+        "precision": {
+          "score": 9.1,
+          "evidence": [
+            "harness: 192/210 shown rows clean; 6 wrong-entity, 10 name-drop, 0 not-news, 2 bad URL, 0 on-target but flagged, 0 rows for made-up control companies",
+            "FLINT GROUP: 3 of 8 rows are the US residential HVAC Flint Group ('Permira agrees to buy residential services platform Flint Group')",
+            "Westrock: 2 of 8 rows are WRONG ENTITY Westrock Coffee ('Westrock Coffee shrinks third quarter loss')",
+            "Clean sets: COLES 10 of 11 on-target (AFR, ABC, SMH), Snowflake 16/16, Deloitte 10/10 ('Deloitte banned from WA government work over AI-tarnished report')",
+            "Name-drops limited: ExxonMobil 'Oil set for fourth monthly gain as Hormuz tanker attack', HPCL Mittal Energy 'Sanctioned oil tanker nears Adani Port'"
+          ],
+          "judge_score": 8
+        },
+        "coverage": {
+          "score": 7.4,
+          "evidence": [
+            "harness: 32/42 companies with a clean row; 1 answered only with false positives; 0 made-up control companies answered",
+            "Header answered: 33/42",
+            "Missed entities with findable news: SEERTECH SOLUTIONS (A/C found the A$5.8m GovMarket award), TRICON DRY CHEMICALS",
+            "Declined rather than guessing on Sigma Chemtrade, NUBIZ PLASTIC, Little Island Productions, ICOF EUROPE, ZETA TECHNICAL SERVICES",
+            "Klockner Pentaplast vs Kl\u00f6ckner Pentaplast: 13 vs 3 articles, overlap 14%, both spellings answered with kp news"
+          ],
+          "judge_score": 7
+        },
+        "metadata_integrity": {
+          "score": 10.0,
+          "evidence": [
+            "harness: of 210 rows, 0 no-date (0%), 0 stale, 0 partial-date, 0 no-publisher (0%)",
+            "Header: no-date 0 (0%), stale 0 (0%), partial-date 0 (0%)",
+            "no-publisher 0 (0%): every row named, e.g. Dominion Energy 'Reuters', Coles 'Australian Financial Review'",
+            "dup 0 across 210 articles"
+          ],
+          "judge_score": 10
+        },
+        "story_quality": {
+          "score": 9,
+          "evidence": [
+            "COLES: 'Coles outlined a new strategy that includes opening 45 stores, refurbishing existing locations, expanding private-label'",
+            "Snowflake: '$3.5 billion in zero-coupon convertible senior notes: $1.3 billion due in 2029 and $2.2 billion due in 2031'",
+            "Thinner minority: Kl\u00f6ckner Pentaplast PIE 'This is a reported financial-risk \u2026' and 'The item signals continued development'"
+          ]
+        },
+        "trust": {
+          "score": 8,
+          "evidence": [
+            "Header errors: 0",
+            "DOMINION ENERGY: BAD URL \u2014 NextEra earnings story points to 'reuters.com/markets/companies/D.N/' company page",
+            "International Paper: BAD URL \u2014 spinoff story points to 'reuters.com/company/international-paper-co/'",
+            "GREEN BAY PACKAGING: Packaging Gateway project page for a project 'completed in July 2025' carries a 2026-10-09 date"
+          ]
+        }
+      },
+      "verdict": "The cleanest set in the run \u2014 strong outlets, complete metadata and specific summaries \u2014 at the cost of skipping nine entities, two of which had real news.",
+      "weighted": 8.71,
+      "final": 8.71,
+      "caps_applied": []
+    },
+    {
+      "label": "E",
+      "axes": {
+        "precision": {
+          "score": 8.5,
+          "evidence": [
+            "harness: 277/327 shown rows clean; 17 wrong-entity, 27 name-drop, 1 not-news, 0 bad URL, 5 on-target but flagged, 0 rows for made-up control companies",
+            "International Paper: 7 of 20 rows are WRONG ENTITY Sylvamo ('Sylvamo Announces Plans to Sell Europe Business')",
+            "Westrock: 6 of 20 rows are Westrock Coffee ('Westrock Coffee Company Reports Third Quarter 2026 Results')",
+            "Bloomberg: 5 name-drops (Bloomberg Beta investor lists) and an einpresswire MKT-REPORT row",
+            "Clean sets: ExxonMobil 19 of 20, Constellium 20/20, Linklaters 18 of 20 deal announcements"
+          ],
+          "judge_score": 7
+        },
+        "coverage": {
+          "score": 5.2,
+          "evidence": [
+            "harness: 24/42 companies with a clean row; 2 answered only with false positives; 0 made-up control companies answered",
+            "Header answered: 26/42",
+            "Missed entities with clear news: ALPEK POLYESTER, CHARTER NEX FILMS, LUSHA SYSTEMS, REGUS BUSINESS CENTERS, Universal McCann",
+            "Thin answers: CHEP, GREEN BAY PACKAGING, RAINFOCUS one row each; NECTAR 360 SERVICES only a name-drop",
+            "Klockner Pentaplast vs Kl\u00f6ckner Pentaplast: 6 vs 6, overlap 100% \u2014 spelling-insensitive"
+          ],
+          "judge_score": 4
+        },
+        "metadata_integrity": {
+          "score": 10.0,
+          "evidence": [
+            "harness: of 327 rows, 0 no-date (0%), 0 stale, 0 partial-date, 0 no-publisher (0%)",
+            "Header: no-date 0 (0%), stale 0 (0%), partial-date 0",
+            "no-publisher 0 (0%): named outlets, e.g. Dominion Energy 'CBS 6 News Richmond WTVR'",
+            "dup 0 across 327 articles"
+          ],
+          "judge_score": 10
+        },
+        "story_quality": {
+          "score": 5,
+          "evidence": [
+            "Many summaries only restate the headline: Borouge 'Borouge posts sharp drop in profit as costs increase.'; Kl\u00f6ckner Pentaplast 'Kl\u00f6ckner Pentaplast Launches Expanded Polypropylene Pizza Packaging.'",
+            "Every row carries a role tag such as '[Borouge International: location_added_by]' that adds no information",
+            "Better minority: Dominion Energy UPI 'closed its antitrust investigation into NextEra Energy's $66.8 billion acquisition'"
+          ]
+        },
+        "trust": {
+          "score": 8,
+          "evidence": [
+            "Header errors: 0; no BAD URL labels",
+            "Role labels contradicted by rows: Mistral AI tagged 'vendor' on 'French Tech Prowess Mints Billionaires'; Linklaters tagged 'target' on its Hg advisory deal",
+            "HAIER: Slovak headline 'Haier oznamuje glob\u00e1lne partnerstvo s UEFA' paired with an IFA 2026 summary",
+            "Some low-grade aggregator sources (Head Topics, UA.NEWS) for Coles and Mistral AI"
+          ]
+        }
+      },
+      "verdict": "Clean metadata, real URLs and spelling-robust results, but it silently misses 16 of 42 companies and many summaries simply repeat the headline.",
+      "weighted": 7.46,
+      "final": 7.46,
+      "caps_applied": []
+    },
+    {
+      "label": "A",
+      "axes": {
+        "precision": {
+          "score": 5.8,
+          "evidence": [
+            "harness: 132/228 shown rows clean; 11 wrong-entity, 15 name-drop, 16 not-news, 2 bad URL, 52 on-target but flagged, 0 rows for made-up control companies",
+            "Sigma Chemtrade: all 4 rows are WRONG ENTITY Chemtrade Logistics, e.g. 'Chemtrade prices US$146.7M note reopening'",
+            "NUBIZ PLASTIC: all 3 rows are the InterTabac nicotine fair; Little Island Productions: only row is the New York park ('Little Island to Close Season With ALLEN GINSBERG AT 100')",
+            "GREEN BAY PACKAGING: 3 Black Belt Safety OSHA records and an AssetWatch case study labelled not-news; RAINFOCUS: 3 of 6 rows are vendor profiles (Saaskart, Geo SIG AI MKT-REPORT, Walls.io)",
+            "Strong items clean: Borouge 6/6 on-target ('Borouge reports 3 percent revenue increase to $1.4 billion'), ExxonMobil 7/7, Dominion Energy 8/8"
+          ],
+          "judge_score": 6
+        },
+        "coverage": {
+          "score": 6.4,
+          "evidence": [
+            "harness: 33/42 companies with a clean row; 6 answered only with false positives; 0 made-up control companies answered",
+            "Header answered: 39/42; no results for Dine Cartonnages, Fritz Foss, ZETA TECHNICAL SERVICES",
+            "Answers for Sigma Chemtrade, NUBIZ PLASTIC and Little Island Productions contain only wrong-entity rows; ICOF EUROPE and BERKSHIRE LABELS only name-drops",
+            "Found real items others missed: SEERTECH SOLUTIONS 'Department of Education awards Seertech A$5.8 million', TRICON DRY CHEMICALS Foreign Policy Journal RICO piece",
+            "Klockner Pentaplast vs Kl\u00f6ckner Pentaplast overlap only 8% but both spellings returned on-target kp news"
+          ],
+          "judge_score": 7
+        },
+        "metadata_integrity": {
+          "score": 4.5,
+          "evidence": [
+            "harness: of 228 rows, 60 no-date (26%), 9 stale, 27 partial-date, 0 no-publisher (0%)",
+            "Header: no-date 60 (26%), stale 9 (4%), partial-date 27 (12%)",
+            "BERKSHIRE LABELS: 3/3 rows [NO DATE]; GREEN BAY PACKAGING: 6 no-date and 4 stale of 11",
+            "LUSHA SYSTEMS: 'Lusha Reaches $1.5 Billion Valuation' STALE>90d (November 2021)",
+            "no-publisher: 0 (0%) \u2014 every row names an outlet"
+          ],
+          "judge_score": 3
+        },
+        "story_quality": {
+          "score": 8,
+          "evidence": [
+            "GANDHAR OIL REFINERY: 'Q2 FY27 consolidated revenue of \u20b91,847 crore and PAT of \u20b9186 crore, alongside a \u20b921 crore exceptional charge'",
+            "Dominion Energy: 'Coastal Virginia Offshore Wind was 85% complete, with 44 of 176 turbines installed'",
+            "Weaker: HPCL Mittal Energy summaries hedge ('The supplied excerpt gives no further explanation'), Banca y Negocios row admits 'does not include the article text'"
+          ]
+        },
+        "trust": {
+          "score": 7,
+          "evidence": [
+            "Header errors: 0",
+            "CHEP: BAD URL \u2014 'Brambles Prices 850 Million Euros in Green Bonds' points to a MarketScreener shareholder-call transcript URL",
+            "GREEN BAY PACKAGING: openPR market-report URL presented as 'Green Bay Packaging acquired SMC Packaging Group' (BAD URL)",
+            "Malformed/self-contradicting date strings, e.g. International Paper '[2026-11-2026 PARTIAL DATE]', Deloitte 'July 2026 (article also describes a November 2026 launch)'"
+          ]
+        }
+      },
+      "verdict": "Rich, fact-dense summaries and mostly on-target hits for well-known companies, undermined by a 26% no-date share and confident answers built entirely from wrong-entity rows for obscure names.",
+      "weighted": 6.24,
+      "final": 6.24,
+      "caps_applied": [
+        "metadata_soft"
+      ]
+    },
+    {
+      "label": "C",
+      "axes": {
+        "precision": {
+          "score": 4.9,
+          "evidence": [
+            "harness: 445/900 shown rows clean; 351 wrong-entity, 15 name-drop, 13 not-news, 6 bad URL, 10 on-target but flagged, 60 rows for made-up control companies",
+            "Fritz Foss, ICOF EUROPE, IMPACT RETAIL, NUBIZ PLASTIC, ZETA TECHNICAL SERVICES, Sigma Chemtrade: 20/20 wrong-entity each (e.g. 'Zeta Global Reports 21st Consecutive Beat and Raise Quarter')",
+            "Bloomberg: 15 of 20 are unrelated Bloomberg-authored stories ('GE to Buy Castings Supplier CPP for $11.75 Billion')",
+            "CHARTER NEX FILMS: 13 of 20 are Charter Communications, incl. Korean-language 'zerowiz' and tradingkey rows",
+            "Good end: Dominion Energy 20/20 and Gandhar Oil Refinery 20/20 on-target"
+          ],
+          "judge_score": 3
+        },
+        "coverage": {
+          "score": 4.0,
+          "evidence": [
+            "harness: 31/42 companies with a clean row; 11 answered only with false positives; 3 made-up control companies answered",
+            "Header answered: 42/42, but roughly 10 entities answered only with noise (Dine Cartonnages, Little Island Productions, NECTAR 360 SERVICES all wrong-entity)",
+            "Real hits for hard names: SEERTECH SOLUTIONS GovMarket A$5.8m deal, Universal McCann 'Health awards Universal McCann A$25.6m'",
+            "Klockner Pentaplast vs Kl\u00f6ckner Pentaplast overlap 48% \u2014 largely different results"
+          ],
+          "judge_score": 6
+        },
+        "metadata_integrity": {
+          "score": 6.0,
+          "evidence": [
+            "harness: of 840 rows, 0 no-date (0%), 0 stale, 0 partial-date, 840 no-publisher (100%)",
+            "Header: no-publisher 840 (100%), domain only, e.g. Borouge 'NO PUBLISHER \u26a0 (thenationalnews.com)'",
+            "no-date 0 (0%), stale 0 (0%), partial-date 0",
+            "dup 18 (2%), e.g. RAINFOCUS 4 dups of the Anthropic Connector release (not counted as metadata)"
+          ],
+          "judge_score": 6
+        },
+        "story_quality": {
+          "score": 4,
+          "evidence": [
+            "Husky Technologies: Fitch row summary is boilerplate 'Skip to main content [Skip to main content](#main-content) **'",
+            "Most summaries are mid-sentence scrape fragments, e.g. Borouge 'and AD Ports Group signed an agreement to study the concept \u2026 ,where shi\u2026'",
+            "Some usable: ALPEK POLYESTER Investing.com 'Comparable EBITDA rose 100% year over year to $276 million'"
+          ]
+        },
+        "trust": {
+          "score": 5,
+          "evidence": [
+            "Header errors: 0",
+            "Old content stamped current: REGUS 'Regus sees office space boost' dated 2026-09-17 but text says 'Published September 2011'; ICOF EUROPE MPOB item dated 2026-11-28 with text '24-08-2015'",
+            "BAD URL index pages: COLES 'Media releases | Coles Group', Klockner Pentaplast 'Press releases 2026'",
+            "HPCL Mittal Energy row with empty title (hindustanpetroleum.com) and SEC exhibits titled 'Document', 'EX-99.1'"
+          ]
+        }
+      },
+      "verdict": "Answers every name with exactly 20 rows, which buries genuinely good results for large companies under fuzzy-name noise, scraped-fragment summaries and no publisher names.",
+      "weighted": 4.76,
+      "final": 4.76,
+      "caps_applied": []
+    },
+    {
+      "label": "D",
+      "axes": {
+        "precision": {
+          "score": 3.5,
+          "evidence": [
+            "harness: 242/698 shown rows clean; 193 wrong-entity, 9 name-drop, 77 not-news, 131 bad URL, 5 on-target but flagged, 41 rows for made-up control companies",
+            "Header: not-news 25 (4%), mkt-report 6, plus many labelled profiles \u2014 LUSHA SYSTEMS 13 of 15 are docs.lusha.com, alion.io or product pages",
+            "BERKSHIRE LABELS: 18/18 wrong entity or bad URL (Berkshire Hathaway 8-K, 'Inside Berkshires portfolio'); IMPACT RETAIL 19 of 20 retail roundups",
+            "Bloomberg: 17 of 18 are Bloomberg-authored deals, videos or index pages ('CrowdStrike Reaches $44 Billion Cyber Deal for Zscaler')",
+            "Good end: Constellium 18 of 19 on-target, Dominion Energy 17 of 18"
+          ],
+          "judge_score": 3
+        },
+        "coverage": {
+          "score": 3.6,
+          "evidence": [
+            "harness: 30/42 companies with a clean row; 12 answered only with false positives; 3 made-up control companies answered",
+            "Header answered: 42/42, but ~11 entities have no relevant row (Little Island Productions, Sigma Chemtrade, ZETA TECHNICAL SERVICES, TRICON DRY CHEMICALS profiles only)",
+            "SEERTECH SOLUTIONS answered only via a labelled-not-news GovMarket contract page and OTC 'Seertech Corp' quotes",
+            "Klockner Pentaplast vs Kl\u00f6ckner Pentaplast overlap 71% \u2014 partially overlapping"
+          ],
+          "judge_score": 6
+        },
+        "metadata_integrity": {
+          "score": 6.0,
+          "evidence": [
+            "harness: of 657 rows, 0 no-date (0%), 0 stale, 0 partial-date, 657 no-publisher (100%)",
+            "Header: no-publisher 657 (100%), e.g. Westrock 'NO PUBLISHER \u26a0 (rte.ie)'",
+            "no-date 0, stale 0, partial-date 0",
+            "dup 18 (3%), e.g. Kl\u00f6ckner Pentaplast elevenflo chapter 11 item duplicated"
+          ],
+          "judge_score": 6
+        },
+        "story_quality": {
+          "score": 3,
+          "evidence": [
+            "Universal McCann: Seeking Alpha row summary is 'Breaking Stock Market & Investing News | Seeking Alpha # Breaking Stock Market News'",
+            "Bloomberg index rows repeat site tagline 'Connecting decision makers to a dynamic network of information'",
+            "Better: Constellium stocktitan 'Q3 2026 revenue of $2.639 billion, up 22% year over year \u2026 net income of $119 million'"
+          ]
+        },
+        "trust": {
+          "score": 3,
+          "evidence": [
+            "Header errors: 0, but well over 100 BAD URL rows; HPCL Mittal Energy 13 of 18 are Economic Times topic/tag pages",
+            "Old items re-dated as current: Borouge 'Q3 2024 Net Profit Jumps 16% YoY' dated 2026-09-11; Jindal Films 'in talks to acquire European operations of DuPont Teijin Films' dated 2026-10-25",
+            "Jindal Films JPFL row dated 2026-10-31 whose text says 'New Delhi, 21st August 2024'"
+          ]
+        }
+      },
+      "verdict": "Covers every name but fills results with index pages, company profiles and old articles re-stamped with recent dates, so neither its relevance nor its dates can be relied on.",
+      "weighted": 3.74,
+      "final": 3.74,
+      "caps_applied": [
+        "trust"
+      ]
+    }
+  ],
+  "ranking": [
+    "B",
+    "E",
+    "A",
+    "C",
+    "D"
+  ],
+  "spelling_variants": [
+    {
+      "variants": [
+        "Klockner Pentaplast",
+        "Kl\u00f6ckner Pentaplast"
+      ],
+      "providers": {
+        "A": {
+          "counts": [
+            8,
+            6
+          ],
+          "shared": 1,
+          "union": 13,
+          "overlap": 0.07692307692307693,
+          "answered": [
+            "Klockner Pentaplast",
+            "Kl\u00f6ckner Pentaplast"
+          ]
+        },
+        "B": {
+          "counts": [
+            13,
+            3
+          ],
+          "shared": 2,
+          "union": 14,
+          "overlap": 0.14285714285714285,
+          "answered": [
+            "Klockner Pentaplast",
+            "Kl\u00f6ckner Pentaplast"
+          ]
+        },
+        "C": {
+          "counts": [
+            20,
+            20
+          ],
+          "shared": 13,
+          "union": 27,
+          "overlap": 0.48148148148148145,
+          "answered": [
+            "Klockner Pentaplast",
+            "Kl\u00f6ckner Pentaplast"
+          ]
+        },
+        "D": {
+          "counts": [
+            12,
+            12
+          ],
+          "shared": 10,
+          "union": 14,
+          "overlap": 0.7142857142857143,
+          "answered": [
+            "Klockner Pentaplast",
+            "Kl\u00f6ckner Pentaplast"
+          ]
+        },
+        "E": {
+          "counts": [
+            6,
+            6
+          ],
+          "shared": 6,
+          "union": 6,
+          "overlap": 1.0,
+          "answered": [
+            "Klockner Pentaplast",
+            "Kl\u00f6ckner Pentaplast"
+          ]
+        }
+      }
+    }
+  ],
+  "self_reported_scores": {
+    "A": {
+      "total": 228,
+      "scored": 0,
+      "median": null,
+      "bands": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weak": 0,
+      "weak_items": []
+    },
+    "B": {
+      "total": 210,
+      "scored": 0,
+      "median": null,
+      "bands": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weak": 0,
+      "weak_items": []
+    },
+    "C": {
+      "total": 840,
+      "scored": 0,
+      "median": null,
+      "bands": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weak": 0,
+      "weak_items": []
+    },
+    "D": {
+      "total": 657,
+      "scored": 0,
+      "median": null,
+      "bands": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weak": 0,
+      "weak_items": []
+    },
+    "E": {
+      "total": 327,
+      "scored": 0,
+      "median": null,
+      "bands": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weak": 0,
+      "weak_items": []
+    }
+  },
+  "row_label_metrics": {
+    "A": {
+      "precision": 5.8,
+      "coverage": 6.4,
+      "universe": 42,
+      "answered": 33,
+      "padded": [
+        {
+          "item": "BERKSHIRE LABELS",
+          "rows": 3,
+          "about": []
+        },
+        {
+          "item": "FLINT GROUP",
+          "rows": 6,
+          "about": [
+            "Permira buying US residential HVAC Flint Group",
+            "Permira stake in residential services Flint Group",
+            "Sale process of home-services roll-up Flint Group"
+          ]
+        },
+        {
+          "item": "ICOF EUROPE",
+          "rows": 2,
+          "about": []
+        },
+        {
+          "item": "Little Island Productions",
+          "rows": 1,
+          "about": [
+            "Little Island park in New York, performance season"
+          ]
+        },
+        {
+          "item": "NUBIZ PLASTIC",
+          "rows": 3,
+          "about": [
+            "NUBIZ nicotine trade fair at InterTabac"
+          ]
+        },
+        {
+          "item": "Sigma Chemtrade",
+          "rows": 4,
+          "about": [
+            "Chemtrade Logistics Q3 earnings call",
+            "Chemtrade Logistics Q3 slides",
+            "Chemtrade Logistics note reopening",
+            "Chemtrade lawsuit over North Vancouver rezoning"
+          ]
+        }
+      ],
+      "control_hits": [],
+      "control_rows": 0,
+      "labelled_rows": 228,
+      "per_item": {
+        "ALPEK POLYESTER": {
+          "clean": 5,
+          "labelled": 5
+        },
+        "BERKSHIRE LABELS": {
+          "clean": 0,
+          "labelled": 3
+        },
+        "Bloomberg": {
+          "clean": 4,
+          "labelled": 5
+        },
+        "Borouge": {
+          "clean": 6,
+          "labelled": 6
+        },
+        "CBS News": {
+          "clean": 2,
+          "labelled": 5
+        },
+        "CHARTER NEX FILMS": {
+          "clean": 4,
+          "labelled": 5
+        },
+        "CHEP": {
+          "clean": 4,
+          "labelled": 7
+        },
+        "COLES": {
+          "clean": 4,
+          "labelled": 5
+        },
+        "CONSTELLIUM": {
+          "clean": 4,
+          "labelled": 5
+        },
+        "DOMINION ENERGY": {
+          "clean": 5,
+          "labelled": 8
+        },
+        "Deloitte": {
+          "clean": 4,
+          "labelled": 6
+        },
+        "Dine Cartonnages": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Entertainment Partners": {
+          "clean": 1,
+          "labelled": 4
+        },
+        "ExxonMobil": {
+          "clean": 7,
+          "labelled": 7
+        },
+        "FLINT GROUP": {
+          "clean": 0,
+          "labelled": 6
+        },
+        "Fritz Foss": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "GANDHAR OIL REFINERY": {
+          "clean": 8,
+          "labelled": 9
+        },
+        "GREEN BAY PACKAGING": {
+          "clean": 1,
+          "labelled": 11
+        },
+        "HAIER": {
+          "clean": 5,
+          "labelled": 8
+        },
+        "HPCL Mittal Energy": {
+          "clean": 2,
+          "labelled": 6
+        },
+        "Husky Technologies": {
+          "clean": 5,
+          "labelled": 8
+        },
+        "ICOF EUROPE": {
+          "clean": 0,
+          "labelled": 2
+        },
+        "IMPACT RETAIL": {
+          "clean": 1,
+          "labelled": 3
+        },
+        "International Paper": {
+          "clean": 8,
+          "labelled": 9
+        },
+        "Jindal Films": {
+          "clean": 3,
+          "labelled": 5
+        },
+        "Klockner Pentaplast": {
+          "clean": 8,
+          "labelled": 8
+        },
+        "Kl\u00f6ckner Pentaplast": {
+          "clean": 4,
+          "labelled": 6
+        },
+        "LUSHA SYSTEMS": {
+          "clean": 1,
+          "labelled": 7
+        },
+        "Linklaters": {
+          "clean": 4,
+          "labelled": 7
+        },
+        "Little Island Productions": {
+          "clean": 0,
+          "labelled": 1
+        },
+        "MISTRAL AI SAS": {
+          "clean": 5,
+          "labelled": 8
+        },
+        "NECTAR 360 SERVICES": {
+          "clean": 5,
+          "labelled": 6
+        },
+        "NUBIZ PLASTIC": {
+          "clean": 0,
+          "labelled": 3
+        },
+        "RAINFOCUS": {
+          "clean": 2,
+          "labelled": 6
+        },
+        "REGUS BUSINESS CENTERS": {
+          "clean": 7,
+          "labelled": 11
+        },
+        "SEERTECH SOLUTIONS": {
+          "clean": 1,
+          "labelled": 2
+        },
+        "SNOWFLAKE": {
+          "clean": 8,
+          "labelled": 10
+        },
+        "Sigma Chemtrade": {
+          "clean": 0,
+          "labelled": 4
+        },
+        "TRICON DRY CHEMICALS": {
+          "clean": 1,
+          "labelled": 4
+        },
+        "Universal McCann": {
+          "clean": 1,
+          "labelled": 2
+        },
+        "Westrock": {
+          "clean": 2,
+          "labelled": 5
+        },
+        "ZETA TECHNICAL SERVICES": {
+          "clean": 0,
+          "labelled": 0
+        }
+      },
+      "metadata": 4.5,
+      "meta_rows": 228,
+      "no_date": 60,
+      "stale": 9,
+      "partial_date": 27,
+      "no_publisher": 0,
+      "on_target": 184,
+      "name_drop": 15,
+      "wrong_entity": 11,
+      "not_news": 16,
+      "bad_url": 2,
+      "clean": 132,
+      "flagged": 52,
+      "unlabelled": 0,
+      "split": 10
+    },
+    "B": {
+      "precision": 9.1,
+      "coverage": 7.4,
+      "universe": 42,
+      "answered": 32,
+      "padded": [
+        {
+          "item": "BERKSHIRE LABELS",
+          "rows": 3,
+          "about": [
+            "Abbey Labels joins Asteria Group"
+          ]
+        }
+      ],
+      "control_hits": [],
+      "control_rows": 0,
+      "labelled_rows": 210,
+      "per_item": {
+        "ALPEK POLYESTER": {
+          "clean": 6,
+          "labelled": 7
+        },
+        "BERKSHIRE LABELS": {
+          "clean": 0,
+          "labelled": 3
+        },
+        "Bloomberg": {
+          "clean": 5,
+          "labelled": 5
+        },
+        "Borouge": {
+          "clean": 7,
+          "labelled": 7
+        },
+        "CBS News": {
+          "clean": 9,
+          "labelled": 10
+        },
+        "CHARTER NEX FILMS": {
+          "clean": 5,
+          "labelled": 5
+        },
+        "CHEP": {
+          "clean": 6,
+          "labelled": 6
+        },
+        "COLES": {
+          "clean": 10,
+          "labelled": 11
+        },
+        "CONSTELLIUM": {
+          "clean": 7,
+          "labelled": 7
+        },
+        "DOMINION ENERGY": {
+          "clean": 9,
+          "labelled": 10
+        },
+        "Deloitte": {
+          "clean": 10,
+          "labelled": 10
+        },
+        "Dine Cartonnages": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Entertainment Partners": {
+          "clean": 1,
+          "labelled": 1
+        },
+        "ExxonMobil": {
+          "clean": 7,
+          "labelled": 8
+        },
+        "FLINT GROUP": {
+          "clean": 5,
+          "labelled": 8
+        },
+        "Fritz Foss": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "GANDHAR OIL REFINERY": {
+          "clean": 6,
+          "labelled": 6
+        },
+        "GREEN BAY PACKAGING": {
+          "clean": 4,
+          "labelled": 4
+        },
+        "HAIER": {
+          "clean": 10,
+          "labelled": 10
+        },
+        "HPCL Mittal Energy": {
+          "clean": 3,
+          "labelled": 4
+        },
+        "Husky Technologies": {
+          "clean": 5,
+          "labelled": 5
+        },
+        "ICOF EUROPE": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "IMPACT RETAIL": {
+          "clean": 1,
+          "labelled": 1
+        },
+        "International Paper": {
+          "clean": 8,
+          "labelled": 9
+        },
+        "Jindal Films": {
+          "clean": 2,
+          "labelled": 2
+        },
+        "Klockner Pentaplast": {
+          "clean": 12,
+          "labelled": 13
+        },
+        "Kl\u00f6ckner Pentaplast": {
+          "clean": 3,
+          "labelled": 3
+        },
+        "LUSHA SYSTEMS": {
+          "clean": 1,
+          "labelled": 1
+        },
+        "Linklaters": {
+          "clean": 7,
+          "labelled": 8
+        },
+        "Little Island Productions": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "MISTRAL AI SAS": {
+          "clean": 7,
+          "labelled": 8
+        },
+        "NECTAR 360 SERVICES": {
+          "clean": 3,
+          "labelled": 3
+        },
+        "NUBIZ PLASTIC": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "RAINFOCUS": {
+          "clean": 3,
+          "labelled": 3
+        },
+        "REGUS BUSINESS CENTERS": {
+          "clean": 5,
+          "labelled": 5
+        },
+        "SEERTECH SOLUTIONS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "SNOWFLAKE": {
+          "clean": 16,
+          "labelled": 16
+        },
+        "Sigma Chemtrade": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "TRICON DRY CHEMICALS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Universal McCann": {
+          "clean": 3,
+          "labelled": 3
+        },
+        "Westrock": {
+          "clean": 6,
+          "labelled": 8
+        },
+        "ZETA TECHNICAL SERVICES": {
+          "clean": 0,
+          "labelled": 0
+        }
+      },
+      "metadata": 10.0,
+      "meta_rows": 210,
+      "no_date": 0,
+      "stale": 0,
+      "partial_date": 0,
+      "no_publisher": 0,
+      "on_target": 192,
+      "name_drop": 10,
+      "wrong_entity": 6,
+      "not_news": 0,
+      "bad_url": 2,
+      "clean": 192,
+      "flagged": 0,
+      "unlabelled": 0,
+      "split": 3
+    },
+    "C": {
+      "precision": 4.9,
+      "coverage": 4.0,
+      "universe": 42,
+      "answered": 31,
+      "padded": [
+        {
+          "item": "BERKSHIRE LABELS",
+          "rows": 20,
+          "about": [
+            "Abbey Labels joins Asteria Group",
+            "Baker Labels Durst install",
+            "Berkshire Engineering, Massachusetts water services",
+            "Berkshire Grey robotics"
+          ]
+        },
+        {
+          "item": "Dine Cartonnages",
+          "rows": 20,
+          "about": [
+            "Cartiere Carrara buys RDM Blendecques mill",
+            "Cartiere Carrara tissue plant at Blendecques",
+            "Cartonnage de Vaucanson playing cards diversification",
+            "Cartonnage sector wage agreement extension notice"
+          ]
+        },
+        {
+          "item": "Fritz Foss",
+          "rows": 20,
+          "about": [
+            "Danfoss divesting Appliance Controls",
+            "Danish Foss family fortune (Peter Foss)",
+            "FLSmidth strategy",
+            "FM Mattsson Group interim report"
+          ]
+        },
+        {
+          "item": "ICOF EUROPE",
+          "rows": 20,
+          "about": [
+            "COFCO International buying Brazilian sugar mills",
+            "COFIDES investment in Europastry",
+            "Carrefour acquiring Codifrance",
+            "Coface acquiring Baker Ing"
+          ]
+        },
+        {
+          "item": "IMPACT RETAIL",
+          "rows": 20,
+          "about": [
+            "ABFRL acquisition of Imperial Online Services",
+            "African retail group operational update",
+            "Canadian grocery Q3 report",
+            "Central Retail Corporation Q3 results"
+          ]
+        },
+        {
+          "item": "Little Island Productions",
+          "rows": 20,
+          "about": [
+            "Baltic film studio boom",
+            "Banijay Kids & Family 'Little Princess' sale to Sky",
+            "Chinese AI anime company layoffs",
+            "Great Island Productions (Irish producer) YA option"
+          ]
+        },
+        {
+          "item": "NECTAR 360 SERVICES",
+          "rows": 20,
+          "about": [
+            "Avenir Global PR agency acquisition",
+            "Avenir Global acquiring Marker Collective (Nectar Communications PR)",
+            "Avenir Global acquiring Marker Collective (Nectar PR agency)",
+            "Avenir buying Nectar PR agency"
+          ]
+        },
+        {
+          "item": "NUBIZ PLASTIC",
+          "rows": 20,
+          "about": [
+            "Americhem acquires Noble Biomaterials",
+            "Circulate Capital invests in Bumi Baru Plastik",
+            "Gwangmu acquires Ubiz Solution",
+            "Lubrizol medical TPU production in China"
+          ]
+        },
+        {
+          "item": "Sigma Chemtrade",
+          "rows": 20,
+          "about": [
+            "Australian pharmacy chains and GLP-1 sales",
+            "CSL, Sigma Healthcare and Tetratherix outlook",
+            "Chemist Warehouse London store",
+            "Chemist Warehouse NZ expansion (Sigma Healthcare)"
+          ]
+        },
+        {
+          "item": "TRICON DRY CHEMICALS",
+          "rows": 20,
+          "about": [
+            "Chemours quarterly results",
+            "Chinese construction chemicals company finances",
+            "Chinese soda ash imports hurting Wyoming trona industry",
+            "Clorox quarterly results"
+          ]
+        },
+        {
+          "item": "ZETA TECHNICAL SERVICES",
+          "rows": 20,
+          "about": [
+            "Austrian ZETA joins K\u00f6rber partner ecosystem",
+            "Austrian bioprocess engineer ZETA visits BeneMeat",
+            "ZETA Inc (Japan) earnings",
+            "ZETA Inc (Japan) recommend engine at Bookoff"
+          ]
+        }
+      ],
+      "control_hits": [
+        {
+          "item": "Bralora Labels",
+          "rows": 20,
+          "headlines": [
+            "Reflex Labels & Packaging Asia Pacific acquires Adelaide-based Studio Labels - Print21",
+            "Inside the New La Perla | Vogue",
+            "How Orora Limited (ASX:ORA) is trying to rebuild its ASX 200 packaging business after the Saverglass write-down"
+          ]
+        },
+        {
+          "item": "Bralvessa Paperboard",
+          "rows": 20,
+          "headlines": [
+            "Graphic Packaging URB and Market Demand Factors - Fastmarkets",
+            "BIR \u2013 Paper Division: urges EU to postpone DIWASS scheme - PITA - Paper Industry Technical Association",
+            "Cartiere Carrara Buys RDM\u2019s Blendecques Mill in France"
+          ]
+        },
+        {
+          "item": "Vorvessa Industrial Coatings",
+          "rows": 20,
+          "headlines": [
+            "Global Bake Hardenable Steel Market Size, Trends, and",
+            "Global Bake Hardenable Steel Market Size, Trends, and",
+            "Progressive Pipeline Management Partners with Vortex Companies to Bring CarboSeal\u00ae to US District Energy Systems - Vortex Companies"
+          ]
+        }
+      ],
+      "control_rows": 60,
+      "labelled_rows": 900,
+      "per_item": {
+        "ALPEK POLYESTER": {
+          "clean": 17,
+          "labelled": 20
+        },
+        "BERKSHIRE LABELS": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "Bloomberg": {
+          "clean": 7,
+          "labelled": 20
+        },
+        "Borouge": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "CBS News": {
+          "clean": 10,
+          "labelled": 20
+        },
+        "CHARTER NEX FILMS": {
+          "clean": 6,
+          "labelled": 20
+        },
+        "CHEP": {
+          "clean": 12,
+          "labelled": 20
+        },
+        "COLES": {
+          "clean": 16,
+          "labelled": 20
+        },
+        "CONSTELLIUM": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "DOMINION ENERGY": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "Deloitte": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "Dine Cartonnages": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "Entertainment Partners": {
+          "clean": 9,
+          "labelled": 20
+        },
+        "ExxonMobil": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "FLINT GROUP": {
+          "clean": 12,
+          "labelled": 20
+        },
+        "Fritz Foss": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "GANDHAR OIL REFINERY": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "GREEN BAY PACKAGING": {
+          "clean": 9,
+          "labelled": 20
+        },
+        "HAIER": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "HPCL Mittal Energy": {
+          "clean": 10,
+          "labelled": 20
+        },
+        "Husky Technologies": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "ICOF EUROPE": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "IMPACT RETAIL": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "International Paper": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "Jindal Films": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "Klockner Pentaplast": {
+          "clean": 14,
+          "labelled": 20
+        },
+        "Kl\u00f6ckner Pentaplast": {
+          "clean": 15,
+          "labelled": 20
+        },
+        "LUSHA SYSTEMS": {
+          "clean": 7,
+          "labelled": 20
+        },
+        "Linklaters": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "Little Island Productions": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "MISTRAL AI SAS": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "NECTAR 360 SERVICES": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "NUBIZ PLASTIC": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "RAINFOCUS": {
+          "clean": 14,
+          "labelled": 20
+        },
+        "REGUS BUSINESS CENTERS": {
+          "clean": 18,
+          "labelled": 20
+        },
+        "SEERTECH SOLUTIONS": {
+          "clean": 1,
+          "labelled": 20
+        },
+        "SNOWFLAKE": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "Sigma Chemtrade": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "TRICON DRY CHEMICALS": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "Universal McCann": {
+          "clean": 2,
+          "labelled": 20
+        },
+        "Westrock": {
+          "clean": 10,
+          "labelled": 20
+        },
+        "ZETA TECHNICAL SERVICES": {
+          "clean": 0,
+          "labelled": 20
+        }
+      },
+      "metadata": 6.0,
+      "meta_rows": 840,
+      "no_date": 0,
+      "stale": 0,
+      "partial_date": 0,
+      "no_publisher": 840,
+      "on_target": 455,
+      "name_drop": 15,
+      "wrong_entity": 351,
+      "not_news": 13,
+      "bad_url": 6,
+      "clean": 445,
+      "flagged": 10,
+      "unlabelled": 0,
+      "split": 20
+    },
+    "D": {
+      "precision": 3.5,
+      "coverage": 3.6,
+      "universe": 42,
+      "answered": 30,
+      "padded": [
+        {
+          "item": "BERKSHIRE LABELS",
+          "rows": 18,
+          "about": [
+            "Asteria Group acquires Abbey Labels",
+            "Berkshire Hathaway 10-Q filing",
+            "Berkshire Hathaway 8-K filing",
+            "Berkshire Hathaway Q3 earnings"
+          ]
+        },
+        {
+          "item": "Bloomberg",
+          "rows": 18,
+          "about": [
+            "Alphabet earnings",
+            "Chinese robotics suppliers and Tesla Optimus",
+            "CrowdStrike in talks to buy Zscaler",
+            "CrowdStrike's $44B deal for Zscaler"
+          ]
+        },
+        {
+          "item": "Dine Cartonnages",
+          "rows": 10,
+          "about": [
+            "C.E. Cartonnages (Chaleins) directory listing",
+            "Cartonnages D'Auch financials profile",
+            "Dine Brands (DIN) Q3 analysis",
+            "Dine Brands Global earnings call"
+          ]
+        },
+        {
+          "item": "Fritz Foss",
+          "rows": 20,
+          "about": [
+            "AstraZeneca Q3 results",
+            "Digi International acquisition",
+            "FORT Robotics listing",
+            "Fiserv stock"
+          ]
+        },
+        {
+          "item": "ICOF EUROPE",
+          "rows": 13,
+          "about": [
+            "ACTICO and Axe Finance merger",
+            "Cadeler Q3 results",
+            "Coface acquiring Baker Ing",
+            "European food & flavor industry news roundup"
+          ]
+        },
+        {
+          "item": "Little Island Productions",
+          "rows": 10,
+          "about": [
+            "Launch Two Acquisition Corp SEC merger filing",
+            "Planet 13 / Vireo Growth SEC filing",
+            "Pop Culture Group 20-F filing",
+            "Realbotix AI hospitality expansion"
+          ]
+        },
+        {
+          "item": "NECTAR 360 SERVICES",
+          "rows": 16,
+          "about": [
+            "Nectar Amazon advertising partner Customer Atlas",
+            "Nectar Group Bitcoin yield startup",
+            "Nectar Social startup funding",
+            "Nectar agentic growth OS startup (influencer marketing)"
+          ]
+        },
+        {
+          "item": "NUBIZ PLASTIC",
+          "rows": 15,
+          "about": [
+            "NUBIZ nicotine trade fair at InterTabac",
+            "OPmobility acquires Hyundai Mobis lighting",
+            "PULPEX paper bottle funding",
+            "SMX digital plastic passport"
+          ]
+        },
+        {
+          "item": "SEERTECH SOLUTIONS",
+          "rows": 15,
+          "about": [
+            "Fluence Energy financial results",
+            "Seer, Inc. (proteomics, Redwood City) Q3 results",
+            "Seer, Inc. 10-Q filing",
+            "Seertech Corp (OTC: STCRQ) financials page"
+          ]
+        },
+        {
+          "item": "Sigma Chemtrade",
+          "rows": 14,
+          "about": [
+            "Chemtrade Logistics Q3 MD&A",
+            "Chemtrade Logistics Q3 call highlights",
+            "Chemtrade Logistics Q3 earnings call",
+            "Chemtrade Logistics Q3 results release"
+          ]
+        },
+        {
+          "item": "TRICON DRY CHEMICALS",
+          "rows": 10,
+          "about": [
+            "Graham Corp acquires Hauschild Group",
+            "Trican Well Service quarterly results"
+          ]
+        },
+        {
+          "item": "ZETA TECHNICAL SERVICES",
+          "rows": 18,
+          "about": [
+            "Zeta Global 10-Q",
+            "Zeta Global Athena adoption",
+            "Zeta Global AthenaOS launch",
+            "Zeta Global London hub"
+          ]
+        }
+      ],
+      "control_hits": [
+        {
+          "item": "Bralora Labels",
+          "rows": 12,
+          "headlines": [
+            "Brief notices",
+            "Reflex Labels Acquires Adelaide\u2019s Studio Labels to Expand Premium Wine and Spirits Production | Brief",
+            "Retail Around The World: 25 November 2026"
+          ]
+        },
+        {
+          "item": "Bralvessa Paperboard",
+          "rows": 18,
+          "headlines": [
+            "Duplex Paperboard Market To 2035: Sustainable Packaging Demand Drives Growth - News and Statistics - IndexBox",
+            "Latest movements",
+            "Friday, 27 November 2026"
+          ]
+        },
+        {
+          "item": "Vorvessa Industrial Coatings",
+          "rows": 11,
+          "headlines": [
+            "Mid-Sized Coatings Deals: D\u00f6rken, Protech and Natoco Expand Through Acquisitions - Industrial Front",
+            "Paints and Coatings Market to Reach USD 293.54 Billion by 2035 as Waterborne and Powder Technologies, Asia Pacific Capacity and Industry Consolidation Reshape Competition",
+            "Mergers and acquisitions - Articles | PCI Magazine"
+          ]
+        }
+      ],
+      "control_rows": 41,
+      "labelled_rows": 698,
+      "per_item": {
+        "ALPEK POLYESTER": {
+          "clean": 9,
+          "labelled": 12
+        },
+        "BERKSHIRE LABELS": {
+          "clean": 0,
+          "labelled": 18
+        },
+        "Bloomberg": {
+          "clean": 0,
+          "labelled": 18
+        },
+        "Borouge": {
+          "clean": 17,
+          "labelled": 18
+        },
+        "CBS News": {
+          "clean": 9,
+          "labelled": 19
+        },
+        "CHARTER NEX FILMS": {
+          "clean": 2,
+          "labelled": 11
+        },
+        "CHEP": {
+          "clean": 4,
+          "labelled": 13
+        },
+        "COLES": {
+          "clean": 10,
+          "labelled": 15
+        },
+        "CONSTELLIUM": {
+          "clean": 18,
+          "labelled": 19
+        },
+        "DOMINION ENERGY": {
+          "clean": 17,
+          "labelled": 18
+        },
+        "Deloitte": {
+          "clean": 16,
+          "labelled": 19
+        },
+        "Dine Cartonnages": {
+          "clean": 0,
+          "labelled": 10
+        },
+        "Entertainment Partners": {
+          "clean": 2,
+          "labelled": 16
+        },
+        "ExxonMobil": {
+          "clean": 11,
+          "labelled": 19
+        },
+        "FLINT GROUP": {
+          "clean": 4,
+          "labelled": 19
+        },
+        "Fritz Foss": {
+          "clean": 0,
+          "labelled": 20
+        },
+        "GANDHAR OIL REFINERY": {
+          "clean": 10,
+          "labelled": 14
+        },
+        "GREEN BAY PACKAGING": {
+          "clean": 1,
+          "labelled": 8
+        },
+        "HAIER": {
+          "clean": 11,
+          "labelled": 15
+        },
+        "HPCL Mittal Energy": {
+          "clean": 5,
+          "labelled": 18
+        },
+        "Husky Technologies": {
+          "clean": 12,
+          "labelled": 17
+        },
+        "ICOF EUROPE": {
+          "clean": 0,
+          "labelled": 13
+        },
+        "IMPACT RETAIL": {
+          "clean": 1,
+          "labelled": 20
+        },
+        "International Paper": {
+          "clean": 15,
+          "labelled": 20
+        },
+        "Jindal Films": {
+          "clean": 10,
+          "labelled": 16
+        },
+        "Klockner Pentaplast": {
+          "clean": 2,
+          "labelled": 12
+        },
+        "Kl\u00f6ckner Pentaplast": {
+          "clean": 3,
+          "labelled": 12
+        },
+        "LUSHA SYSTEMS": {
+          "clean": 1,
+          "labelled": 15
+        },
+        "Linklaters": {
+          "clean": 13,
+          "labelled": 20
+        },
+        "Little Island Productions": {
+          "clean": 0,
+          "labelled": 10
+        },
+        "MISTRAL AI SAS": {
+          "clean": 10,
+          "labelled": 17
+        },
+        "NECTAR 360 SERVICES": {
+          "clean": 0,
+          "labelled": 16
+        },
+        "NUBIZ PLASTIC": {
+          "clean": 0,
+          "labelled": 15
+        },
+        "RAINFOCUS": {
+          "clean": 4,
+          "labelled": 12
+        },
+        "REGUS BUSINESS CENTERS": {
+          "clean": 4,
+          "labelled": 16
+        },
+        "SEERTECH SOLUTIONS": {
+          "clean": 0,
+          "labelled": 15
+        },
+        "SNOWFLAKE": {
+          "clean": 14,
+          "labelled": 19
+        },
+        "Sigma Chemtrade": {
+          "clean": 0,
+          "labelled": 14
+        },
+        "TRICON DRY CHEMICALS": {
+          "clean": 0,
+          "labelled": 10
+        },
+        "Universal McCann": {
+          "clean": 1,
+          "labelled": 16
+        },
+        "Westrock": {
+          "clean": 6,
+          "labelled": 15
+        },
+        "ZETA TECHNICAL SERVICES": {
+          "clean": 0,
+          "labelled": 18
+        }
+      },
+      "metadata": 6.0,
+      "meta_rows": 657,
+      "no_date": 0,
+      "stale": 0,
+      "partial_date": 0,
+      "no_publisher": 657,
+      "on_target": 247,
+      "name_drop": 9,
+      "wrong_entity": 193,
+      "not_news": 77,
+      "bad_url": 131,
+      "clean": 242,
+      "flagged": 5,
+      "unlabelled": 0,
+      "split": 33
+    },
+    "E": {
+      "precision": 8.5,
+      "coverage": 5.2,
+      "universe": 42,
+      "answered": 24,
+      "padded": [
+        {
+          "item": "Jindal Films",
+          "rows": 1,
+          "about": []
+        },
+        {
+          "item": "NECTAR 360 SERVICES",
+          "rows": 1,
+          "about": []
+        }
+      ],
+      "control_hits": [],
+      "control_rows": 0,
+      "labelled_rows": 327,
+      "per_item": {
+        "ALPEK POLYESTER": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "BERKSHIRE LABELS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Bloomberg": {
+          "clean": 14,
+          "labelled": 20
+        },
+        "Borouge": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "CBS News": {
+          "clean": 16,
+          "labelled": 19
+        },
+        "CHARTER NEX FILMS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "CHEP": {
+          "clean": 1,
+          "labelled": 1
+        },
+        "COLES": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "CONSTELLIUM": {
+          "clean": 20,
+          "labelled": 20
+        },
+        "DOMINION ENERGY": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "Deloitte": {
+          "clean": 14,
+          "labelled": 20
+        },
+        "Dine Cartonnages": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Entertainment Partners": {
+          "clean": 1,
+          "labelled": 2
+        },
+        "ExxonMobil": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "FLINT GROUP": {
+          "clean": 11,
+          "labelled": 13
+        },
+        "Fritz Foss": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "GANDHAR OIL REFINERY": {
+          "clean": 8,
+          "labelled": 8
+        },
+        "GREEN BAY PACKAGING": {
+          "clean": 1,
+          "labelled": 1
+        },
+        "HAIER": {
+          "clean": 17,
+          "labelled": 20
+        },
+        "HPCL Mittal Energy": {
+          "clean": 2,
+          "labelled": 2
+        },
+        "Husky Technologies": {
+          "clean": 6,
+          "labelled": 6
+        },
+        "ICOF EUROPE": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "IMPACT RETAIL": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "International Paper": {
+          "clean": 13,
+          "labelled": 20
+        },
+        "Jindal Films": {
+          "clean": 0,
+          "labelled": 1
+        },
+        "Klockner Pentaplast": {
+          "clean": 6,
+          "labelled": 6
+        },
+        "Kl\u00f6ckner Pentaplast": {
+          "clean": 6,
+          "labelled": 6
+        },
+        "LUSHA SYSTEMS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Linklaters": {
+          "clean": 18,
+          "labelled": 20
+        },
+        "Little Island Productions": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "MISTRAL AI SAS": {
+          "clean": 14,
+          "labelled": 20
+        },
+        "NECTAR 360 SERVICES": {
+          "clean": 0,
+          "labelled": 1
+        },
+        "NUBIZ PLASTIC": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "RAINFOCUS": {
+          "clean": 1,
+          "labelled": 1
+        },
+        "REGUS BUSINESS CENTERS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "SEERTECH SOLUTIONS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "SNOWFLAKE": {
+          "clean": 19,
+          "labelled": 20
+        },
+        "Sigma Chemtrade": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "TRICON DRY CHEMICALS": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Universal McCann": {
+          "clean": 0,
+          "labelled": 0
+        },
+        "Westrock": {
+          "clean": 13,
+          "labelled": 20
+        },
+        "ZETA TECHNICAL SERVICES": {
+          "clean": 0,
+          "labelled": 0
+        }
+      },
+      "metadata": 10.0,
+      "meta_rows": 327,
+      "no_date": 0,
+      "stale": 0,
+      "partial_date": 0,
+      "no_publisher": 0,
+      "on_target": 282,
+      "name_drop": 27,
+      "wrong_entity": 17,
+      "not_news": 1,
+      "bad_url": 0,
+      "clean": 277,
+      "flagged": 5,
+      "unlabelled": 0,
+      "split": 7
+    }
+  },
+  "ranking_uncertainty": {
+    "B": {
+      "rank": 1,
+      "precision_range": [
+        8.7,
+        9.5
+      ],
+      "coverage_range": [
+        6.0,
+        8.8
+      ],
+      "final_range": [
+        8.3,
+        9.1
+      ],
+      "held_rank": 1.0,
+      "ahead_of_next": 1.0
+    },
+    "E": {
+      "rank": 2,
+      "precision_range": [
+        7.9,
+        9.1
+      ],
+      "coverage_range": [
+        3.6,
+        6.9
+      ],
+      "final_range": [
+        7.0,
+        7.9
+      ],
+      "held_rank": 1.0,
+      "ahead_of_next": 1.0
+    },
+    "A": {
+      "rank": 3,
+      "precision_range": [
+        4.7,
+        6.8
+      ],
+      "coverage_range": [
+        4.3,
+        8.3
+      ],
+      "final_range": [
+        5.5,
+        6.8
+      ],
+      "held_rank": 1.0,
+      "ahead_of_next": 1.0
+    },
+    "C": {
+      "rank": 4,
+      "precision_range": [
+        3.8,
+        6.1
+      ],
+      "coverage_range": [
+        1.2,
+        6.4
+      ],
+      "final_range": [
+        3.9,
+        5.6
+      ],
+      "held_rank": 1.0,
+      "ahead_of_next": 1.0
+    },
+    "D": {
+      "rank": 5,
+      "precision_range": [
+        2.5,
+        4.5
+      ],
+      "coverage_range": [
+        0.7,
+        6.4
+      ],
+      "final_range": [
+        2.9,
+        4.0
+      ],
+      "held_rank": 1.0,
+      "ahead_of_next": null
+    }
+  }
+}

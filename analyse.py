@@ -24,7 +24,7 @@ import statistics
 import string
 import time
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
@@ -67,6 +67,24 @@ CAP_PRECISION_THRESHOLD    = 3   # precision ≤ 3
 CAP_PRECISION_LIMIT        = 5.0
 
 
+# metadata_integrity is computed from the harness's counts, not judged: the
+# inputs are all counts, and the judge scored identical counts 6 on one run and
+# 5 on the next — 5 engaging the soft cap. Points lost per 100% share:
+METADATA_DATE_WEIGHT      = 17   # undated or stale; ~40% of rows holds the axis at 3 (hard cap)
+METADATA_PUBLISHER_WEIGHT = 4    # no publisher name; the domain is still shown, so a
+                                 # provider that never names one scores 6, clear of the caps
+METADATA_PARTIAL_WEIGHT   = 3    # month-level date only; in the window, but imprecise
+
+
+def metadata_score(total: int, no_date: int, stale: int, partial: int, no_publisher: int) -> float:
+    if not total:
+        return 0.0
+    lost = (METADATA_DATE_WEIGHT * (no_date + stale)
+            + METADATA_PUBLISHER_WEIGHT * no_publisher
+            + METADATA_PARTIAL_WEIGHT * partial) / total
+    return round(max(0.0, 10 - lost), 1)
+
+
 def _parse_clean_date(raw: str) -> datetime | None:
     raw = (raw or "").strip()
     if not raw:
@@ -93,10 +111,65 @@ def classify_publisher(art: dict) -> str:
     return "published" if (art.get("published_by") or "").strip() else "no_publisher"
 
 
+_MONTHS = {m: i for i, m in enumerate(
+    ("january february march april may june july august september october "
+     "november december").split(), 1)}
+# A date the provider gave only in part, at the start of its date string —
+# "October 2026", "October 2026 (exact date not provided)", "2026-10", "2026".
+# Anchored at the start so a date the provider merely mentions ("Not
+# specified; the article refers to a June 2024 statement") is not read as the
+# publication date.
+_PARTIAL_DATE_RE = re.compile(
+    r"^\s*(?:(?P<month>[A-Za-z]+)\s+(?:\d{1,2},?\s+)?(?P<my>\d{4})"
+    r"|(?P<iy>\d{4})-(?P<im>\d{2})(?!-\d{2}\b)"
+    r"|(?P<y>\d{4}))\b"
+)
+
+
+def partial_date_range(raw: str) -> tuple[datetime, datetime, str] | None:
+    """(first instant, last instant, "month" | "year") of a partial date string,
+    or None if it does not start with one."""
+    m = _PARTIAL_DATE_RE.match(raw or "")
+    if not m:
+        return None
+    if m["my"]:
+        month = _MONTHS.get(m["month"].lower())
+        year = int(m["my"])
+        if not month:
+            return None
+    elif m["iy"]:
+        year, month = int(m["iy"]), int(m["im"])
+        if not 1 <= month <= 12:
+            return None
+    else:
+        year = int(m["y"])
+        start = datetime(year, 1, 1, tzinfo=timezone.utc)
+        return start, datetime(year + 1, 1, 1, tzinfo=timezone.utc) - timedelta(seconds=1), "year"
+    start = datetime(year, month, 1, tzinfo=timezone.utc)
+    nxt = datetime(year + month // 12, month % 12 + 1, 1, tzinfo=timezone.utc)
+    return start, nxt - timedelta(seconds=1), "month"
+
+
 def classify_date(art: dict, reference: datetime) -> str:
-    """Return "no_date", "stale", or "recent" for an article."""
+    """Return "no_date", "stale", "partial" or "recent" for an article.
+
+    "partial" is a month-level date ("October 2026") that could fall inside the
+    window: recent enough to act on, so not a false positive, but imprecise
+    metadata. A partial date wholly before the window is "stale" — the provider
+    told us it is old. A bare year that straddles the window says nothing
+    usable and stays "no_date".
+    """
     dt = _parse_clean_date(art.get("published_date_clean", ""))
     if dt is None:
+        rng = partial_date_range(art.get("published_date", ""))
+        if rng is None:
+            return "no_date"
+        start, end, precision = rng
+        cutoff = reference - timedelta(days=STALE_DAYS)
+        if end < cutoff:
+            return "stale"
+        if precision == "month" or start >= cutoff:
+            return "partial"
         return "no_date"
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
@@ -607,6 +680,10 @@ PADDED_ITEM_PENALTY = 1.0
 INDUSTRY_MKT_REPORT_ALLOWANCE = 2
 
 LABEL_WORKERS = 4
+# Each company or topic is labelled this many times, reshuffled, and the
+# majority label kept. Two runs of one pass on identical data disagreed on 6%
+# of industry rows (2026-11-28), enough to flip a borderline topic's coverage.
+LABEL_PASSES = 3
 
 # Per query type: the word for an item, and the word for a wrong_entity row in
 # reports and evidence strings.
@@ -674,7 +751,10 @@ _LABEL_BAD_URL = """\
 """
 
 _LABEL_OUTPUT = """\
-Rows come from several search providers, shuffled; judge each on its own.
+Rows come from several search providers, shuffled; judge each on its own. An
+article returned by more than one provider appears once, with each provider's
+description under "Also described as"; label the article, not the description
+that sells it best.
 
 For each wrong_entity row, also say in a few words what it is really about.
 
@@ -694,9 +774,18 @@ Profile: __PROFILE__
 Label every row below with exactly one of:
 - on_target: substantive news about the queried company, or about a parent,
   subsidiary or brand of it (the profile names some) — it says something
-  specific about the company.
+  specific about the company. A story reporting the company's own action — a
+  partnership, campaign, sponsorship or initiative it runs — is on_target even
+  when most of the text is about the partner or cause, and whether or not the
+  company is named in the headline. Parent news counts only when it is about
+  the parent group as a whole (its results, financing, leadership, ownership)
+  or about the queried company. A parent's dealings with other organisations —
+  buying, investing in or partnering with another business, or news about a
+  sister company — is not news about the queried company: name_drop if the
+  queried company is mentioned, wrong_entity if not.
 - name_drop: the right company, but only mentioned in passing — a roundup, a
-  list, or a story about something else with nothing specific about it.
+  list, or a story about something else with nothing specific about it. Being
+  the outlet that published or broadcast a story is not by itself a mention.
 - wrong_entity: not about the queried company — a different organisation that
   shares part of the name, or content unrelated to the company.
 - not_news: not a news article or press release — About, product or catalogue
@@ -755,26 +844,49 @@ def _label_row_text(row_id: str, art: dict) -> str:
     return line + (f"\n    {summary}" if summary else "")
 
 
+def _label_group_text(row_id: str, arts: list[dict]) -> str:
+    """One labeller row for an article, with every provider's description of it.
+    Showing only one provider's summary would let whichever provider wrote the
+    most query-focused summary decide the label for all of them."""
+    text = _label_row_text(row_id, arts[0])
+    seen = {((arts[0].get("headline") or "").strip(), (arts[0].get("summary_text") or "").strip())}
+    for art in arts[1:]:
+        headline = (art.get("headline") or "").strip()
+        summary = (art.get("summary_text") or "").strip()
+        if (headline, summary) in seen:
+            continue
+        seen.add((headline, summary))
+        if len(summary) > MAX_SUMMARY_CHARS:
+            summary = summary[:MAX_SUMMARY_CHARS] + "…"
+        text += f"\n    Also described as: {headline}" + (f" — {summary}" if summary else "")
+    return text
+
+
 def build_label_request(
     name: str, profile: str, data: dict[str, dict[str, list[dict]]], max_articles: int,
-    kind: str = "companies",
-) -> tuple[str, dict[str, tuple[str, int]]]:
-    """Prompt for one company or topic plus the map row-id → (provider label,
-    1-based row index among that provider's shown rows). Rows are shuffled
-    across providers under opaque ids, seeded by the name so a re-run labels
-    the same prompt."""
-    rows = [
-        (label, i, art)
-        for label in sorted(data)
-        for i, art in enumerate(_real_rows(data[label].get(name, []))[:max_articles], 1)
-    ]
-    random.Random(name).shuffle(rows)
-    id_map: dict[str, tuple[str, int]] = {}
+    kind: str = "companies", seed: str | None = None,
+) -> tuple[str, dict[str, list[tuple[str, int]]]]:
+    """Prompt for one company or topic plus the map row-id → [(provider label,
+    1-based row index among that provider's shown rows), …].
+
+    Rows with the same normalised URL are one article and are shown once, with
+    each provider's description, so one label applies to every provider that
+    returned it: the same article cannot be on-target for one provider and a
+    name-drop for another. Articles are shuffled under opaque ids, seeded by
+    `seed` (default: the name) so a re-run labels the same prompt."""
+    groups: dict[str, list[tuple[str, int, dict]]] = {}
+    for label in sorted(data):
+        for i, art in enumerate(_real_rows(data[label].get(name, []))[:max_articles], 1):
+            key = _normalise_url(art.get("document_url") or "") or f"{label}#{i}"
+            groups.setdefault(key, []).append((label, i, art))
+    articles = list(groups.values())
+    random.Random(seed if seed is not None else name).shuffle(articles)
+    id_map: dict[str, list[tuple[str, int]]] = {}
     texts = []
-    for n, (label, i, art) in enumerate(rows, 1):
+    for n, members in enumerate(articles, 1):
         row_id = f"r{n}"
-        id_map[row_id] = (label, i)
-        texts.append(_label_row_text(row_id, art))
+        id_map[row_id] = [(label, i) for label, i, _ in members]
+        texts.append(_label_group_text(row_id, [art for _, _, art in members]))
     prompt = (
         LABEL_PROMPTS[kind].replace("__NAME__", name)
         .replace("__PROFILE__", profile or "none supplied — judge from the name alone")
@@ -843,38 +955,71 @@ def _label_one_item(
     return labels
 
 
+def majority_label(votes: list[dict]) -> dict:
+    """Combine one item's labels from several passes into one entry.
+
+    A label held by a strict majority wins. Otherwise the passes disagree and
+    the row is not counted clean — false positives matter more than false
+    negatives — so the commonest non-on_target label is used, earliest pass
+    first on a tie. `votes` is kept on the entry so disagreement is visible."""
+    names = [v["label"] for v in votes]
+    counts = Counter(names)
+    top, n = counts.most_common(1)[0]
+    if n * 2 <= len(names):
+        rest = [x for x in names if x != "on_target"]
+        rest_counts = Counter(rest)
+        best = max(rest_counts.values())
+        top = next(x for x in rest if rest_counts[x] == best)
+    about = next((v.get("about") for v in votes if v["label"] == top and v.get("about")), "")
+    return {"label": top, "about": about, "votes": names}
+
+
 def label_rows(
     client, model: str, data: dict[str, dict[str, list[dict]]],
     profiles: dict[str, str], max_articles: int, kind: str = "companies",
+    passes: int | None = None,
 ) -> dict[str, dict[str, list[dict | None]]]:
-    """Label every shown row of every company or topic. Returns label → item →
-    one entry per shown row ({"label", "about"}, or None if left unlabelled)."""
+    """Label every shown row of every company or topic, `passes` times with a
+    different shuffle each time, and keep the majority. Returns label → item →
+    one entry per shown row ({"label", "about", "votes"}, or None if no pass
+    labelled it)."""
     from concurrent.futures import ThreadPoolExecutor
 
+    passes = passes or LABEL_PASSES
     names = sorted({name for items in data.values() for name in items})
     requests = {
-        name: build_label_request(name, profiles.get(name, ""), data, max_articles, kind)
+        (name, p): build_label_request(
+            name, profiles.get(name, ""), data, max_articles, kind,
+            seed=name if p == 0 else f"{name}#{p}",
+        )
         for name in names
+        for p in range(passes)
     }
-    requests = {n: r for n, r in requests.items() if r[1]}
+    requests = {k: r for k, r in requests.items() if r[1]}
 
-    def work(name):
-        prompt, id_map = requests[name]
-        return name, _label_one_item(client, model, LABEL_SYSTEM_PROMPTS[kind], prompt, id_map)
+    def work(key):
+        prompt, id_map = requests[key]
+        return key, _label_one_item(client, model, LABEL_SYSTEM_PROMPTS[kind], prompt, id_map)
 
+    votes: dict[tuple[str, str, int], list[dict]] = defaultdict(list)
     out: dict[str, dict[str, list]] = defaultdict(dict)
     for label, items in data.items():
         for name, arts in items.items():
             out[label][name] = [None] * len(_real_rows(arts)[:max_articles])
     with ThreadPoolExecutor(max_workers=LABEL_WORKERS) as pool:
-        for done, (name, labels) in enumerate(pool.map(work, requests), 1):
-            id_map = requests[name][1]
+        for done, ((name, p), labels) in enumerate(pool.map(work, requests), 1):
+            id_map = requests[(name, p)][1]
             for row_id, entry in labels.items():
-                label, i = id_map[row_id]
-                out[label][name][i - 1] = entry
+                for label, i in id_map[row_id]:
+                    votes[(label, name, i)].append(entry)
             missing = len(id_map) - len(labels)
-            print(f"  [{done}/{len(requests)}] {name}: {len(labels)} rows labelled"
+            print(f"  [{done}/{len(requests)}] {name} (pass {p + 1}/{passes}): "
+                  f"{len(labels)} articles labelled"
                   + (f", {missing} unlabelled ⚠" if missing else ""))
+    for (label, name, i), entries in votes.items():
+        out[label][name][i - 1] = majority_label(entries)
+    split = sum(1 for e in votes.values() if len({v["label"] for v in e}) > 1)
+    print(f"  passes disagreed on {split}/{len(votes)} rows")
     return out
 
 
@@ -904,7 +1049,7 @@ def row_metrics(
     out: dict[str, dict] = {}
     for label in sorted(set(data) | set(controls)):
         counts = dict.fromkeys(ROW_LABELS, 0)
-        counts.update(clean=0, flagged=0, unlabelled=0)
+        counts.update(clean=0, flagged=0, unlabelled=0, split=0)
         answered: list[str] = []
         padded: list[dict] = []
         # Per-item tallies, kept so bootstrap_row_metrics can resample items
@@ -929,7 +1074,7 @@ def row_metrics(
                     mkt_seen += 1
                 flagged = (
                     is_dup
-                    or classify_date(art, reference_date) != "recent"
+                    or classify_date(art, reference_date) not in ("recent", "partial")
                     or (is_mkt and mkt_seen > mkt_allowance)
                     or _is_not_news(art)
                 )
@@ -937,6 +1082,8 @@ def row_metrics(
                     counts["unlabelled"] += 1
                     continue
                 counts[entry["label"]] += 1
+                if len(set(entry.get("votes") or ())) > 1:
+                    counts["split"] += 1
                 if entry["label"] == "wrong_entity" and entry.get("about"):
                     wrong_about.append(entry["about"])
                 if entry["label"] == "on_target":
@@ -967,6 +1114,16 @@ def row_metrics(
                     "headlines": [a.get("headline", "") for a in real[:3]],
                 })
         control_rows = sum(c["rows"] for c in control_hits)
+        # Metadata over every returned row, shown or not — the same rows the
+        # judge's provider header counts.
+        all_real = [a for arts in data.get(label, {}).values() for a in _real_rows(arts)]
+        no_date, stale, partial = _date_counts(all_real, reference_date)
+        no_publisher = _no_publisher_count(all_real)
+        meta = {
+            "metadata": metadata_score(len(all_real), no_date, stale, partial, no_publisher),
+            "meta_rows": len(all_real), "no_date": no_date, "stale": stale,
+            "partial_date": partial, "no_publisher": no_publisher,
+        }
         labelled = sum(counts[k] for k in ROW_LABELS) + control_rows
         precision = round(10 * counts["clean"] / labelled, 1) if labelled else 0.0
         net = len(answered) - PADDED_ITEM_PENALTY * (len(padded) + len(control_hits))
@@ -981,6 +1138,7 @@ def row_metrics(
             "control_rows": control_rows,
             "labelled_rows": labelled,
             "per_item": per_item,
+            **meta,
             **counts,
         }
     return out
@@ -989,8 +1147,9 @@ def row_metrics(
 def apply_row_metrics(
     scorecard: dict, metrics: dict[str, dict], kind: str = "companies"
 ) -> dict:
-    """Replace the judge's precision and coverage with the harness's, keeping
-    the judge's numbers as `judge_score`, then recompute and re-rank."""
+    """Replace the judge's precision, coverage and metadata_integrity with the
+    harness's, keeping the judge's numbers as `judge_score`, then recompute and
+    re-rank."""
     words = _KIND_WORDS[kind]
     for prov in scorecard["providers"]:
         m = metrics.get(prov["label"])
@@ -1016,6 +1175,17 @@ def apply_row_metrics(
             f"harness: {m['answered']}/{m['universe']} {words['items']} with a clean row; "
             f"{len(m['padded'])} answered only with false positives{controls_c}"
         ))
+        if "metadata" in m:
+            meta_axis = axes["metadata_integrity"]
+            meta_axis["judge_score"] = meta_axis["score"]
+            meta_axis["score"] = m["metadata"]
+            n = m["meta_rows"] or 1
+            meta_axis["evidence"].insert(0, (
+                f"harness: of {m['meta_rows']} rows, {m['no_date']} no-date "
+                f"({100 * m['no_date'] / n:.0f}%), {m['stale']} stale, "
+                f"{m['partial_date']} partial-date, {m['no_publisher']} no-publisher "
+                f"({100 * m['no_publisher'] / n:.0f}%)"
+            ))
         _recompute_provider(prov)
     _rank_providers(scorecard)
     return scorecard
@@ -1161,7 +1331,9 @@ def row_metrics_md(
     lines = [
         f"## {title} (harness — authoritative)",
         "",
-        f"Every shown row was labelled in a separate per-{item} pass; precision",
+        f"Every shown row was labelled in separate per-{item} passes "
+        f"({LABEL_PASSES}, majority kept; *split votes* counts rows the passes "
+        "disagreed on, which are never counted clean without a majority); precision",
         "and coverage are counted from those labels and replace the judge's",
         f"scores (shown in brackets). A row is clean if on-target and not flagged as {flagged}.",
         f"*Padded* {words['items']} were answered only with false positives; {padding} "
@@ -1171,8 +1343,9 @@ def row_metrics_md(
     ctrl_head, ctrl_sep = (" controls hit |", "---|") if kind == "companies" else ("", "")
     lines += [
         f"| Provider | precision | coverage | clean rows | {words['wrong']} | name-drop "
-        f"| not-news | bad URL | flagged | answered | padded |{ctrl_head} unlabelled |",
-        f"|---|---|---|---|---|---|---|---|---|---|---|{ctrl_sep}---|",
+        f"| not-news | bad URL | flagged | answered | padded |{ctrl_head} unlabelled "
+        f"| split votes |",
+        f"|---|---|---|---|---|---|---|---|---|---|---|{ctrl_sep}---|---|",
     ]
     order = sorted(metrics, key=lambda lb: label_to_provider.get(lb, lb))
     for label in order:
@@ -1185,8 +1358,32 @@ def row_metrics_md(
             f"| {m['clean']}/{m['labelled_rows']} | {m['wrong_entity']} | {m['name_drop']} "
             f"| {m['not_news']} | {m['bad_url']} | {m['flagged']} | {m['answered']}/{m['universe']} "
             f"| {len(m['padded'])} |{ctrl} "
-            f"{m['unlabelled']}{' ⚠' if m['unlabelled'] else ''} |"
+            f"{m['unlabelled']}{' ⚠' if m['unlabelled'] else ''} "
+            f"| {m.get('split', 0)} |"
         )
+    if all("metadata" in metrics[lb] for lb in order):
+        judge_meta = {
+            p["label"]: p["axes"]["metadata_integrity"].get("judge_score")
+            for p in scorecard.get("providers", [])
+        }
+        lines += [
+            "",
+            "metadata_integrity is computed from every returned row: 10 minus "
+            f"{METADATA_DATE_WEIGHT} × the undated-or-stale share, "
+            f"{METADATA_PUBLISHER_WEIGHT} × the no-publisher share and "
+            f"{METADATA_PARTIAL_WEIGHT} × the partial-date share (a month-level "
+            "date inside the window). The judge's score is in brackets.",
+            "",
+            "| Provider | metadata_integrity | rows | no-date | stale | partial-date | no-publisher |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for label in order:
+            m = metrics[label]
+            lines.append(
+                f"| {label_to_provider.get(label, label)} | {m['metadata']} "
+                f"({judge_meta.get(label)}) | {m['meta_rows']} | {m['no_date']} | {m['stale']} "
+                f"| {m['partial_date']} | {m['no_publisher']} |"
+            )
     for label in order:
         m = metrics[label]
         if not (m["padded"] or m["control_hits"]):
@@ -1248,8 +1445,12 @@ Non-negotiable rules:
    like "many results were off-topic" without examples are malformed and will
    be rejected.
 3. Pre-computed flags in the data are ground truth — use them directly:
-     - `[NO DATE ⚠]`, `STALE>90d ⚠` and `NO PUBLISHER ⚠` drive
-       metadata_integrity. Weight the two unequally:
+     - `[NO DATE ⚠]`, `STALE>90d ⚠`, `PARTIAL DATE ⚠` and `NO PUBLISHER ⚠`
+       drive metadata_integrity, which the harness computes from the header
+       counts and which replaces your score on that axis. A `PARTIAL DATE ⚠`
+       row has a month-level date inside the window: recent, so not a false
+       positive, but imprecise. Duplicates are not metadata. The weighting the
+       harness applies:
          * `no-date` is the severe one. A date cannot be recovered from
            anywhere else in the row, and without it the consumer cannot tell
            whether a story is from this week or three years ago. A large
@@ -1258,8 +1459,8 @@ Non-negotiable rules:
            parentheses — `| NO PUBLISHER ⚠ (reuters.com)` — and a domain is
            usually enough to judge credibility, so the information is degraded
            rather than absent. Weight it at roughly half the severity of
-           `no-date`. A large `no-publisher: N (X%)` share alone should not
-           push this axis below about 5.
+           `no-date`. A provider that never names a publisher, and has no
+           other metadata gap, scores 6.
        Do not treat a named publisher as evidence of quality on its own; judge
        the outlet, whether it arrives as a name or a domain.
      - `[DUP of #N ⚠]` flags and the `dup: N` count in each provider header
@@ -1460,9 +1661,10 @@ carries a label from a separate per-company labelling pass: `[WRONG ENTITY: …]
 (a different organisation, named), `[NAME-DROP]`, `[LABELLED NOT-NEWS]`,
 `[BAD URL]` (the URL does not lead to the story the row describes — the caller
 cannot open or verify it), or no label when on-target. For company queries the harness computes `precision` and
-`coverage` from these labels and they replace your scores on those two axes.
-Still score both with evidence — your view is kept for comparison — but spend
-your attention on metadata_integrity, story_quality and trust.
+`coverage` from these labels, and `metadata_integrity` from the header counts,
+and they replace your scores on those three axes. Still score them with
+evidence — your view is kept for comparison — but spend your attention on
+story_quality and trust.
 
 __RUBRIC__
 
@@ -1538,9 +1740,10 @@ story the row describes — the caller cannot open or verify it), or no label
 when on-topic. The harness
 computes `precision` and `coverage` from these labels, allowing
 __MKT_ALLOWANCE__ market-report pages per topic as the note above says, and
-they replace your scores on those two axes. Still score both with evidence —
-your view is kept for comparison — but spend your attention on
-metadata_integrity, story_quality and trust.
+they replace your scores on those two axes; `metadata_integrity` is computed
+from the header counts and replaces yours too. Still score all three with
+evidence — your view is kept for comparison — but spend your attention on
+story_quality and trust.
 
 __RUBRIC__
 
@@ -1709,7 +1912,12 @@ def _format_article(
         date = "NO DATE ⚠"
     else:
         raw = art.get("published_date_clean") or art.get("published_date") or ""
-        date = f"{raw} STALE>{STALE_DAYS}d ⚠" if bucket == "stale" else raw
+        if bucket == "stale":
+            date = f"{raw} STALE>{STALE_DAYS}d ⚠"
+        elif bucket == "partial":
+            date = f"{raw} PARTIAL DATE ⚠"
+        else:
+            date = raw
     headline = art.get("headline", "").strip()
     source = art.get("published_by", "").strip()
     url = art.get("document_url", "").strip()
@@ -1734,10 +1942,10 @@ def _format_article(
     return lines
 
 
-def _date_counts(arts: list[dict], reference_date: datetime) -> tuple[int, int]:
-    no_date = sum(1 for a in arts if classify_date(a, reference_date) == "no_date")
-    stale = sum(1 for a in arts if classify_date(a, reference_date) == "stale")
-    return no_date, stale
+def _date_counts(arts: list[dict], reference_date: datetime) -> tuple[int, int, int]:
+    """(no_date, stale, partial) counts."""
+    buckets = [classify_date(a, reference_date) for a in arts]
+    return buckets.count("no_date"), buckets.count("stale"), buckets.count("partial")
 
 
 def _no_publisher_count(arts: list[dict]) -> int:
@@ -1756,7 +1964,7 @@ def _group_summary(
     universe: int,
     kind: str,
 ) -> list[str]:
-    no_date, stale = _date_counts(all_real, reference_date)
+    no_date, stale, partial = _date_counts(all_real, reference_date)
     no_publisher = _no_publisher_count(all_real)
     total = len(all_real)
 
@@ -1770,6 +1978,7 @@ def _group_summary(
             f"PROVIDER {label}  |  answered: {answered}/{universe} {kind_plural}  "
             f"|  total articles: {total}  |  errors: {total_errors}  "
             f"|  no-date: {with_pct(no_date)}  |  stale (>{STALE_DAYS}d): {with_pct(stale)}  "
+            f"|  partial-date: {with_pct(partial)}  "
             f"|  no-publisher: {with_pct(no_publisher)}  "
             f"|  dup: {with_pct(total_dups)}  |  mkt-report: {with_pct(total_mkt)}  "
             f"|  not-news: {with_pct(total_not_news)}"
@@ -1788,7 +1997,7 @@ def _item_header(
     mkt: int,
     not_news: int,
 ) -> str:
-    no_date, stale = _date_counts(real, reference_date)
+    no_date, stale, partial = _date_counts(real, reference_date)
     no_publisher = _no_publisher_count(real)
     parts = [f"{len(real)} articles"]
     if errors:
@@ -1799,6 +2008,8 @@ def _item_header(
         parts.append(f"{no_publisher} no-publisher")
     if stale:
         parts.append(f"{stale} stale")
+    if partial:
+        parts.append(f"{partial} partial-date")
     if dup:
         parts.append(f"{dup} dup")
     if mkt:

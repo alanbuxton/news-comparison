@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 import pytest
 
 from analyse import (
+    label_rows,
+    majority_label,
+    metadata_score,
     CAP_PRECISION_LIMIT,
     CAP_PRECISION_THRESHOLD,
     CAP_METADATA_HARD_LIMIT,
@@ -222,6 +225,20 @@ class TestClassifyDate:
         just_over = REF - timedelta(days=STALE_DAYS + 1)
         art = {"published_date_clean": just_over.isoformat()}
         assert classify_date(art, REF) == "stale"
+
+    def test_month_in_window_is_partial(self):
+        assert classify_date({"published_date": "April 2026 (exact date not provided)"}, REF) == "partial"
+        assert classify_date({"published_date": "2026-03"}, REF) == "partial"
+
+    def test_month_before_window_is_stale(self):
+        assert classify_date({"published_date": "November 2021"}, REF) == "stale"
+
+    def test_bare_year_straddling_window_is_no_date(self):
+        assert classify_date({"published_date": "2026"}, REF) == "no_date"
+
+    def test_date_only_mentioned_in_prose_is_ignored(self):
+        art = {"published_date": "Not specified; the article refers to a June 2024 statement"}
+        assert classify_date(art, REF) == "no_date"
 
     def test_naive_datetime_treated_as_utc(self):
         naive_iso = "2026-04-19T12:00:00"   # no tz
@@ -1095,7 +1112,8 @@ class TestLabelRequest:
     def test_rows_are_shuffled_under_opaque_ids_and_mapped_back(self):
         rows = _zeta(3) + _zeta(2, provider="Exa")
         prompt, id_map = build_label_request("ZETA TECHNICAL SERVICES", "", _groups(rows), 20)
-        assert sorted(id_map.values()) == [("A", 1), ("A", 2), ("B", 1), ("B", 2), ("B", 3)]
+        # z.com/0 and z.com/1 were returned by both providers: one article each.
+        assert sorted(id_map.values()) == [[("A", 1), ("B", 1)], [("A", 2), ("B", 2)], [("B", 3)]]
         assert "Provider" not in prompt and "PROVIDER" not in prompt
         assert "none supplied" in prompt
 
@@ -1413,5 +1431,82 @@ class TestIndustryRowLabels:
         assert "0/1 topics with a clean row" in ev["coverage"]["evidence"][0]
         md = row_metrics_md(metrics, card, {"A": "Exa"}, kind="industries")
         assert "## Row labels (harness" in md and "controls hit" not in md
-        header, sep, row = [l for l in md.splitlines() if l.startswith("|")]
+        header, sep, row = [l for l in md.splitlines() if l.startswith("|")][:3]
         assert header.count("|") == sep.count("|") == row.count("|")
+
+
+class TestMetadataScore:
+    def test_clean(self):
+        assert metadata_score(10, 0, 0, 0, 0) == 10.0
+
+    def test_no_publisher_alone_stays_clear_of_caps(self):
+        assert metadata_score(100, 0, 0, 0, 100) == 6.0
+
+    def test_large_undated_share_reaches_hard_cap(self):
+        assert metadata_score(100, 42, 0, 0, 0) <= 3
+
+    def test_partial_dates_cost_less_than_missing(self):
+        assert metadata_score(10, 0, 0, 5, 0) > metadata_score(10, 5, 0, 0, 0)
+
+    def test_metadata_replaces_judge_score(self):
+        rows = [_crow("Acme", "https://a.com/1", provider="Exa")]
+        rows[0]["published_by"] = ""
+        metrics = row_metrics(_groups(rows), {}, _labels(A={"Acme": ["on_target"]}), REF, 20)
+        card = {"providers": [_prov(label="A")]}
+        apply_row_metrics(card, metrics)
+        axis = card["providers"][0]["axes"]["metadata_integrity"]
+        assert axis["score"] == 6.0 and "judge_score" in axis
+
+
+class TestPartialDateRowIsClean:
+    def test_partial_date_on_target_row_counts_clean(self):
+        row = _crow("Acme", "https://a.com/1", provider="Exa")
+        row["published_date_clean"], row["published_date"] = "", "April 2026"
+        m = row_metrics(_groups([row]), {}, _labels(A={"Acme": ["on_target"]}), REF, 20)["A"]
+        assert m["clean"] == 1 and m["partial_date"] == 1
+
+
+class TestMajorityLabel:
+    def _v(self, *labels):
+        return [{"label": l, "about": ""} for l in labels]
+
+    def test_majority_wins(self):
+        assert majority_label(self._v("on_target", "name_drop", "on_target"))["label"] == "on_target"
+
+    def test_no_majority_is_never_clean(self):
+        assert majority_label(self._v("on_target", "name_drop", "wrong_entity"))["label"] == "name_drop"
+        assert majority_label(self._v("on_target", "wrong_entity"))["label"] == "wrong_entity"
+
+    def test_votes_are_kept(self):
+        assert majority_label(self._v("on_target", "name_drop", "on_target"))["votes"] == \
+            ["on_target", "name_drop", "on_target"]
+
+
+class TestSharedUrlLabelledOnce:
+    def test_every_description_is_shown(self):
+        a = _crow("Acme", "https://a.com/1", provider="Exa", headline="Lead text story")
+        b = _crow("Acme", "https://a.com/1", provider="Perplexity Agent", headline="Acme-focused summary")
+        prompt, id_map = build_label_request("Acme", "", _groups([a, b]), 20)
+        assert list(id_map.values()) == [[("A", 1), ("B", 1)]]
+        assert "Also described as: Acme-focused summary" in prompt
+
+    def test_label_rows_applies_one_vote_to_every_provider(self):
+        a = _crow("Acme", "https://a.com/1", provider="Exa")
+        b = _crow("Acme", "https://a.com/1", provider="Perplexity Agent")
+
+        class Resp:
+            stop_reason = "end_turn"
+            class _B:
+                type = "text"
+                text = '{"rows": [{"id": "r1", "label": "name_drop"}]}'
+            content = [_B()]
+
+        class Client:
+            class messages:
+                @staticmethod
+                def create(**kw):
+                    return Resp()
+
+        out = label_rows(Client(), "m", _groups([a, b]), {}, 20, passes=3)
+        assert out["A"]["Acme"][0]["label"] == out["B"]["Acme"][0]["label"] == "name_drop"
+        assert out["A"]["Acme"][0]["votes"] == ["name_drop"] * 3
