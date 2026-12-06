@@ -17,6 +17,10 @@ uv add <package>       # add dependency
 uv add --dev <package> # add dev dependency
 ```
 
+## Git
+
+Commit directly to `main`. Do not create a branch unless asked to.
+
 ## Project structure
 
 | File | Purpose |
