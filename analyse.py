@@ -119,8 +119,15 @@ _MONTHS = {m: i for i, m in enumerate(
 # Anchored at the start so a date the provider merely mentions ("Not
 # specified; the article refers to a June 2024 statement") is not read as the
 # publication date.
+#
+# A full date with trailing commentary ("19 October 2026 (listed as last
+# updated)", "September 18, 2026 (effective date)") or a magazine issue range
+# ("September 14–21, 2026", "November 23/30, 2026") is also read only to the
+# month: the commentary usually says it is not the publication date, so it is
+# credited as recent-enough but not as exact metadata.
 _PARTIAL_DATE_RE = re.compile(
-    r"^\s*(?:(?P<month>[A-Za-z]+)\s+(?:\d{1,2},?\s+)?(?P<my>\d{4})"
+    r"^\s*(?:(?:\d{1,2}\s+)?(?P<month>[A-Za-z]+)\.?\s+"
+    r"(?:\d{1,2}(?:\s*[–/-]\s*\d{1,2})?,?\s+)?(?P<my>\d{4})"
     r"|(?P<iy>\d{4})-(?P<im>\d{2})(?!-\d{2}\b)"
     r"|(?P<y>\d{4}))\b"
 )
@@ -2412,7 +2419,9 @@ def build_evidence_index(
 # Evidence that legitimately names an entity as EMPTY or FAILED must not be
 # flagged as a hallucination — only positive claims about absent data are.
 _NEGATIVE_EVIDENCE_RE = re.compile(
-    r"zero|no results|no articles|0 articles|returned no|empty|error|answered \d+/\d+",
+    r"zero|no results|no articles|0 articles|returned no|empty|error|answered \d+/\d+"
+    r"|missed|returned nothing|unanswered|no coverage|not covered"
+    r"|did not (?:return|find|answer|cover)|failed to (?:return|find|answer|cover)",
     re.I,
 )
 

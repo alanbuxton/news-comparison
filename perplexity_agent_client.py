@@ -18,7 +18,7 @@ purpose.
 """
 
 import requests
-from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, parse_loose_date
+from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, log_undated, parse_loose_date
 from queries import company_prose_query, industry_prose_query, industry_str
 from datetime import date, datetime, timezone
 import json
@@ -87,8 +87,8 @@ def parse_perplexity_responses(perplexity_content: list, query_context: str) -> 
             # undated, not an error row.
             pub_date = parse_loose_date(item.get("published_date", ""))
             if pub_date is None:
-                log_error(PROVIDER_NAME, "PARSE_DATE", query_context,
-                          f"unrecognised published_date: {item.get('published_date')!r}", item)
+                log_undated(PROVIDER_NAME, query_context,
+                            item.get("published_date", ""), item.get("document_url", ""))
             item["published_date_clean"] = pub_date or ""
             item.setdefault("published_date", "")
             articles.append(item)

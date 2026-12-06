@@ -1,5 +1,5 @@
 from linkup import LinkupClient
-from utils import LINKUP_API_KEY, MAX_DATE, MIN_DATE, log_error, parse_loose_date
+from utils import LINKUP_API_KEY, MAX_DATE, MIN_DATE, log_error, log_undated, parse_loose_date
 from queries import company_prose_query, industry_prose_query
 import json
 from datetime import datetime, timezone
@@ -66,6 +66,19 @@ def output_schema():
     }
     return json.dumps(schema)
 
+# Do not add date-format wording here. Tried on 2026-12-06 against the full
+# query list (Linkup only):
+# - "YYYY-MM-DD, YYYY-MM if only the month is known, empty if the source does
+#   not show it": exact dates fell from 56% of rows to 33%. Linkup took
+#   "empty" as leave to drop dates it otherwise gives.
+# - the same without the "empty" clause, "with no explanatory text": undated
+#   rows fell from 109 to 26, but by invention. Where the baseline had an
+#   exact date and this gave only a month, the month was wrong in 10 of 19;
+#   "未注明" / "Not stated" came back as "2026-02" / "2026-06", "2025/2026" as
+#   "2035". A month-level date is clean for precision, so this would reward
+#   made-up metadata.
+# Linkup's own prose ("Not specified in the provided source") is the honest
+# answer; the analysis reads what can be read (analyse.partial_date_range).
 OUTPUT_INSTRUCTION = (
     "Return the source title, publication date, publication name and URL for "
     "each news item, with a summary of 2-3 sentences."
@@ -104,8 +117,8 @@ def item_to_article(item: dict, query_context: str):
         # an unreadable date is left blank and scored as undated.
         pub_date = parse_loose_date(item.get('publication_date', ''))
         if pub_date is None:
-            log_error(PROVIDER_NAME, "PARSE_DATE", query_context,
-                      f"unrecognised publication_date: {item.get('publication_date')!r}", item)
+            log_undated(PROVIDER_NAME, query_context,
+                        item.get('publication_date', ''), item.get('url', ''))
         return {
             "headline": item['headline'],
             "published_date_clean": pub_date or "",

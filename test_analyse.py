@@ -230,6 +230,18 @@ class TestClassifyDate:
         assert classify_date({"published_date": "April 2026 (exact date not provided)"}, REF) == "partial"
         assert classify_date({"published_date": "2026-03"}, REF) == "partial"
 
+    @pytest.mark.parametrize("raw", [
+        "19 March 2026 (listed as last updated)",
+        "March 18, 2026 (effective date)",
+        "March 14–21, 2026",
+        "March 23/30, 2026",
+    ])
+    def test_annotated_date_or_issue_range_is_partial(self, raw):
+        assert classify_date({"published_date": raw}, REF) == "partial"
+
+    def test_vague_period_is_no_date(self):
+        assert classify_date({"published_date": "Late 2026; exact date not specified"}, REF) == "no_date"
+
     def test_month_before_window_is_stale(self):
         assert classify_date({"published_date": "November 2021"}, REF) == "stale"
 
@@ -921,6 +933,24 @@ class TestVariantEvidenceIndex:
             "label": "A",
             "axes": {"precision": {"score": 5, "evidence": [
                 "Klockner Pentaplast: returned a clean Reuters item"]}},
+        }]}
+        assert verify_evidence(scorecard, alias_map, answered) == 0
+
+    @pytest.mark.parametrize("ev", [
+        "Small firms missed, including Borouge and Deloitte",
+        "Borouge returned nothing",
+        "Borouge was unanswered",
+        "Provider did not return anything for Borouge",
+    ])
+    def test_citing_a_miss_is_not_a_hallucination(self, ev):
+        """Seen in the 2026-12-06 run: an accurate list of missed companies was
+        flagged because "missed" was not recognised as negative evidence."""
+        rows = [_crow("Klöckner Pentaplast", "https://r.com/a")]
+        _, p2l = make_anonymization(["Exa"])
+        alias_map, answered = build_evidence_index(rows, p2l, "companies")
+        alias_map["borouge"] = {"borouge"}
+        scorecard = {"providers": [{
+            "label": "A", "axes": {"coverage": {"score": 5, "evidence": [ev]}},
         }]}
         assert verify_evidence(scorecard, alias_map, answered) == 0
 

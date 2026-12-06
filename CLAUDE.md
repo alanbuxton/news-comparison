@@ -323,6 +323,15 @@ string (`partial_date_range`): a month that could fall in the window is
 previously "undated"); a bare year straddling the window stays `no_date`. Only
 the start of the string counts, so a date merely mentioned in prose is not read
 as the publication date. `published_date_clean` is unchanged.
+Since 2026-12-06 it also reads a leading full date with commentary ("19
+October 2026 (listed as last updated)") and a magazine issue range
+("September 14–21, 2026"), both to the month only, since the commentary
+usually says it is not the publication date. Asking Linkup for a cleaner date
+format was tried and rejected: one wording halved its exact dates, the other
+made it invent months (see the comment above `OUTPUT_INSTRUCTION` in
+`linkup_client.py`). Undated articles are noted one line each in
+`errors/{Provider}-undated.log`, not in `{Provider}.log`, which now holds only
+real failures.
 
 **Why metadata_integrity is computed, not judged:** every input is a harness
 count, yet the judge scored identical counts (100% no-publisher, nothing else)

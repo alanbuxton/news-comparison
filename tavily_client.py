@@ -1,5 +1,5 @@
 from tavily import TavilyClient
-from utils import TAVILY_API_KEY, MAX_DATE, MIN_DATE, log_error, parse_loose_date
+from utils import TAVILY_API_KEY, MAX_DATE, MIN_DATE, log_error, log_undated, parse_loose_date
 from queries import company_keyword_query, industry_keyword_query
 import json
 from datetime import datetime, timezone
@@ -59,8 +59,7 @@ def parse_published_date(raw: str, query_context: str):
         return ""
     parsed = parse_loose_date(raw)
     if parsed is None:
-        log_error(PROVIDER_NAME, "PARSE_DATE", query_context,
-                  f"unrecognised published_date format: {raw!r}", {"published_date": raw})
+        log_undated(PROVIDER_NAME, query_context, raw)
         return ""
     return parsed
 

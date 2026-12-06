@@ -68,6 +68,18 @@ def set_error_log_dir(dir_path: str):
     global ERROR_LOG_DIR
     ERROR_LOG_DIR = dir_path
 
+def log_undated(provider: str, query_context: str, raw_date: str, url: str = ""):
+    """Note an article kept without a clean date, one line each, in
+    {run_dir}/errors/{Provider}-undated.log. Not an error: the row is in the
+    CSV with its raw date string, and the analysis decides whether it is
+    undated, month-level ("partial") or stale. Kept apart from {Provider}.log so
+    that file holds only real API and parse failures."""
+    os.makedirs(ERROR_LOG_DIR, exist_ok=True)
+    time_str = datetime.now(tz=timezone.utc).strftime("%H:%M:%S")
+    with open(os.path.join(ERROR_LOG_DIR, f"{provider}-undated.log"), "a") as f:
+        f.write(f"[{time_str}] {query_context} | {raw_date!r} | {url}\n")
+
+
 def log_error(provider: str, error_type: str, query_context: str, error_message: str, data: dict = None):
     """
     Log errors to a file organized by provider and date.
