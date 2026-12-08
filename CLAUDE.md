@@ -28,6 +28,7 @@ Commit directly to `main`. Do not create a branch unless asked to.
 |---|---|
 | `main.py` | Runs all providers at their lineup tiers, writes companies.csv + industries.csv + queries.json |
 | `analyse.py` | Calls Claude API with anonymised data, writes analysis markdown |
+| `audit_urls.py` | Fetches a run's article URLs and checks each page's own date, title and site against the provider's row; writes `{run}/url-audit/` |
 | `history.py` | Regenerates `docs/rank-history-{companies,industries}.svg` and the README's results-history tables from `results/history.csv`; append each new run's ranks there, and add an entry to `ERAS` when the scoring method changes |
 | `examples.py` | Company names, company profiles, made-up control companies and industry/location combos |
 | `utils.py` | Shared config: API key loading, 90-day date window, error logging, `publisher_domain`, usage/spend logging and `LIST_PRICES_USD` |
@@ -474,6 +475,34 @@ already in the CSV, so a provider enabled since cannot enter the analysis having
 answered nothing but made-up names, and it refuses a run that already has
 controls. The controls are queried a day or more after the real companies,
 which matters little for names that should return nothing.
+
+**Why `audit_urls.py` exists:** every check in the analysis works on what a
+provider *says* about a row; nothing opens the page. For Exa and Perplexity
+Search that is close to the page (title and snippet come from it); for Linkup
+and the Perplexity Agent a model writes the headline, date, publisher and
+summary, so a re-dated or dead article passes as clean. `audit_urls.py` fetches
+rows' URLs and compares the page's own date (meta tags / JSON-LD), title and
+site name. On the 2026-11-28 run (all Agent and Linkup rows, 40 sampled from
+each other provider; fetched 2026-12-08):
+- The Perplexity Agent dated 10 articles from outside the 90-day window as
+  November 2026: Economic Times pieces from 2021 and 2025, FreshPlaza from 2012
+  and 2024. That is 10 of the 221 Agent rows whose page carries a date (~5%);
+  5 company rows (HPCL Mittal Energy, CHEP, Klöckner Pentaplast) and 5 industry
+  rows (Packaging Boxes | IN, Road Freight | Europe). Linkup did it once (a June
+  2024 Observer Voice article dated November 2026, 1 of 140). None in the
+  samples from Exa, Perplexity Search or Syracuse, whose dates come from the
+  page or their own pipeline.
+- About 10 Agent rows put a specific headline on a section or index page
+  (euwid-paper.com `/archive/`, `/topic/statistics/`, constructionbriefing.com
+  `/news/europe`), the class the `bad_url` label exists for.
+- Dead URLs are rare: Linkup 5 of 343, Agent 2 of 349 (a 404 and a redirect to
+  the front page), none in the other samples. No sign of wholesale fabricated
+  URLs, Sonar's old failure mode.
+- 14–28% of URLs per provider cannot be checked (403s, timeouts, bot walls) and
+  ~60 Agent pages carry no machine-readable date, so these are floors.
+"Provider earlier than page" is not a finding: it is nearly always a page whose
+date tags hold its last-modified time or today's date. The audit is not yet
+part of the analysis, so the re-dated rows still count as recent and clean.
 
 **Why the system prompt forbids hedging:** The point of this tool is to get honest competitive intelligence about where Syracuse falls short. A model that hedges or refuses to rank defeats the purpose.
 
