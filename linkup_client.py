@@ -1,25 +1,29 @@
 from linkup import LinkupClient
-from utils import LINKUP_API_KEY, MAX_DATE, MIN_DATE, log_error, log_undated, parse_loose_date
+from utils import LINKUP_API_KEY, MAX_DATE, MIN_DATE, log_error, log_undated, parse_loose_date, record_call
 from queries import company_prose_query, industry_prose_query
 import json
 from datetime import datetime, timezone
 
 PROVIDER_NAME = "Linkup"
+# Linkup's `depth`: "standard" is one retrieval pass, "deep" searches, reads
+# and searches again. Its API returns no cost, so utils.LIST_PRICES_USD is used.
+DEFAULT_TIER = "deep"
+TIERS = ("standard", "deep")
 
-def get_industry_articles_for(industry: str, industry_str: str, location: str):
+def get_industry_articles_for(industry: str, industry_str: str, location: str, tier: str = DEFAULT_TIER):
     query = industry_query(industry, industry_str, location)
     query_context = f"industry={industry}, industry_str={industry_str}, location={location}"
-    results = do_query(query, query_context)
+    results = do_query(query, query_context, tier)
     articles = []
     for item in results['articles']:
         article = item_to_article(item, query_context)
         articles.append(article)
     return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
 
-def get_company_articles_for(company: str):
+def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     query = company_query(company)
     query_context = f"company={company}"
-    results = do_query(query, query_context)
+    results = do_query(query, query_context, tier)
     articles = []
     for item in results['articles']:
         article = item_to_article(item, query_context)
@@ -90,24 +94,27 @@ def industry_query(industry, industry_context, location):
 def company_query(company_name):
     return f"{company_prose_query(company_name)}\n{OUTPUT_INSTRUCTION}"
 
-def do_query(query, query_context: str):
+def do_query(query, query_context: str, tier: str = DEFAULT_TIER):
     if LINKUP_API_KEY is None or LINKUP_API_KEY.strip() == '' or LINKUP_API_KEY == 'my_linkup_key':
         return {'articles': []}
     
     try:
         client = LinkupClient(api_key=LINKUP_API_KEY)
         response = client.search(query=query,
-            depth="deep",
+            depth=tier,
             output_type="structured",
             structured_output_schema=output_schema(),
             include_images=False,
             from_date=MIN_DATE,
             to_date=MAX_DATE,
         )
-        return response
     except Exception as e:
+        record_call(PROVIDER_NAME, tier, query_context, ok=False)
         log_error(PROVIDER_NAME, "API_QUERY", query_context, str(e), {"query": query[:400]})
         return {'articles': []}
+    record_call(PROVIDER_NAME, tier, query_context, ok=True,
+                n_results=len(response.get('articles', [])) if isinstance(response, dict) else None)
+    return response
 
 def item_to_article(item: dict, query_context: str):
     try:

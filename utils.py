@@ -76,7 +76,7 @@ def log_undated(provider: str, query_context: str, raw_date: str, url: str = "")
     that file holds only real API and parse failures."""
     os.makedirs(ERROR_LOG_DIR, exist_ok=True)
     time_str = datetime.now(tz=timezone.utc).strftime("%H:%M:%S")
-    with open(os.path.join(ERROR_LOG_DIR, f"{provider}-undated.log"), "a") as f:
+    with open(os.path.join(ERROR_LOG_DIR, f"{_label(provider)}-undated.log"), "a") as f:
         f.write(f"[{time_str}] {query_context} | {raw_date!r} | {url}\n")
 
 
@@ -97,7 +97,7 @@ def log_error(provider: str, error_type: str, query_context: str, error_message:
     time_str = timestamp.strftime("%H:%M:%S")
 
     # Create filename: {run_dir}/errors/{Provider}.log
-    log_file = os.path.join(ERROR_LOG_DIR, f"{provider}.log")
+    log_file = os.path.join(ERROR_LOG_DIR, f"{_label(provider)}.log")
     
     error_entry = {
         "timestamp": timestamp.isoformat(),
@@ -116,3 +116,84 @@ def log_error(provider: str, error_type: str, query_context: str, error_message:
         if data:
             f.write(f"Data: {json.dumps(data, indent=2)}\n")
         f.write("-" * 80 + "\n")
+
+# ---------------------------------------------------------------------------
+# Spend tracking
+#
+# Every API call is recorded, one JSON line each, in {run_dir}/usage.jsonl:
+# which provider label it was made for, at which tier, whether it succeeded,
+# and what it cost. Cost comes from the provider's own response where the API
+# reports one (Exa's costDollars, the Perplexity Agent's usage.cost) and from
+# LIST_PRICES_USD otherwise. analyse.py totals it per provider and divides by
+# clean rows; cost is reported, never scored.
+# ---------------------------------------------------------------------------
+
+# Per successful call, USD, at the settings the clients use. Checked 2026-12-08.
+# Update the date and the figure together when a price changes; runs record the
+# price they used, so old runs are not reinterpreted.
+LIST_PRICES_CHECKED = "2026-12-08"
+LIST_PRICES_USD = {
+    # docs.linkup.so search overview, "Pricing": structured output carries a
+    # $0.001 premium over searchResults. linkup.so/pricing shows only
+    # "$0.005 - $0.006" and omits deep; the docs table is the specific one.
+    ("Linkup", "standard"): 0.006,
+    ("Linkup", "deep"): 0.055,
+    # docs.perplexity.ai/getting-started/pricing: $5 / 1k requests (search_type
+    # not "fast"), billed per successful request.
+    ("Perplexity Search", None): 0.005,
+    # Syracuse's published list price. Left unset until there is one: a cost
+    # the author of Syracuse chose for this table would not be credible.
+    ("Syracuse", None): None,
+}
+
+USAGE_LOG_NAME = "usage.jsonl"
+_provider_label = None
+
+
+class provider_scope:
+    """Attribute calls, error logs and usage to a provider *label* rather than
+    the client's own PROVIDER_NAME, so "Linkup (deep)" and "Linkup (standard)"
+    in one run keep separate logs. main.py wraps each client call in one."""
+    def __init__(self, label: str):
+        self.label = label
+
+    def __enter__(self):
+        global _provider_label
+        self._prev, _provider_label = _provider_label, self.label
+        return self
+
+    def __exit__(self, *exc):
+        global _provider_label
+        _provider_label = self._prev
+
+
+def _label(provider: str) -> str:
+    return _provider_label or provider
+
+
+def record_call(provider: str, tier, query_context: str, ok: bool,
+                cost_usd: float | None = None, cost_source: str | None = None,
+                n_results: int | None = None):
+    """Record one API call. Pass `cost_usd` only when the provider's response
+    reported it (`cost_source="response"`); otherwise the list price for
+    (provider, tier) is used for a successful call. Failed calls are recorded
+    with no cost: none of these APIs documents billing for them."""
+    if cost_usd is None and ok:
+        price = LIST_PRICES_USD.get((provider, tier))
+        if price is not None:
+            cost_usd, cost_source = price, f"list price {LIST_PRICES_CHECKED}"
+    entry = {
+        "timestamp": datetime.now(tz=timezone.utc).isoformat(),
+        "provider": _label(provider),
+        "client": provider,
+        "tier": tier,
+        "query_context": query_context,
+        "ok": ok,
+        "n_results": n_results,
+        "cost_usd": cost_usd,
+        "cost_source": cost_source if cost_usd is not None else None,
+    }
+    run_dir = os.path.dirname(ERROR_LOG_DIR.rstrip("/")) or "."
+    os.makedirs(run_dir, exist_ok=True)
+    with open(os.path.join(run_dir, USAGE_LOG_NAME), "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")

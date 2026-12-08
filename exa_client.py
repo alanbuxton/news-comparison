@@ -1,14 +1,19 @@
-from utils import EXA_API_KEY, MIN_DATE, MAX_DATE, log_error
+from utils import EXA_API_KEY, MIN_DATE, MAX_DATE, log_error, record_call
 from datetime import datetime
 from exa_py import Exa
 from queries import company_keyword_query, industry_keyword_query
 
 PROVIDER_NAME = "Exa"
+# Exa's `type`: "auto" is its standard single-pass search, "deep" its
+# multi-query one ($7 vs $12 per 1k requests on 2026-12-08). "fast" is listed
+# as legacy at the auto price.
+DEFAULT_TIER = "auto"
+TIERS = ("auto", "deep")
 
-def get_industry_articles_for(industry: str, industry_context: str, location: str):
+def get_industry_articles_for(industry: str, industry_context: str, location: str, tier: str = DEFAULT_TIER):
     query = industry_query(industry, industry_context, location)
     query_context = f"industry={industry}, industry_context={industry_context}, location={location}"
-    resp = do_query(query, query_context)
+    resp = do_query(query, query_context, tier)
     articles = []
     if resp is None: 
         return articles
@@ -17,10 +22,10 @@ def get_industry_articles_for(industry: str, industry_context: str, location: st
         articles.append(article)
     return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
 
-def get_company_articles_for(company: str):
+def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     query = company_query(company)
     query_context = f"company={company}"
-    resp = do_query(query, query_context)
+    resp = do_query(query, query_context, tier)
     articles = []
     if resp is None:
         return articles
@@ -35,7 +40,12 @@ def industry_query(industry, industry_context, location):
 def company_query(company_name):
     return company_keyword_query(company_name)
 
-def do_query(query, query_context: str):
+def response_cost(response):
+    """Exa reports the dollar cost of each call in `costDollars`."""
+    cost = getattr(response, "cost_dollars", None)
+    return getattr(cost, "total", None) if cost is not None else None
+
+def do_query(query, query_context: str, tier: str = DEFAULT_TIER):
     if EXA_API_KEY is None or EXA_API_KEY.strip() == '' or EXA_API_KEY == 'my_exa_key':
         return None
     
@@ -46,15 +56,20 @@ def do_query(query, query_context: str):
             start_published_date=MIN_DATE.isoformat(),
             category="news",
             num_results=20,
-            type="auto",
+            type=tier,
             contents={
                 "highlights": True
             }
         )
-        return response
     except Exception as e:
+        record_call(PROVIDER_NAME, tier, query_context, ok=False)
         log_error(PROVIDER_NAME, "API_QUERY", query_context, str(e), {"query": query[:400]})
         return None
+    cost = response_cost(response)
+    record_call(PROVIDER_NAME, tier, query_context, ok=True, cost_usd=cost,
+                cost_source="response" if cost is not None else None,
+                n_results=len(response.results))
+    return response
 
 def item_to_article(item, query_context: str):
     try:

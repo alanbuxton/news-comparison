@@ -232,3 +232,75 @@ class TestCanonicalQueries:
         expected_prose = q.company_prose_query("Acme")
         assert linkup_client.company_query("Acme").startswith(expected_prose)
         assert perplexity_agent_client.build_company_user_command("Acme").startswith(expected_prose)
+
+
+# ---------------------------------------------------------------------------
+# Spend tracking. Cost comes from the response where the API reports it, from
+# utils.LIST_PRICES_USD otherwise, and is attributed to the provider *label* so
+# two tiers of one client in a run stay apart.
+# ---------------------------------------------------------------------------
+
+import json
+import types
+
+import exa_client as ex
+import utils
+
+
+def _usage(tmp_path):
+    path = tmp_path / utils.USAGE_LOG_NAME
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+class TestUsage:
+    def test_list_price_used_when_response_has_none(self, tmp_path):
+        utils.record_call("Linkup", "standard", "company=X", ok=True, n_results=3)
+        (e,) = _usage(tmp_path)
+        assert e["cost_usd"] == utils.LIST_PRICES_USD[("Linkup", "standard")]
+        assert e["cost_source"].startswith("list price")
+
+    def test_reported_cost_wins_over_list_price(self, tmp_path):
+        utils.record_call("Linkup", "deep", "ctx", ok=True, cost_usd=0.5, cost_source="response")
+        assert _usage(tmp_path)[0]["cost_usd"] == 0.5
+
+    def test_failed_call_has_no_cost(self, tmp_path):
+        utils.record_call("Linkup", "deep", "ctx", ok=False)
+        (e,) = _usage(tmp_path)
+        assert e["ok"] is False and e["cost_usd"] is None
+
+    def test_unpriced_provider_records_call_without_cost(self, tmp_path):
+        utils.record_call("Syracuse", None, "ctx", ok=True)
+        (e,) = _usage(tmp_path)
+        assert e["cost_usd"] is None and e["cost_source"] is None
+
+    def test_scope_labels_usage_and_error_logs(self, tmp_path):
+        with utils.provider_scope("Linkup (standard)"):
+            utils.record_call("Linkup", "standard", "ctx", ok=True)
+            utils.log_error("Linkup", "API_QUERY", "ctx", "boom")
+        utils.record_call("Linkup", "deep", "ctx", ok=True)
+        first, second = _usage(tmp_path)
+        assert first["provider"] == "Linkup (standard)" and first["client"] == "Linkup"
+        assert second["provider"] == "Linkup"
+        assert (tmp_path / "errors" / "Linkup (standard).log").exists()
+
+
+class TestReportedCost:
+    def test_exa_cost_dollars(self):
+        resp = types.SimpleNamespace(cost_dollars=types.SimpleNamespace(total=0.012))
+        assert ex.response_cost(resp) == 0.012
+
+    def test_exa_without_cost(self):
+        assert ex.response_cost(types.SimpleNamespace(cost_dollars=None)) is None
+
+    def test_agent_usage_cost(self):
+        body = {"usage": {"cost": {"currency": "USD", "total_cost": 0.02913}}}
+        assert pxa.response_cost(body) == 0.02913
+
+    @pytest.mark.parametrize("body", [{}, {"usage": {}}, {"usage": {"cost": None}},
+                                      {"usage": {"cost": {"currency": "EUR", "total_cost": 1}}}])
+    def test_agent_cost_missing_or_not_usd(self, body):
+        assert pxa.response_cost(body) is None
+
+    def test_agent_payload_uses_tier(self):
+        assert pxa.build_payload("u", "s", "medium")["preset"] == "medium"
+        assert pxa.build_payload("u", "s")["preset"] == pxa.DEFAULT_TIER

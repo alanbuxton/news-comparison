@@ -18,14 +18,21 @@ purpose.
 """
 
 import requests
-from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, log_undated, parse_loose_date
+from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, log_undated, parse_loose_date, record_call
 from queries import company_prose_query, industry_prose_query, industry_str
 from datetime import date, datetime, timezone
 import json
 
 PROVIDER_NAME = "Perplexity Agent"
 PERPLEXITY_ENDPOINT = "https://api.perplexity.ai/v1/agent"
-PRESET = "low"      # sonar-pro equivalent; fast | low | medium | high, see https://docs.perplexity.ai/docs/agent-api/presets
+# Presets ("effort levels") are the Agent's tiers: fast | low | medium | high,
+# see https://docs.perplexity.ai/docs/agent-api/presets. `low` is the old
+# sonar-pro equivalent. There is no per-preset fee: cost is tokens plus tool
+# calls, which the response reports in usage.cost (Perplexity calls it an
+# estimate; the console's Billing page has the charged amount).
+DEFAULT_TIER = "low"
+TIERS = ("fast", "low", "medium")
+PRESET = DEFAULT_TIER
 TIMEOUT_SECONDS = 300   # agent runs are multi-step and take ~30s+
 
 ARTICLE_SCHEMA = {
@@ -55,11 +62,12 @@ ARTICLE_SCHEMA = {
 }
 
 
-def get_industry_articles_for(industry: str, industry_context: str, location: str):
+def get_industry_articles_for(industry: str, industry_context: str, location: str, tier: str = DEFAULT_TIER):
     query_context = f"industry={industry}, industry_context={industry_context} location={location}"
     payload = build_payload(
         build_industry_user_command(industry, industry_context, location),
         build_industry_system_command(industry, industry_context),
+        tier,
     )
     response = get_news(payload, query_context)
     if response:
@@ -67,11 +75,12 @@ def get_industry_articles_for(industry: str, industry_context: str, location: st
     return []
 
 
-def get_company_articles_for(company: str):
+def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     query_context = f"company={company}"
     payload = build_payload(
         build_company_user_command(company),
         build_company_system_command(company),
+        tier,
     )
     response = get_news(payload, query_context)
     if response:
@@ -187,15 +196,31 @@ def get_news(payload: dict, query_context: str):
             PERPLEXITY_ENDPOINT, headers=headers, json=payload, timeout=TIMEOUT_SECONDS
         )
         response.raise_for_status()
-        return response.json()
+        body = response.json()
     except Exception as e:
+        record_call(PROVIDER_NAME, payload.get("preset"), query_context, ok=False)
         log_error(PROVIDER_NAME, "API_QUERY", query_context, str(e), {"payload": payload})
+        return None
+    cost = response_cost(body)
+    record_call(PROVIDER_NAME, payload.get("preset"), query_context, ok=True, cost_usd=cost,
+                cost_source="response" if cost is not None else None)
+    return body
+
+
+def response_cost(body) -> float | None:
+    """usage.cost.total_cost, in USD, when the response carries it."""
+    try:
+        cost = body["usage"]["cost"]
+        if cost.get("currency", "USD") != "USD":
+            return None
+        return float(cost["total_cost"])
+    except (KeyError, TypeError, ValueError, AttributeError):
         return None
 
 
-def build_payload(user_command: str, system_command: str):
+def build_payload(user_command: str, system_command: str, tier: str = DEFAULT_TIER):
     return {
-        "preset": PRESET,
+        "preset": tier,
         "instructions": system_command,
         "input": user_command,
         "text": {

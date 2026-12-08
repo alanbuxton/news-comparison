@@ -1,5 +1,5 @@
 import requests
-from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error
+from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, record_call
 from queries import company_keyword_query, industry_keyword_query
 from datetime import date, datetime, timezone
 
@@ -74,10 +74,15 @@ def get_news(query: str, query_context: str):
         headers = {"Authorization": f"Bearer {PERPLEXITY_API_KEY}"}
         response = requests.post(PERPLEXITY_ENDPOINT, headers=headers, json=payload)
         response.raise_for_status()
-        return response.json()
+        body = response.json()
     except Exception as e:
+        record_call(PROVIDER_NAME, None, query_context, ok=False)
         log_error(PROVIDER_NAME, "API_QUERY", query_context, str(e), {"payload": payload})
         return {"results": []}
+    # The Search API reports no cost; utils.LIST_PRICES_USD is used.
+    record_call(PROVIDER_NAME, None, query_context, ok=True,
+                n_results=len(body.get("results") or []) if isinstance(body, dict) else None)
+    return body
 
 def build_payload(query: str):
     return {

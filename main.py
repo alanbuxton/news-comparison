@@ -4,6 +4,8 @@ import argparse
 import csv
 import json
 import random
+from dataclasses import dataclass
+from types import ModuleType
 import syracuse_client
 import perplexity_search_client
 import perplexity_agent_client
@@ -14,21 +16,40 @@ import tavily_client
 from examples import (
     industry_location_examples, company_name_examples, company_profiles, make_control_companies,
 )
-from utils import MIN_DATE, set_error_log_dir, publisher_domain
+from utils import MIN_DATE, set_error_log_dir, publisher_domain, provider_scope
 
-# Excluding NewsAPI because it generates too much noise.
+@dataclass(frozen=True)
+class Provider:
+    """One column of the benchmark: a client module at a given tier. The same
+    client can appear twice at different tiers under different labels."""
+    client: ModuleType
+    tier: str | None = None   # None for clients with no tiers
+
+    def kwargs(self) -> dict:
+        return {"tier": self.tier} if self.tier is not None else {}
+
+    def company_articles(self, company: str):
+        return self.client.get_company_articles_for(company, **self.kwargs())
+
+    def industry_articles(self, industry: str, industry_context: str, location: str):
+        return self.client.get_industry_articles_for(industry, industry_context, location, **self.kwargs())
+
+
+# Excluding NewsAPI because it generates too much noise; Tavily was dropped for
+# poor results.
 # Perplexity ships two different APIs with very different result shapes:
 #   Search — /search, real indexed pages, no publisher field, 20 results max
 #   Agent  — /v1/agent, LLM-synthesised summaries with publisher names
 # Comment out whichever is not wanted for a given run. The Agent client replaced
 # the Sonar (/chat/completions) one, which Perplexity retires on 2026-09-27.
-CLIENTS = {"Exa": exa_client, 
-           "Linkup": linkup_client, 
-        #    "NewsAPI": newsapi_client, 
-           "Perplexity Search": perplexity_search_client, 
-           "Perplexity Agent": perplexity_agent_client, 
-           "Syracuse": syracuse_client, 
-#           "Tavily": tavily_client,
+# Labels stay the bare provider name so results/history.csv lines continue.
+CLIENTS = {"Exa": Provider(exa_client, "auto"),
+           "Linkup": Provider(linkup_client, "deep"),
+        #    "NewsAPI": Provider(newsapi_client),
+           "Perplexity Search": Provider(perplexity_search_client),
+           "Perplexity Agent": Provider(perplexity_agent_client, "low"),
+           "Syracuse": Provider(syracuse_client),
+#           "Tavily": Provider(tavily_client),
         }
 
 def compare_company_results(company: str, csv_writer=None, clients=None):
@@ -38,7 +59,8 @@ def compare_company_results(company: str, csv_writer=None, clients=None):
     
     for provider, client in (clients or CLIENTS).items():
         start_time = datetime.now(tz=timezone.utc)
-        arts = client.get_company_articles_for(company)
+        with provider_scope(provider):
+            arts = client.company_articles(company)
         end_time = datetime.now(tz=timezone.utc)
         duration = end_time - start_time
         arts = filter_recent_real_articles(arts)
@@ -73,14 +95,15 @@ def print_comparison(results_summary, results_details):
     comparison_output = format_comparison(results_summary, results_details)
     print('\n'.join(comparison_output))
 
-def compare_industry_location_results(industry: str, industry_context: str, location: str, csv_writer=None):
+def compare_industry_location_results(industry: str, industry_context: str, location: str, csv_writer=None, clients=None):
     """Compare industry/location results across providers and write to CSV"""
     results_summary = []
     results_details = {}
     
-    for provider, client in CLIENTS.items():
+    for provider, client in (clients or CLIENTS).items():
         start_time = datetime.now(tz=timezone.utc)
-        arts = client.get_industry_articles_for(industry, industry_context, location)
+        with provider_scope(provider):
+            arts = client.industry_articles(industry, industry_context, location)
         end_time = datetime.now(tz=timezone.utc)
         duration = end_time - start_time
         arts = filter_recent_real_articles(arts)
@@ -177,7 +200,8 @@ def print_articles(arts):
     articles_output = format_articles(arts)
     print('\n'.join(articles_output))
 
-def write_query_manifest(run_dir: str, controls: list[str], backfilled: bool = False) -> str:
+def write_query_manifest(run_dir: str, controls: list[str], backfilled: bool = False,
+                         clients: dict | None = None) -> str:
     """Record what was queried and who each company is. analyse.py reads it to
     show the judge company profiles and to score control companies — which,
     answered by nobody, would otherwise leave no trace in the CSV at all."""
@@ -194,6 +218,13 @@ def write_query_manifest(run_dir: str, controls: list[str], backfilled: bool = F
             {"name": name, "profile": "", "control": True} for name in controls
         ],
     }
+    if clients is not None:
+        # Which client and tier each provider label was, so a cost or score can
+        # be read against the tier that produced it.
+        manifest["providers"] = {
+            label: {"client": p.client.PROVIDER_NAME, "tier": p.tier}
+            for label, p in clients.items()
+        }
     with open(path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
     return path
@@ -230,8 +261,9 @@ def add_controls_to_run(run_dir: str) -> str:
     # Still backfilled: the real-company list is that run's CSV, not today's examples.
     return write_query_manifest(run_dir, controls, backfilled=True)
 
-def run_comparison(prefix: str, output_dir: str = 'results'):
+def run_comparison(prefix: str, output_dir: str = 'results', clients: dict | None = None):
     """Run comparison and output results to CSV files"""
+    clients = clients or CLIENTS
     # Create a per-run subdirectory: {output_dir}/{prefix}/
     run_dir = os.path.join(output_dir, prefix)
     os.makedirs(run_dir, exist_ok=True)
@@ -262,7 +294,7 @@ def run_comparison(prefix: str, output_dir: str = 'results'):
         control_companies = make_control_companies(random.SystemRandom())
         for company_name in company_name_examples + control_companies:
             print(f"  - {company_name}")
-            summary, details = compare_company_results(company_name, csv_writer=csv_writer)
+            summary, details = compare_company_results(company_name, csv_writer=csv_writer, clients=clients)
             # Print summary to console
             summary_str = '; '.join([f"{s['provider']} got {s['count']} in {s['duration']:.2f}s" for s in summary])
             print(f"    {summary_str}")
@@ -278,18 +310,19 @@ def run_comparison(prefix: str, output_dir: str = 'results'):
             industry_context = industry_location['industry_context']
             location = industry_location['location']
             print(f"  - {industry} - {industry_context} - {location}")
-            summary, details = compare_industry_location_results(**industry_location, csv_writer=csv_writer)
+            summary, details = compare_industry_location_results(**industry_location, csv_writer=csv_writer, clients=clients)
             # Print summary to console
             summary_str = '; '.join([f"{s['provider']} got {s['count']} in {s['duration']:.2f}s" for s in summary])
             print(f"    {summary_str}")
     
-    manifest_file = write_query_manifest(run_dir, control_companies)
+    manifest_file = write_query_manifest(run_dir, control_companies, clients=clients)
 
     print()
     print("✓ Results written to:")
     print(f"  - {companies_file}")
     print(f"  - {industries_file}")
     print(f"  - {manifest_file}")
+    print(f"  - {os.path.join(run_dir, 'usage.jsonl')} (calls and spend)")
     print(f"  - {run_dir}/errors/ (if any errors occurred)")
 
 def main():

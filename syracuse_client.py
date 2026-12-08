@@ -1,4 +1,4 @@
-from utils import SYRACUSE_API_KEY, log_error
+from utils import SYRACUSE_API_KEY, log_error, record_call
 import requests
 from typing import Union
 from datetime import datetime
@@ -17,10 +17,14 @@ def call_syracuse_activities(endpoint: str, params: Union[dict, list, None], que
         }
         response = requests.get(f"{SYRACUSE_ENDPOINT_BASE}/{endpoint}", headers=headers, params=params)
         response.raise_for_status()
-        return response.json()
+        body = response.json()
     except Exception as e:
+        record_call(PROVIDER_NAME, None, query_context, ok=False)
         log_error(PROVIDER_NAME, "API_QUERY", query_context, str(e), {"params": params})
         return {'results': []}
+    record_call(PROVIDER_NAME, None, query_context, ok=True,
+                n_results=len(body.get('results') or []) if isinstance(body, dict) else None)
+    return body
 
 def get_company_articles_for(company: str):
     query_context = f"company={company}"
