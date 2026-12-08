@@ -489,9 +489,11 @@ each other provider; fetched 2026-12-08):
   and 2024. That is 10 of the 221 Agent rows whose page carries a date (~5%);
   5 company rows (HPCL Mittal Energy, CHEP, Klöckner Pentaplast) and 5 industry
   rows (Packaging Boxes | IN, Road Freight | Europe). Linkup did it once (a June
-  2024 Observer Voice article dated November 2026, 1 of 140). None in the
-  samples from Exa, Perplexity Search or Syracuse, whose dates come from the
-  page or their own pipeline.
+  2024 Observer Voice article dated November 2026, 1 of 140), and Perplexity
+  Search once across two 40-row samples (a 2017 PANews article dated
+  2026-11-23, consistent with the judge's earlier "re-stamped as current"
+  finding). None in the Exa or Syracuse samples. Exa and Syracuse take their
+  dates from the page or their own pipeline.
 - About 10 Agent rows put a specific headline on a section or index page
   (euwid-paper.com `/archive/`, `/topic/statistics/`, constructionbriefing.com
   `/news/europe`), the class the `bad_url` label exists for.
