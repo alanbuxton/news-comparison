@@ -500,8 +500,21 @@ each other provider; fetched 2026-12-08):
 - Dead URLs are rare: Linkup 5 of 343, Agent 2 of 349 (a 404 and a redirect to
   the front page), none in the other samples. No sign of wholesale fabricated
   URLs, Sonar's old failure mode.
-- 14–28% of URLs per provider cannot be checked (403s, timeouts, bot walls) and
+- 14–28% of URLs per provider cannot be fetched (403s, timeouts, bot walls) and
   ~60 Agent pages carry no machine-readable date, so these are floors.
+- For pages that cannot be fetched, three checks need no page: another
+  provider returned the same URL; a date written in the URL; and the Wayback
+  Machine's earliest capture (proof the URL existed, and an upper bound on its
+  publication date). They resolve about half of the blocked URLs (Agent 30 of
+  67, Linkup 23 of 49), and every one they resolve is real. One more Agent
+  re-date surfaced: a 2024 Packaging Gateway project page dated as recent. The
+  archive's earliest capture predates the provider's date on 6 more Agent
+  rows, all section pages (latinfinance.com `/category/…`, reuters.com company
+  pages), which are bad URLs, not re-dated articles. No row's URL date
+  contradicts its provider date. The rest are at the archive's limits and stay
+  unknown, which is not evidence of fabrication. The 7 dead URLs with no
+  archive trace (Linkup 5, Agent 2) could be removed pages or mangled slugs;
+  they cannot be told apart from here.
 "Provider earlier than page" is not a finding: it is nearly always a page whose
 date tags hold its last-modified time or today's date. The audit is not yet
 part of the analysis, so the re-dated rows still count as recent and clean.

@@ -21,6 +21,19 @@ URLs once and compares:
     uv run python audit_urls.py results/2026-11-28 [--per-provider 40] [--seed 0]
     uv run python audit_urls.py results/2026-11-28 --all --providers "Linkup,Perplexity Agent"
 
+A page that cannot be fetched (bot wall, timeout) or is dead gets three
+fallbacks, none of which needs the page:
+- corroborated: another provider in the run returned the same URL
+- url date: a date written in the URL itself (/2026/11/20/, -2026-11-20/)
+- archived: the Wayback Machine's earliest 200 capture. Proves the URL was
+  real, and bounds the publication date: a capture before the provider's date
+  means the provider dated the article later than it can have been published.
+The URL-date check runs on every row, fetched or not.
+
+    uv run python audit_urls.py results/2026-11-28 --from-csv rows-all.csv
+
+re-runs only the fallbacks on an earlier audit's rows, without refetching.
+
 Writes {run}/url-audit/rows-{sampleN|all}.csv and summary-{…}.md. No API keys, plain HTTP GETs.
 Title and publisher matching are crude: read the mismatches in rows.csv before
 drawing conclusions from them.
@@ -32,6 +45,7 @@ import json
 import os
 import random
 import re
+import time
 import unicodedata
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -240,6 +254,159 @@ def compare(row: dict, got: dict) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Fallbacks for pages that cannot be fetched
+# ---------------------------------------------------------------------------
+
+WAYBACK_CDX = "https://web.archive.org/cdx/search/cdx"
+_URL_DATE_PATTERNS = [
+    # /2026/11/20/ or /2026-11-20/ or -2026-11-20/ (Reuters) or /20261120/
+    (re.compile(r"[/_-](20\d\d)[/-](0[1-9]|1[0-2])[/-](0[1-9]|[12]\d|3[01])(?:[/._?-]|$)"), "day"),
+    (re.compile(r"/(20\d\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/"), "day"),
+    (re.compile(r"/(20\d\d)/(0[1-9]|1[0-2])/"), "month"),
+]
+
+
+def url_date(url: str) -> tuple[datetime, str] | None:
+    """A date written into the URL path, and whether it is a day or a month."""
+    path = urlparse(url).path
+    for rx, precision in _URL_DATE_PATTERNS:
+        m = rx.search(path)
+        if m:
+            y, mo = int(m.group(1)), int(m.group(2))
+            d = int(m.group(3)) if precision == "day" else 1
+            try:
+                return datetime(y, mo, d, tzinfo=timezone.utc), precision
+            except ValueError:
+                return None
+    return None
+
+
+def url_date_check(row: dict) -> tuple[str, str]:
+    """(url_date, check): "provider later" when the provider dates the row more
+    than DATE_TOLERANCE_DAYS after the date in its own URL (after the end of
+    the month, for a month-only URL date)."""
+    found = url_date(row["document_url"])
+    if not found:
+        return "", ""
+    when, precision = found
+    prov = _provider_date(row)
+    shown = when.strftime("%Y-%m-%d" if precision == "day" else "%Y-%m")
+    if prov is None:
+        return shown, "provider undated"
+    end = when if precision == "day" else (
+        datetime(when.year + (when.month == 12), when.month % 12 + 1, 1, tzinfo=timezone.utc))
+    diff = (prov.date() - end.date()).days
+    return shown, ("provider later" if diff > DATE_TOLERANCE_DAYS else "match")
+
+
+def wayback_first_capture(url: str, retries: int = 4) -> tuple[str, str]:
+    """(status, timestamp) of the Internet Archive's earliest 200 capture:
+    ("archived", "20211103…"), ("not archived", "") or ("lookup failed", "")."""
+    params = {"url": url, "output": "json", "limit": "1",
+              "fl": "timestamp", "filter": "statuscode:200"}
+    for attempt in range(retries):
+        try:
+            r = requests.get(WAYBACK_CDX, params=params, timeout=40,
+                             headers={"User-Agent": "p-v-s url audit"})
+            if r.status_code in (429, 503):
+                time.sleep(15 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            data = r.json() if r.text.strip() else []
+            return ("archived", data[1][0]) if len(data) > 1 else ("not archived", "")
+        except Exception:
+            time.sleep(3 * (attempt + 1))
+    return "lookup failed", ""
+
+
+def resolve(row: dict, corroborators: set[str]) -> dict:
+    """Fallback evidence for one row. Archive lookups only for rows whose page
+    could not be checked directly."""
+    others = sorted(corroborators - {row["provider"]})
+    u_date, u_check = url_date_check(row)
+    out = {"corroborated_by": "; ".join(others), "url_date": u_date, "url_date_check": u_check,
+           "wayback": "", "wayback_first": "", "wayback_check": "", "resolution": ""}
+    if row["reach"] == "ok":
+        return out
+    if row.get("wayback") in ("archived", "not archived"):
+        # Already answered by an earlier --from-csv pass: keep it.
+        status, ts = row["wayback"], (row.get("wayback_first") or "").replace("-", "")
+    else:
+        status, ts = wayback_first_capture(row["document_url"])
+    out["wayback"] = status
+    if ts:
+        first = datetime.strptime(ts[:8], "%Y%m%d").replace(tzinfo=timezone.utc)
+        out["wayback_first"] = first.strftime("%Y-%m-%d")
+        prov = _provider_date(row)
+        if prov is not None:
+            # A section or index page has been captured for years whatever
+            # story the provider attached to it: that is a bad URL, not a
+            # re-dated article, so it is reported separately.
+            path = urlparse(row["document_url"]).path.lower()
+            index_like = bool(re.search(r"/(category|tag|topic|topics|section|archive|companies|company)/", path)) \
+                or path.rstrip("/").count("/") <= 1
+            if (prov - first).days > DATE_TOLERANCE_DAYS:
+                out["wayback_check"] = "index page" if index_like else "provider later"
+            else:
+                out["wayback_check"] = "consistent"
+    found = [k for k, ok in (("archived", status == "archived"), ("corroborated", others)) if ok]
+    if row["reach"] == "dead":
+        out["resolution"] = ("existed, now gone" if found else
+                             "dead, archive lookup failed" if status == "lookup failed" else
+                             "dead, no trace")
+    else:
+        out["resolution"] = (" + ".join(found) if found else
+                             "archive lookup failed" if status == "lookup failed" else "unresolved")
+    return out
+
+
+def run_corroboration_index(run_dir: str) -> dict[str, set[str]]:
+    by_url: dict[str, set[str]] = defaultdict(set)
+    for kind in ("companies", "industries"):
+        with open(os.path.join(run_dir, f"{kind}.csv"), newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["headline"] != "*** ERROR ***":
+                    by_url[r["document_url"]].add(r["provider"])
+    return by_url
+
+
+def resolution_summary(results: list[dict]) -> str:
+    lines = [
+        "Pages that could not be fetched, or were dead, checked without the page. "
+        "*Archive earlier* = the Wayback Machine captured the URL more than "
+        f"{DATE_TOLERANCE_DAYS} days before the provider's date. *URL date earlier* is "
+        "checked on every row.",
+        "",
+        "| Provider | unverifiable | archived | corroborated only | unresolved | lookup failed "
+        "| dead: existed | dead: no trace | archive earlier than provider date "
+        "| …on an index page | URL date earlier (all rows) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    by_p = defaultdict(list)
+    for r in results:
+        by_p[r["provider"]].append(r)
+    for p in sorted(by_p):
+        rs = by_p[p]
+        unv = [r for r in rs if r["reach"] == "unverifiable"]
+        res = Counter(r["resolution"] for r in unv)
+        archived = sum(v for k, v in res.items() if "archived" in k)
+        dead = Counter(r["resolution"] for r in rs if r["reach"] == "dead")
+        wb_later = sum(1 for r in rs if r["wayback_check"] == "provider later")
+        wb_index = sum(1 for r in rs if r["wayback_check"] == "index page")
+        wb_dated = sum(1 for r in rs if r["wayback_check"])
+        u_later = sum(1 for r in rs if r["url_date_check"] == "provider later")
+        u_dated = sum(1 for r in rs if r["url_date_check"] in ("match", "provider later"))
+        lines.append(
+            f"| {p} | {len(unv)} | {archived} | {res['corroborated']} | {res['unresolved']} "
+            f"| {res['archive lookup failed']} | {dead['existed, now gone']} "
+            f"| {dead['dead, no trace'] + dead['dead, archive lookup failed']}"
+            f"{' (lookup failed: %d)' % dead['dead, archive lookup failed'] if dead['dead, archive lookup failed'] else ''} "
+            f"| {wb_later}/{wb_dated} | {wb_index} | {u_later}/{u_dated} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def sample_rows(run_dir: str, per_provider: int | None, seed: int,
                 providers: set[str] | None = None) -> list[dict]:
     rows = []
@@ -300,28 +467,49 @@ def main():
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--all", action="store_true", help="every row, not a sample")
     ap.add_argument("--providers", help="comma-separated provider names to include")
+    ap.add_argument("--from-csv", help="an earlier audit's rows-*.csv in {run}/url-audit/: "
+                                       "re-run only the fallbacks, without refetching pages")
     args = ap.parse_args()
 
-    providers = {p.strip() for p in args.providers.split(",")} if args.providers else None
-    rows = sample_rows(args.run_dir, None if args.all else args.per_provider, args.seed, providers)
-    scope = "all rows" if args.all else f"{args.per_provider} random rows per provider, seed {args.seed}"
-    print(f"Fetching {len(rows)} URLs…")
-    with ThreadPoolExecutor(args.workers) as ex:
-        fetched = list(ex.map(lambda r: fetch(r["document_url"]), rows))
-    results = [{**row, **compare(row, got)} for row, got in zip(rows, fetched)]
-
     out_dir = os.path.join(args.run_dir, "url-audit")
+    if args.from_csv:
+        src = os.path.join(out_dir, args.from_csv)
+        with open(src, newline="", encoding="utf-8") as f:
+            results = list(csv.DictReader(f))
+        tag = os.path.splitext(args.from_csv)[0].removeprefix("rows-")
+        with open(os.path.join(out_dir, f"summary-{tag}.md"), encoding="utf-8") as f:
+            header = f.read().split("\n\n|")[0]
+        scope = header.split("; ", 1)[1].rstrip(".") if "; " in header else tag
+    else:
+        providers = {p.strip() for p in args.providers.split(",")} if args.providers else None
+        rows = sample_rows(args.run_dir, None if args.all else args.per_provider, args.seed, providers)
+        scope = "all rows" if args.all else f"{args.per_provider} random rows per provider, seed {args.seed}"
+        tag = "all" if args.all else f"sample{args.per_provider}"
+        print(f"Fetching {len(rows)} URLs…")
+        with ThreadPoolExecutor(args.workers) as ex:
+            fetched = list(ex.map(lambda r: fetch(r["document_url"]), rows))
+        results = [{**row, **compare(row, got)} for row, got in zip(rows, fetched)]
+
+    corroboration = run_corroboration_index(args.run_dir)
+    pending = sum(1 for r in results if r["reach"] != "ok")
+    print(f"Fallbacks: corroboration and URL dates for {len(results)} rows, "
+          f"Wayback lookups for {pending}…")
+    # The archive rate-limits hard: one request at a time, with backoff.
+    with ThreadPoolExecutor(1) as ex:
+        extra = list(ex.map(lambda r: resolve(r, corroboration.get(r["document_url"], set())), results))
+    results = [{**r, **e} for r, e in zip(results, extra)]
+
     os.makedirs(out_dir, exist_ok=True)
     cols = ["provider", "kind", "company", "industry", "location", "document_url", "reach", "status",
             "fetch_error", "final_url", "headline", "page_title", "title_overlap", "title_check",
-            "published_date", "page_date_raw", "date_diff_days", "date_check",
-            "published_by", "page_site", "publisher_check"]
-    tag = "all" if args.all else f"sample{args.per_provider}"
+            "published_date", "published_date_clean", "page_date_raw", "date_diff_days", "date_check",
+            "published_by", "page_site", "publisher_check", "corroborated_by", "url_date",
+            "url_date_check", "wayback", "wayback_first", "wayback_check", "resolution"]
     with open(os.path.join(out_dir, f"rows-{tag}.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(results)
-    summary = summarise(results)
+    summary = summarise(results) + "\n" + resolution_summary(results)
     with open(os.path.join(out_dir, f"summary-{tag}.md"), "w", encoding="utf-8") as f:
         f.write(f"# URL audit — {args.run_dir}\n\nFetched {datetime.now(timezone.utc):%Y-%m-%d}; "
                 f"{scope}.\n\n{summary}")
