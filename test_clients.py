@@ -304,3 +304,49 @@ class TestReportedCost:
     def test_agent_payload_uses_tier(self):
         assert pxa.build_payload("u", "s", "medium")["preset"] == "medium"
         assert pxa.build_payload("u", "s")["preset"] == pxa.DEFAULT_TIER
+
+
+# ---------------------------------------------------------------------------
+# Lineups. The regular one runs standard tiers; --tier-sweep adds premium
+# columns labelled by tier; re-querying an old run uses the tier it had.
+# ---------------------------------------------------------------------------
+
+import main
+
+
+class TestLineup:
+    def test_regular_lineup_is_standard_tier(self):
+        tiers = {k: p.tier for k, p in main.CLIENTS.items()}
+        assert tiers["Linkup"] == "standard"
+        assert tiers["Exa"] == "auto"
+        assert tiers["Perplexity Agent"] == "fast"
+
+    def test_tiers_are_valid_for_their_clients(self):
+        for p in main.tier_sweep_lineup().values():
+            if p.tier is not None:
+                assert p.tier in p.client.TIERS
+
+    def test_sweep_labels_every_tiered_column(self):
+        labels = set(main.tier_sweep_lineup())
+        assert {"Linkup (standard)", "Linkup (deep)", "Exa (auto)", "Exa (deep)",
+                "Perplexity Agent (fast)", "Perplexity Agent (medium)",
+                "Syracuse", "Perplexity Search"} == labels
+
+    def test_recorded_tier_wins(self):
+        m = {"providers": {"Linkup": {"client": "Linkup", "tier": "deep"}}}
+        assert main.provider_for_label("Linkup", m).tier == "deep"
+
+    def test_old_run_without_tiers_gets_legacy_tiers(self):
+        assert main.provider_for_label("Linkup", {}).tier == "deep"
+        assert main.provider_for_label("Perplexity Agent", {}).tier == "low"
+        assert main.provider_for_label("Syracuse", {}).tier is None
+
+    def test_sweep_label_resolves(self):
+        assert main.provider_for_label("Exa (deep)", {"providers": {}}).tier == "deep"
+
+    def test_manifest_records_tiers(self, tmp_path):
+        path = main.write_query_manifest(str(tmp_path), [], clients=main.CLIENTS)
+        with open(path) as f:
+            providers = json.load(f)["providers"]
+        assert providers["Linkup"] == {"client": "Linkup", "tier": "standard"}
+        assert providers["Syracuse"] == {"client": "Syracuse", "tier": None}

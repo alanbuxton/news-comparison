@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 PROVIDER_NAME = "Linkup"
 # Linkup's `depth`: "standard" is one retrieval pass, "deep" searches, reads
 # and searches again. Its API returns no cost, so utils.LIST_PRICES_USD is used.
-DEFAULT_TIER = "deep"
+DEFAULT_TIER = "standard"
 TIERS = ("standard", "deep")
 
 def get_industry_articles_for(industry: str, industry_str: str, location: str, tier: str = DEFAULT_TIER):

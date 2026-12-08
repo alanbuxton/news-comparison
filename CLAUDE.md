@@ -6,6 +6,7 @@ Always use `uv run python` — never `python` directly or `pip`.
 
 ```sh
 uv run python main.py 2026-03-08          # run benchmark, saves to results/2026-03-08/
+uv run python main.py 2026-03-08-sweep --tier-sweep   # also run premium tiers; not for history.csv
 uv run python analyse.py results/2026-03-08   # run AI analysis on those results
 uv run python analyse.py results/2026-03-02   # re-analyse an older run
 ```
@@ -25,11 +26,11 @@ Commit directly to `main`. Do not create a branch unless asked to.
 
 | File | Purpose |
 |---|---|
-| `main.py` | Runs all providers, writes companies.csv + industries.csv |
+| `main.py` | Runs all providers at their lineup tiers, writes companies.csv + industries.csv + queries.json |
 | `analyse.py` | Calls Claude API with anonymised data, writes analysis markdown |
 | `history.py` | Regenerates `docs/rank-history-{companies,industries}.svg` and the README's results-history tables from `results/history.csv`; append each new run's ranks there, and add an entry to `ERAS` when the scoring method changes |
 | `examples.py` | Company names, company profiles, made-up control companies and industry/location combos |
-| `utils.py` | Shared config: API key loading, 90-day date window, error logging, `publisher_domain` |
+| `utils.py` | Shared config: API key loading, 90-day date window, error logging, `publisher_domain`, usage/spend logging and `LIST_PRICES_USD` |
 | `queries.py` | Canonical query text shared by all providers |
 | `exa_client.py` | Exa provider wrapper |
 | `linkup_client.py` | Linkup provider wrapper |
@@ -59,7 +60,8 @@ range from the run via `fill_provider_counts`, so running both is safe.
 `/chat/completions` on 2026-09-27, so benchmarking it is not useful to anyone
 choosing a provider now. Sonar tiers map onto Agent presets (`sonar` → `fast`,
 `sonar-pro` → `low`, `sonar-reasoning-pro` → `medium`, `sonar-deep-research` →
-`high`); the client uses `low`, the old `sonar-pro` equivalent, set as `PRESET`.
+`high`). Runs up to 2026-11-28 used `low`, the old `sonar-pro` equivalent; the
+regular lineup now uses `fast` (see "Why the lineup runs standard tiers").
 The old client is recoverable with `git show 5380b36:perplexity_client.py`.
 
 **Why the Agent client puts the date window in the prompt:** `/v1/agent` rejects
@@ -146,9 +148,39 @@ different questions; what is normalised is that every provider gets the *same*
 list for a given query type, not that both query types share one list.
 `test_clients.py` pins the two apart.
 
-**Why Linkup runs at `depth="deep"`:** it was on `"standard"` while Tavily ran
-at `search_depth="advanced"`, so Linkup was being benchmarked on its basic tier
-against Tavily's premium one.
+**Why the lineup runs standard tiers:** Linkup was moved to `depth="deep"`
+because Tavily ran at `search_depth="advanced"`, to avoid comparing Linkup's
+basic tier with Tavily's premium one. But Tavily's `advanced` is still one
+search pass (it extracts more per page), while Linkup's `deep` searches, reads
+and searches again, so the move put Linkup a level above its peers rather than
+level with them. With Tavily dropped, Linkup `deep` was being compared with Exa
+`auto` (single pass) and the Perplexity Agent at `low` (up to five steps). Since
+2026-12-08 the regular lineup in `main.py` runs every tiered provider at its
+standard, single-pass tier: Exa `auto`, Linkup `standard`, Perplexity Agent
+`fast` (one search step, no reasoning). The premium tiers (`PREMIUM_TIERS`: Exa
+`deep`, Linkup `deep`, Agent `medium`) run only in a `--tier-sweep` run, which
+labels every tiered column by tier and is not appended to `results/history.csv`.
+The first regular run after this change starts a new era in `history.py`
+`ERAS`: Linkup and Perplexity Agent scores from earlier runs are on different
+tiers. `--add-controls` re-queries an old run at the tiers it used, from its
+`queries.json` or, for runs that predate tiers there, `LEGACY_TIERS`.
+
+**Why spend is tracked but never scored:** what a provider costs is a buyer's
+question, not a quality one, and readers weigh it differently. Every API call
+is logged to `{run_dir}/usage.jsonl` by `utils.record_call`, under the provider
+*label* (`provider_scope` in `main.py`, so `Linkup (deep)` and `Linkup
+(standard)` in one run stay apart, error logs too). Cost is the API's own figure
+where it reports one (Exa `costDollars.total`; Perplexity Agent
+`usage.cost.total_cost`, which Perplexity calls an estimate) and the dated
+`LIST_PRICES_USD` otherwise (Linkup, Perplexity Search). Failed calls carry no
+cost, as none of these APIs documents billing for them. Linkup's docs table
+($0.006 standard, $0.055 deep for structured output) disagrees with its pricing
+page, which shows only "$0.005 - $0.006"; the docs are used. Syracuse's price
+is deliberately unset until it has a published list price: a figure the author
+of Syracuse chose for this table would not be credible. `analyse.py` writes a
+Spend section after the row-label table (total, per query, per clean row) and a
+`spend` block in the JSON scorecard, both keyed by real provider name, after
+the judge has run. The judge never sees spend.
 
 **Why Linkup's error rates fell in 2026-10:** almost all of them were a bug in
 this repo, like Tavily's dates. Linkup's schema asks for a date-time, but it
@@ -469,9 +501,10 @@ Error rows have `headline = "*** ERROR ***"` and are counted separately in the a
 
 ## Adding a new provider
 
-1. Create `{name}_client.py` implementing `get_company_articles_for(company: str)` and `get_industry_articles_for(industry: str, location: str)`. Each returns a list of article dicts matching the schema above.
-2. Add it to the `CLIENTS` dict in `main.py`.
-3. No changes needed to `analyse.py` — it discovers providers from the CSV data.
+1. Create `{name}_client.py` implementing `get_company_articles_for(company: str)` and `get_industry_articles_for(industry: str, industry_context: str, location: str)`. Each returns a list of article dicts matching the schema above. If the API has tiers, take a `tier` keyword and list them in `TIERS`.
+2. Call `utils.record_call` once per API call, passing the response's own cost if it reports one, and add a `LIST_PRICES_USD` entry if it doesn't.
+3. Add it to the `CLIENTS` dict in `main.py` as `Provider(module, tier)`, at its standard tier.
+4. No changes needed to `analyse.py` — it discovers providers from the CSV data.
 
 ## Environment variables
 

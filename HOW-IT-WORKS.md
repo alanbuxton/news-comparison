@@ -24,9 +24,13 @@ Keys needed:
 | `NEWSAPI_API_KEY` | NewsAPI (client exists but is not run) |
 | `ANTHROPIC_API_KEY` | Claude (for the analysis step) |
 
-Which providers run is set by the `CLIENTS` dict in `main.py`. Comment a
-provider out to drop it from a run. Tavily has been left out of runs since
-2026-09-06.
+Which providers run, and at which tier, is set by the `CLIENTS` dict in
+`main.py`. Comment a provider out to drop it from a run. Tavily has been left
+out of runs since 2026-09-06.
+
+Since 2026-12-08 every provider with tiers runs at its standard, single-pass
+tier: Exa `auto`, Linkup `standard` and Perplexity Agent `fast`. Earlier runs
+used Linkup `deep` and Perplexity Agent `low`.
 
 ### 2. Run the comparison
 
@@ -43,9 +47,30 @@ controls (see [Controls](#made-up-control-companies)). Results are written to
 results/2026-03-08/
   companies.csv     # all provider results for company queries
   industries.csv    # all provider results for industry/location queries
-  queries.json      # what was queried: company profiles, which names are controls
+  queries.json      # what was queried: company profiles, which names are controls,
+                    # each provider's client and tier
+  usage.jsonl       # one line per API call: provider, tier, success, cost in USD
   errors/           # per-provider error logs
 ```
+
+Every API call is logged with its cost. Exa and Perplexity Agent report their
+own cost in each response, so that figure is used. Linkup and Perplexity Search
+don't, so their list prices are taken from `LIST_PRICES_USD` in `utils.py`
+(dated; update it when a price changes). Syracuse has no list price set yet.
+The analysis reports spend per provider beside the scores. Spend never affects
+a score.
+
+To also see what paying more buys, run a tier sweep:
+
+```sh
+uv run python main.py 2026-12-08-sweep --tier-sweep
+```
+
+This adds a column for each tiered provider's premium, multi-step tier (Exa
+`deep`, Linkup `deep`, Perplexity Agent `medium`, set in `PREMIUM_TIERS`) and
+labels every tiered column with its tier, e.g. `Linkup (standard)` and
+`Linkup (deep)`. It costs more than a regular run. Analyse it as usual, but
+don't add it to `results/history.csv`.
 
 To add company profiles to an older run before re-analysing it:
 
@@ -53,7 +78,7 @@ To add company profiles to an older run before re-analysing it:
 uv run python main.py 2026-10-25 --manifest-only
 ```
 
-To add control companies to an older run as well (this replaces `--manifest-only`, and calls the APIs of the providers already in that run):
+To add control companies to an older run as well (this replaces `--manifest-only`, and calls the APIs of the providers already in that run, at the tiers that run used):
 
 ```sh
 uv run python main.py 2026-10-25 --add-controls

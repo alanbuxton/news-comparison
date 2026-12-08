@@ -1,7 +1,8 @@
 """Perplexity Agent API client (POST /v1/agent).
 
 Replaces the Sonar (/chat/completions) client, which Perplexity retires on
-2026-09-27. Sonar tiers map onto Agent presets; sonar-pro is the `low` preset.
+2026-09-27. Sonar tiers map onto Agent presets; sonar-pro is the `low` preset. The
+benchmark's tier is set in main.py.
 
 Unlike Sonar this endpoint rejects `search_after_date_filter` /
 `search_before_date_filter` outright ("unknown field"), so the 90-day window can
@@ -26,11 +27,12 @@ import json
 PROVIDER_NAME = "Perplexity Agent"
 PERPLEXITY_ENDPOINT = "https://api.perplexity.ai/v1/agent"
 # Presets ("effort levels") are the Agent's tiers: fast | low | medium | high,
-# see https://docs.perplexity.ai/docs/agent-api/presets. `low` is the old
-# sonar-pro equivalent. There is no per-preset fee: cost is tokens plus tool
+# see https://docs.perplexity.ai/docs/agent-api/presets. `fast` is one search
+# step, matching the other providers' standard tiers; `low` (the old sonar-pro
+# equivalent, the default until 2026-12) allows five. There is no per-preset fee: cost is tokens plus tool
 # calls, which the response reports in usage.cost (Perplexity calls it an
 # estimate; the console's Billing page has the charged amount).
-DEFAULT_TIER = "low"
+DEFAULT_TIER = "fast"
 TIERS = ("fast", "low", "medium")
 PRESET = DEFAULT_TIER
 TIMEOUT_SECONDS = 300   # agent runs are multi-step and take ~30s+

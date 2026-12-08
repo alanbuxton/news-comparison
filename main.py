@@ -42,15 +42,54 @@ class Provider:
 #   Agent  — /v1/agent, LLM-synthesised summaries with publisher names
 # Comment out whichever is not wanted for a given run. The Agent client replaced
 # the Sonar (/chat/completions) one, which Perplexity retires on 2026-09-27.
-# Labels stay the bare provider name so results/history.csv lines continue.
+#
+# The regular lineup runs every tiered provider at its standard, single-pass
+# tier, so like is compared with like (see CLAUDE.md, "Why the lineup runs
+# standard tiers"). Labels stay the bare provider name so results/history.csv
+# lines continue.
 CLIENTS = {"Exa": Provider(exa_client, "auto"),
-           "Linkup": Provider(linkup_client, "deep"),
+           "Linkup": Provider(linkup_client, "standard"),
         #    "NewsAPI": Provider(newsapi_client),
            "Perplexity Search": Provider(perplexity_search_client),
-           "Perplexity Agent": Provider(perplexity_agent_client, "low"),
+           "Perplexity Agent": Provider(perplexity_agent_client, "fast"),
            "Syracuse": Provider(syracuse_client),
 #           "Tavily": Provider(tavily_client),
         }
+
+# Added by --tier-sweep: each tiered provider's multi-step tier, to see what
+# paying more buys. A sweep run is not appended to results/history.csv.
+PREMIUM_TIERS = {"Exa": "deep", "Linkup": "deep", "Perplexity Agent": "medium"}
+
+
+def tier_sweep_lineup() -> dict:
+    """The regular lineup with every tiered provider labelled by its tier, plus
+    one premium column per entry in PREMIUM_TIERS."""
+    lineup = {}
+    for name, p in CLIENTS.items():
+        lineup[f"{name} ({p.tier})" if p.tier else name] = p
+        if name in PREMIUM_TIERS:
+            lineup[f"{name} ({PREMIUM_TIERS[name]})"] = Provider(p.client, PREMIUM_TIERS[name])
+    return lineup
+
+
+# The tiers every run before 2026-12-08 used. Their queries.json records none.
+LEGACY_TIERS = {"Exa": "auto", "Linkup": "deep", "Perplexity Agent": "low"}
+
+
+def provider_for_label(label: str, manifest: dict | None = None) -> Provider | None:
+    """The Provider a run used for `label`, so a re-query (--add-controls) asks
+    at the tier the run had: from its queries.json where that records tiers,
+    else LEGACY_TIERS, since only older runs lack them."""
+    known = {**CLIENTS, **tier_sweep_lineup()}
+    recorded = (manifest or {}).get("providers", {}).get(label)
+    if recorded:
+        for p in known.values():
+            if p.client.PROVIDER_NAME == recorded["client"]:
+                return Provider(p.client, recorded["tier"])
+    p = known.get(label)
+    if p is not None and "providers" not in (manifest or {}) and label in LEGACY_TIERS:
+        return Provider(p.client, LEGACY_TIERS[label])
+    return p
 
 def compare_company_results(company: str, csv_writer=None, clients=None):
     """Compare company results across providers and write to CSV"""
@@ -235,19 +274,23 @@ def add_controls_to_run(run_dir: str) -> str:
     providers already in that run are asked: one enabled since would otherwise
     appear in the analysis having answered nothing but the made-up names."""
     manifest_path = os.path.join(run_dir, "queries.json")
+    manifest = {}
     if os.path.exists(manifest_path):
         with open(manifest_path, encoding="utf-8") as f:
-            if any(c.get("control") for c in json.load(f).get("companies", [])):
-                raise SystemExit(f"{manifest_path} already lists control companies")
+            manifest = json.load(f)
+        if any(c.get("control") for c in manifest.get("companies", [])):
+            raise SystemExit(f"{manifest_path} already lists control companies")
     companies_file = os.path.join(run_dir, "companies.csv")
     with open(companies_file, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = reader.fieldnames
         providers = sorted({row["provider"] for row in reader})
-    missing = [p for p in providers if p not in CLIENTS]
+    clients = {p: provider_for_label(p, manifest) for p in providers}
+    missing = [p for p, c in clients.items() if c is None]
     if missing:
-        raise SystemExit(f"Not enabled in CLIENTS, so cannot be asked: {missing}")
-    clients = {p: CLIENTS[p] for p in providers}
+        raise SystemExit(f"Not in any lineup, so cannot be asked: {missing}")
+    if "providers" not in manifest:
+        print(f"  queries.json records no tiers for this run: using the pre-2026-12-08 tiers {LEGACY_TIERS}")
     set_error_log_dir(os.path.join(run_dir, "errors"))
 
     controls = make_control_companies(random.SystemRandom())
@@ -259,7 +302,7 @@ def add_controls_to_run(run_dir: str) -> str:
             summary, _ = compare_company_results(name, csv_writer=csv_writer, clients=clients)
             print("    " + "; ".join(f"{s['provider']} got {s['count']}" for s in summary))
     # Still backfilled: the real-company list is that run's CSV, not today's examples.
-    return write_query_manifest(run_dir, controls, backfilled=True)
+    return write_query_manifest(run_dir, controls, backfilled=True, clients=clients)
 
 def run_comparison(prefix: str, output_dir: str = 'results', clients: dict | None = None):
     """Run comparison and output results to CSV files"""
@@ -365,6 +408,13 @@ Examples:
              'of the providers already in that run only.'
     )
 
+    parser.add_argument(
+        '--tier-sweep',
+        action='store_true',
+        help='Also run each tiered provider at its premium tier (PREMIUM_TIERS), '
+             'labelled by tier. Costs more; do not add the run to history.csv.'
+    )
+
     args = parser.parse_args()
 
     if args.add_controls:
@@ -375,7 +425,8 @@ Examples:
         print(write_query_manifest(os.path.join(args.output_dir, args.prefix), controls=[], backfilled=True))
         return
 
-    run_comparison(args.prefix, args.output_dir)
+    run_comparison(args.prefix, args.output_dir,
+                   clients=tier_sweep_lineup() if args.tier_sweep else CLIENTS)
 
 if __name__ == '__main__':
     main()
