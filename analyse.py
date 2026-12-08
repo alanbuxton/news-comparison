@@ -1421,6 +1421,96 @@ def row_metrics_md(
     return "\n".join(lines) + "\n"
 
 
+def load_usage(results_dir: str) -> dict[str, dict[str, dict]]:
+    """Per provider label and query kind ("companies" / "industries"): calls,
+    failures and spend, from the run's usage.jsonl (written by utils.record_call
+    since 2026-12-08; earlier runs have none and get an empty dict).
+
+    Spend is reported, never scored: the judge does not see it and it moves no
+    axis. `unpriced` counts successful calls with no cost, so a total resting on
+    partial data is visible as such.
+    """
+    path = os.path.join(results_dir, "usage.jsonl")
+    if not os.path.exists(path):
+        return {}
+    out: dict[str, dict[str, dict]] = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            e = json.loads(line)
+            kind = "companies" if e.get("query_context", "").startswith("company=") else "industries"
+            st = out.setdefault(e["provider"], {}).setdefault(kind, {
+                "calls": 0, "failed": 0, "cost_usd": 0.0, "unpriced": 0,
+                "tiers": [], "sources": [],
+            })
+            st["calls"] += 1
+            if not e.get("ok"):
+                st["failed"] += 1
+                continue
+            if e.get("cost_usd") is None:
+                st["unpriced"] += 1
+            else:
+                st["cost_usd"] += e["cost_usd"]
+                src = "reported by API" if e.get("cost_source") == "response" else e.get("cost_source")
+                if src and src not in st["sources"]:
+                    st["sources"].append(src)
+            tier = e.get("tier")
+            if tier is not None and tier not in st["tiers"]:
+                st["tiers"].append(tier)
+    for kinds in out.values():
+        for st in kinds.values():
+            st["cost_usd"] = round(st["cost_usd"], 4)
+    return out
+
+
+def _usd(x: float | None) -> str:
+    if x is None:
+        return "–"
+    return f"${x:,.2f}" if x >= 1 else f"${x:.4f}"
+
+
+def spend_md(
+    usage: dict[str, dict[str, dict]], metrics: dict[str, dict],
+    label_to_provider: dict, kind: str = "companies",
+) -> str:
+    """Markdown table of each provider's spend for this query kind, with cost
+    per query and per clean row (clean rows from row_metrics). Reported beside
+    the scores, never part of them."""
+    provider_to_label = {v: k for k, v in label_to_provider.items()}
+    rows = {p: kinds[kind] for p, kinds in usage.items() if kind in kinds}
+    if not rows:
+        return ""
+    words = _KIND_WORDS[kind]
+    lines = [
+        "## Spend (harness — reported, not scored)",
+        "",
+        f"From the run's `usage.jsonl`: every API call made for the {words['items']}"
+        + (", including control companies" if kind == "companies" else "")
+        + ", and failed calls. Cost is the provider's own "
+        "figure where its API reports one, otherwise the list price in `utils.py` "
+        "on the date shown. *Per clean row* divides by the rows counted clean above, "
+        "so it is the price of a usable result. Spend does not enter any score.",
+        "",
+        "| Provider | tier | calls | failed | spend | per query | per clean row | cost source |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for provider in sorted(rows):
+        st = rows[provider]
+        priced = st["calls"] - st["failed"] - st["unpriced"]
+        known = st["cost_usd"] if priced else None
+        partial = " ⚠ partial" if priced and st["unpriced"] else ""
+        clean = metrics.get(provider_to_label.get(provider, provider), {}).get("clean")
+        per_query = known / st["calls"] if known is not None and st["calls"] else None
+        per_clean = known / clean if known is not None and clean else None
+        source = "; ".join(st["sources"]) or "no price set"
+        lines.append(
+            f"| {provider} | {', '.join(st['tiers']) or '–'} | {st['calls']} | {st['failed']} "
+            f"| {_usd(known)}{partial} | {_usd(per_query)} | {_usd(per_clean)} | {source} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def reference_date_from_results_dir(results_dir: str) -> datetime:
     """Use the results folder name (e.g. 2026-04-20) as the reference date;
     fall back to now. Anchoring to the run date means re-analysing old folders
@@ -2679,6 +2769,10 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
             indent=2,
         )
 
+    usage = load_usage(results_dir)
+    companies_spend_md = spend_md(usage, companies_metrics, label_to_provider, "companies")
+    industries_spend_md = spend_md(usage, industries_metrics, label_to_provider, "industries")
+
     companies_path = os.path.join(ai_dir, f"claude-companies-{timestamp}.md")
     with open(companies_path, "w") as f:
         f.write(f"# Companies Analysis — {timestamp}\n\n")
@@ -2691,6 +2785,9 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
         f.write("\n---\n\n")
         f.write(row_metrics_md(companies_metrics, companies_scorecard, label_to_provider,
                                manifest["controls"]))
+        if companies_spend_md:
+            f.write("\n---\n\n")
+            f.write(companies_spend_md)
         boot_md = bootstrap_md(companies_bootstrap, companies_scorecard, label_to_provider)
         if boot_md:
             f.write("\n---\n\n")
@@ -2715,6 +2812,9 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
         f.write("\n---\n\n")
         f.write(row_metrics_md(industries_metrics, industries_scorecard, label_to_provider,
                                kind="industries"))
+        if industries_spend_md:
+            f.write("\n---\n\n")
+            f.write(industries_spend_md)
         boot_md = bootstrap_md(industries_bootstrap, industries_scorecard, label_to_provider,
                                "industries")
         if boot_md:
@@ -2738,6 +2838,9 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     industries_scorecard["self_reported_scores"] = industries_scores
     industries_scorecard["row_label_metrics"] = industries_metrics
     industries_scorecard["ranking_uncertainty"] = industries_bootstrap
+    # Keyed by real provider name: spend is never shown to the judge.
+    companies_scorecard["spend"] = {p: k["companies"] for p, k in usage.items() if "companies" in k}
+    industries_scorecard["spend"] = {p: k["industries"] for p, k in usage.items() if "industries" in k}
 
     companies_json_path = os.path.join(ai_dir, f"claude-companies-{timestamp}.json")
     with open(companies_json_path, "w") as f:

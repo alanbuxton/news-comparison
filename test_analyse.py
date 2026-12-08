@@ -1540,3 +1540,68 @@ class TestSharedUrlLabelledOnce:
         out = label_rows(Client(), "m", _groups([a, b]), {}, 20, passes=3)
         assert out["A"]["Acme"][0]["label"] == out["B"]["Acme"][0]["label"] == "name_drop"
         assert out["A"]["Acme"][0]["votes"] == ["name_drop"] * 3
+
+
+# ---------------------------------------------------------------------------
+# Spend: totals from usage.jsonl per provider label and query kind, divided by
+# clean rows. Reported, never scored.
+# ---------------------------------------------------------------------------
+
+import json as _json
+
+from analyse import load_usage, spend_md
+
+
+def _write_usage(tmp_path, entries):
+    with open(tmp_path / "usage.jsonl", "w") as f:
+        for e in entries:
+            f.write(_json.dumps(e) + "\n")
+
+
+class TestSpend:
+    def test_no_usage_file_is_empty(self, tmp_path):
+        assert load_usage(str(tmp_path)) == {}
+        assert spend_md({}, {}, {}) == ""
+
+    def test_totals_split_by_kind_and_label(self, tmp_path):
+        _write_usage(tmp_path, [
+            {"provider": "Linkup (deep)", "tier": "deep", "query_context": "company=A",
+             "ok": True, "cost_usd": 0.055, "cost_source": "list price 2026-12-08"},
+            {"provider": "Linkup (deep)", "tier": "deep", "query_context": "company=B",
+             "ok": False, "cost_usd": None},
+            {"provider": "Linkup (deep)", "tier": "deep", "query_context": "industry=X",
+             "ok": True, "cost_usd": 0.055, "cost_source": "list price 2026-12-08"},
+            {"provider": "Exa", "tier": "auto", "query_context": "company=A",
+             "ok": True, "cost_usd": 0.017, "cost_source": "response"},
+        ])
+        u = load_usage(str(tmp_path))
+        lc = u["Linkup (deep)"]["companies"]
+        assert (lc["calls"], lc["failed"], lc["cost_usd"]) == (2, 1, 0.055)
+        assert u["Linkup (deep)"]["industries"]["calls"] == 1
+        assert u["Exa"]["companies"]["sources"] == ["reported by API"]
+
+    def test_per_clean_row_and_unpriced(self, tmp_path):
+        _write_usage(tmp_path, [
+            {"provider": "Exa", "tier": "auto", "query_context": "company=A",
+             "ok": True, "cost_usd": 0.02, "cost_source": "response"},
+            {"provider": "Exa", "tier": "auto", "query_context": "company=B",
+             "ok": True, "cost_usd": 0.02, "cost_source": "response"},
+            {"provider": "Syracuse", "tier": None, "query_context": "company=A",
+             "ok": True, "cost_usd": None},
+        ])
+        md = spend_md(load_usage(str(tmp_path)),
+                      {"A": {"clean": 4}, "B": {"clean": 3}},
+                      {"A": "Exa", "B": "Syracuse"})
+        exa = next(l for l in md.splitlines() if l.startswith("| Exa"))
+        assert "$0.0400" in exa and "$0.0200" in exa and "$0.0100" in exa
+        syr = next(l for l in md.splitlines() if l.startswith("| Syracuse"))
+        assert "no price set" in syr and "| – |" in syr
+
+    def test_partial_pricing_is_flagged(self, tmp_path):
+        _write_usage(tmp_path, [
+            {"provider": "Exa", "query_context": "company=A", "ok": True,
+             "cost_usd": 0.02, "cost_source": "response"},
+            {"provider": "Exa", "query_context": "company=B", "ok": True, "cost_usd": None},
+        ])
+        md = spend_md(load_usage(str(tmp_path)), {}, {"A": "Exa"})
+        assert "partial" in md
