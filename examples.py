@@ -58,7 +58,7 @@ company_name_examples = [
     "Dine Cartonnages",
     # CUT: no provider ever finds it (name is also misspelt - Jiangyin)
     # "Jiangin Yonghe Packaging Products",
-    "Fritz Foss",
+    "Fritz Fross",
     "Husky Technologies",
     # CUT: no provider ever finds it (rel 0.00 everywhere)
     # "KRC Custom Manufacturing",
@@ -122,7 +122,7 @@ company_name_examples = [
 # labelled Tricon Energy, the actual parent, as a wrong entity). Names absent
 # here could not be identified with confidence (checked 2026-10-26): a wrong
 # profile is worse than none, because it turns correct rows into "wrong entity".
-# TODO identify: Sigma Chemtrade, Fritz Foss, ZETA TECHNICAL SERVICES,
+# TODO identify: Sigma Chemtrade, Fritz Fross, ZETA TECHNICAL SERVICES,
 # ICOF EUROPE, IMPACT RETAIL.
 company_profiles = {
     "ExxonMobil": "US oil and gas major (Exxon Mobil Corporation), Irving, Texas.",
