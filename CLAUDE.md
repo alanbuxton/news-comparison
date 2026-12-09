@@ -187,7 +187,8 @@ query* (`USEFUL_CLEAN_SHARE`: at least one clean row and two-thirds of the
 shown rows clean), not the clean row: a buyer pays per call and acts on the
 whole result set, so a cheap per-row price earned by padding 20 rows with a few
 good ones is not cheap. On 2026-11-28 per clean row put Perplexity Search
-cheapest; per useful query it costs 2-3x the Perplexity Agent.
+cheapest; per useful query it costs 2x (companies) to 8x (industries) the
+Perplexity Agent.
 
 **Why Linkup's error rates fell in 2026-10:** almost all of them were a bug in
 this repo, like Tavily's dates. Linkup's schema asks for a date-time, but it
