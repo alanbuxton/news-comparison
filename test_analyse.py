@@ -1605,3 +1605,136 @@ class TestSpend:
         ])
         md = spend_md(load_usage(str(tmp_path)), {}, {"A": "Exa"})
         assert "partial" in md
+
+
+# ---------------------------------------------------------------------------
+# Misdated rows: a provider date that the page, the archive or the URL
+# contradicts. Confirmed fabrication is penalised hard (precision when stale,
+# metadata at twice an undated row, a trust ceiling); unknown costs nothing.
+# ---------------------------------------------------------------------------
+
+import url_checks
+from analyse import (
+    annotate_misdates, metadata_score, trust_ceiling, classify_date,
+    METADATA_MISDATED_WEIGHT, TRUST_MISDATED_WEIGHT,
+)
+
+
+def _ok(page_date):
+    return {"reach": "ok", "page_date_raw": page_date, "wayback_first": ""}
+
+
+class TestDateEvidence:
+    def test_page_date_is_evidence(self):
+        when, src = url_checks.date_evidence("https://e.com/a/b/c", _ok("2021-03-14T10:00:00Z"))
+        assert (when.date().isoformat(), src) == ("2021-03-14", "page")
+
+    def test_archive_used_when_page_unreadable(self):
+        check = {"reach": "unverifiable", "page_date_raw": "", "wayback_first": "2024-09-08"}
+        assert url_checks.date_evidence("https://e.com/news/x/y", check)[1] == "archive"
+
+    def test_archive_ignored_for_index_pages(self):
+        check = {"reach": "unverifiable", "page_date_raw": "", "wayback_first": "2019-01-01"}
+        assert url_checks.date_evidence("https://latinfinance.com/category/fintech/", check) is None
+
+    def test_listing_pages_give_no_evidence(self):
+        # A listing page's date is whichever item it shows, not the story's.
+        for url in ("https://europe-re.com/category/news/page/1103",
+                    "https://www.fdbusiness.com/news/?page=16",
+                    "https://textilesouthasia.com/search/Monforts+/textilesouthasia/page/5/",
+                    "https://www.packagingnews.com.au/latest/"):
+            assert url_checks.date_evidence(url, _ok("2016-08-26")) is None, url
+
+    def test_placeholder_page_date_ignored(self):
+        assert url_checks.date_evidence("https://e.com/news/2026/x", _ok("0001-01-01T00:00:00Z")) is None
+
+    def test_url_month_bounds_by_month_end(self):
+        when, src = url_checks.date_evidence("https://e.com/2021/03/story", None)
+        assert (when.date().isoformat(), src) == ("2021-04-01", "url")
+
+    def test_earliest_evidence_wins(self):
+        check = _ok("2026-11-20")
+        when, src = url_checks.date_evidence("https://e.com/2021/03/14/story", check)
+        assert src == "url" and when.year == 2021
+
+    def test_no_evidence(self):
+        assert url_checks.date_evidence("https://e.com/a/b", {"reach": "unverifiable",
+                                        "page_date_raw": "", "wayback_first": ""}) is None
+
+
+class TestAnnotateMisdates:
+    def _row(self, url, date="2026-04-10T00:00:00+00:00", raw=""):
+        r = _crow("Acme", url, provider="Perplexity Agent")
+        r["published_date_clean"], r["published_date"] = date, raw
+        return r
+
+    def test_old_article_dated_recent_is_misdated_stale(self):
+        r = self._row("https://e.com/a/b")
+        annotate_misdates([r], {"https://e.com/a/b": _ok("2012-11-02")}, REF)
+        assert r["misdated"] == "stale" and r["misdate_evidence"] == "page 2012-11-02"
+        assert classify_date(r, REF) == "stale"
+
+    def test_wrong_date_inside_window(self):
+        r = self._row("https://e.com/a/b")
+        annotate_misdates([r], {"https://e.com/a/b": _ok("2026-03-01")}, REF)
+        assert r["misdated"] == "in_window"
+        assert classify_date(r, REF) == "recent"
+
+    def test_within_tolerance_is_fine(self):
+        r = self._row("https://e.com/a/b")
+        annotate_misdates([r], {"https://e.com/a/b": _ok("2026-04-05")}, REF)
+        assert r["misdated"] == "" and r["date_checked"]
+
+    def test_page_later_than_provider_is_not_a_finding(self):
+        r = self._row("https://e.com/a/b")
+        annotate_misdates([r], {"https://e.com/a/b": _ok("2026-12-08")}, REF)
+        assert r["misdated"] == ""
+
+    def test_unknown_costs_nothing(self):
+        r = self._row("https://e.com/a/b")
+        annotate_misdates([r], {}, REF)
+        assert r["misdated"] == "" and not r["date_checked"]
+
+    def test_month_level_date_checked_from_month_start(self):
+        r = self._row("https://e.com/a/b", date="", raw="April 2026 (exact date not provided)")
+        annotate_misdates([r], {"https://e.com/a/b": _ok("2024-06-03")}, REF)
+        assert r["misdated"] == "stale"
+
+    def test_undated_and_admitted_stale_rows_are_not_rechecked(self):
+        undated = self._row("https://e.com/a/b", date="", raw="Not stated")
+        old = self._row("https://e.com/a/c", date="2020-01-01T00:00:00+00:00")
+        checks = {u: _ok("2012-01-01") for u in ("https://e.com/a/b", "https://e.com/a/c")}
+        annotate_misdates([undated, old], checks, REF)
+        assert undated["misdated"] == "" and old["misdated"] == ""
+
+
+class TestMisdatePenalties:
+    def test_metadata_charges_misdated_twice_an_undated_row(self):
+        assert METADATA_MISDATED_WEIGHT == 2 * 17
+        assert metadata_score(100, 0, 0, 0, 0, misdated=10) == round(10 - 3.4, 1)
+
+    def test_trust_ceiling(self):
+        assert trust_ceiling(0, 100) is None
+        assert trust_ceiling(2, 100) == round(10 - TRUST_MISDATED_WEIGHT * 0.02, 1)
+        assert trust_ceiling(4, 100) <= 4  # ~4% engages the trust cap
+
+    def test_misdated_stale_row_is_not_clean_and_caps_trust(self):
+        rows = [_crow("Acme", f"https://a.com/x/{i}", provider="Perplexity Agent") for i in range(4)]
+        checks = {"https://a.com/x/0": _ok("2021-01-01")}
+        annotate_misdates(rows, checks, REF)
+        real, ctrl = split_controls(_groups(rows), set())
+        m = row_metrics(real, ctrl, _labels(B={"Acme": ["on_target"] * 4}), REF, 20)["B"]
+        assert m["clean"] == 3 and m["flagged"] == 1
+        assert m["misdated"] == 1 and m["misdated_stale"] == 1 and m["stale"] == 0
+        assert m["trust_ceiling"] == max(0.0, round(10 - TRUST_MISDATED_WEIGHT * 0.25, 1))
+        card = {"providers": [_prov(trust=9, label="B")]}
+        apply_row_metrics(card, {"B": m})
+        trust = card["providers"][0]["axes"]["trust"]
+        assert trust["judge_score"] == 9 and trust["score"] == m["trust_ceiling"]
+        assert "trust" in card["providers"][0]["caps_applied"]
+
+    def test_judge_sees_the_flag(self):
+        rows = [_crow("Acme", "https://a.com/x/0", provider="Perplexity Agent")]
+        annotate_misdates(rows, {"https://a.com/x/0": _ok("2021-01-01")}, REF)
+        text = format_companies_data(rows, {"Perplexity Agent": "B"}, 20, REF)
+        assert "MISDATED: page 2021-01-01" in text and "misdated: 1" in text

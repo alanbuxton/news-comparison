@@ -31,6 +31,7 @@ from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 import anthropic
 from dotenv import load_dotenv
 from utils import publisher_domain
+import url_checks
 
 load_dotenv()
 
@@ -74,15 +75,40 @@ METADATA_DATE_WEIGHT      = 17   # undated or stale; ~40% of rows holds the axis
 METADATA_PUBLISHER_WEIGHT = 4    # no publisher name; the domain is still shown, so a
                                  # provider that never names one scores 6, clear of the caps
 METADATA_PARTIAL_WEIGHT   = 3    # month-level date only; in the window, but imprecise
+METADATA_MISDATED_WEIGHT  = 34   # confirmed wrong date: twice an honest blank, because a
+                                 # caller trusts a date it is given and acts on it
+
+# A provider date is *confirmed wrong* when independent evidence (the page's own
+# date, the archive's earliest capture, a date in the URL; see url_checks.py)
+# shows the article existed more than this many days before it. A week absorbs
+# time zones, embargoes and pages that carry an update date.
+MISDATE_TOLERANCE_DAYS = 7
+# Trust ceiling: 10 minus this × the share of a provider's rows confirmed
+# misdated, i.e. 1.5 points per 1%. About 4% engages the trust cap (final ≤
+# 4.0). Confirmed fabrication is weighed hard on purpose: a caller cannot see
+# it, and the share is a floor (bot-walled and undated pages go unchecked).
+TRUST_MISDATED_WEIGHT = 150
 
 
-def metadata_score(total: int, no_date: int, stale: int, partial: int, no_publisher: int) -> float:
+def metadata_score(total: int, no_date: int, stale: int, partial: int, no_publisher: int,
+                   misdated: int = 0) -> float:
+    """`stale` must not include misdated rows: those lose METADATA_MISDATED_WEIGHT
+    instead, whether the real date is inside the window or not."""
     if not total:
         return 0.0
     lost = (METADATA_DATE_WEIGHT * (no_date + stale)
             + METADATA_PUBLISHER_WEIGHT * no_publisher
-            + METADATA_PARTIAL_WEIGHT * partial) / total
+            + METADATA_PARTIAL_WEIGHT * partial
+            + METADATA_MISDATED_WEIGHT * misdated) / total
     return round(max(0.0, 10 - lost), 1)
+
+
+def trust_ceiling(misdated: int, total: int) -> float | None:
+    """Highest trust score a provider can hold given its confirmed misdated rows,
+    or None when it has none."""
+    if not misdated or not total:
+        return None
+    return round(max(0.0, 10 - TRUST_MISDATED_WEIGHT * misdated / total), 1)
 
 
 def _parse_clean_date(raw: str) -> datetime | None:
@@ -166,6 +192,9 @@ def classify_date(art: dict, reference: datetime) -> str:
     told us it is old. A bare year that straddles the window says nothing
     usable and stays "no_date".
     """
+    if art.get("misdated") == "stale":
+        # The provider's date is in the window but the article is not.
+        return "stale"
     dt = _parse_clean_date(art.get("published_date_clean", ""))
     if dt is None:
         rng = partial_date_range(art.get("published_date", ""))
@@ -184,6 +213,61 @@ def classify_date(art: dict, reference: datetime) -> str:
     if age > timedelta(days=STALE_DAYS):
         return "stale"
     return "recent"
+
+
+def _provider_date_start(art: dict) -> datetime | None:
+    """The earliest instant the provider's own date allows: the exact date, or
+    the start of a month-level one."""
+    dt = _parse_clean_date(art.get("published_date_clean", ""))
+    if dt is not None:
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    rng = partial_date_range(art.get("published_date", ""))
+    return rng[0] if rng and rng[2] == "month" else None
+
+
+def annotate_misdates(rows: list[dict], checks: dict[str, dict], reference: datetime) -> Counter:
+    """Mark each row whose date independent evidence contradicts.
+
+    Sets `misdated` to "stale" (the article predates the window the provider's
+    date puts it in: a stale article passed off as recent) or "in_window"
+    (wrong date, story still recent), `misdate_evidence` to e.g. "page
+    2021-03-14", and `date_checked` where there was evidence to check against.
+    Only rows the provider dates as recent or month-level are checked: an
+    undated or admitted-stale row is already penalised for that. Returns counts
+    by provider for the console.
+    """
+    counts: Counter = Counter()
+    cutoff = reference - timedelta(days=STALE_DAYS)
+    for art in rows:
+        art["misdated"] = ""
+        art["misdate_evidence"] = ""
+        art["date_checked"] = False
+        if art.get("headline") == "*** ERROR ***":
+            continue
+        if classify_date(art, reference) not in ("recent", "partial"):
+            continue
+        claimed = _provider_date_start(art)
+        if claimed is None:
+            continue
+        url = art.get("document_url", "")
+        ev = url_checks.date_evidence(url, checks.get(url))
+        if ev is None:
+            continue
+        when, source = ev
+        art["date_checked"] = True
+        if (claimed - when).days > MISDATE_TOLERANCE_DAYS:
+            art["misdated"] = "stale" if when < cutoff else "in_window"
+            art["misdate_evidence"] = f"{source} {when:%Y-%m-%d}"
+            counts[art.get("provider", "")] += 1
+    return counts
+
+
+def ensure_url_checks(results_dir: str, rows: list[dict], archive: bool = True) -> dict[str, dict]:
+    """The run's url-checks.json, fetching whatever it is missing. main.py
+    normally writes it right after a run; for an older run the pages are read
+    now, so some will have gone."""
+    urls = [r.get("document_url", "") for r in rows if r.get("headline") != "*** ERROR ***"]
+    return url_checks.check_run(results_dir, urls, archive=archive)
 
 
 _HEADLINE_STEM_RE = re.compile(r"[^a-z0-9]+")
@@ -1126,10 +1210,25 @@ def row_metrics(
         all_real = [a for arts in data.get(label, {}).values() for a in _real_rows(arts)]
         no_date, stale, partial = _date_counts(all_real, reference_date)
         no_publisher = _no_publisher_count(all_real)
+        misdated_rows = [a for a in all_real if a.get("misdated")]
+        misdated_stale = sum(1 for a in misdated_rows if a["misdated"] == "stale")
         meta = {
-            "metadata": metadata_score(len(all_real), no_date, stale, partial, no_publisher),
-            "meta_rows": len(all_real), "no_date": no_date, "stale": stale,
+            # Misdated-stale rows classify as stale; they are charged at the
+            # misdated weight instead, not both.
+            "metadata": metadata_score(len(all_real), no_date, stale - misdated_stale, partial,
+                                       no_publisher, len(misdated_rows)),
+            "meta_rows": len(all_real), "no_date": no_date, "stale": stale - misdated_stale,
             "partial_date": partial, "no_publisher": no_publisher,
+            "misdated": len(misdated_rows), "misdated_stale": misdated_stale,
+            "date_checked": sum(1 for a in all_real if a.get("date_checked")),
+            "trust_ceiling": trust_ceiling(len(misdated_rows), len(all_real)),
+            "misdated_examples": [
+                {"item": a.get("company") or f"{a.get('industry', '')} | {a.get('location', '')}",
+                 "headline": a.get("headline", ""), "provider_date": a.get("published_date", ""),
+                 "evidence": a["misdate_evidence"], "url": a.get("document_url", ""),
+                 "stale": a["misdated"] == "stale"}
+                for a in misdated_rows
+            ],
         }
         labelled = sum(counts[k] for k in ROW_LABELS) + control_rows
         precision = round(10 * counts["clean"] / labelled, 1) if labelled else 0.0
@@ -1192,6 +1291,17 @@ def apply_row_metrics(
                 f"({100 * m['no_date'] / n:.0f}%), {m['stale']} stale, "
                 f"{m['partial_date']} partial-date, {m['no_publisher']} no-publisher "
                 f"({100 * m['no_publisher'] / n:.0f}%)"
+                + (f", {m['misdated']} confirmed misdated" if m.get("misdated") else "")
+            ))
+        if m.get("trust_ceiling") is not None:
+            trust = axes["trust"]
+            trust["judge_score"] = trust["score"]
+            trust["score"] = min(trust["score"], m["trust_ceiling"])
+            trust["evidence"].insert(0, (
+                f"harness: {m['misdated']} of {m['meta_rows']} rows "
+                f"({100 * m['misdated'] / (m['meta_rows'] or 1):.1f}%) carry a date that the "
+                f"page, the archive or the URL contradicts ({m['misdated_stale']} of them "
+                f"stale articles dated as recent); trust capped at {m['trust_ceiling']}"
             ))
         _recompute_provider(prov)
     _rank_providers(scorecard)
@@ -1379,18 +1489,41 @@ def row_metrics_md(
             f"{METADATA_DATE_WEIGHT} × the undated-or-stale share, "
             f"{METADATA_PUBLISHER_WEIGHT} × the no-publisher share and "
             f"{METADATA_PARTIAL_WEIGHT} × the partial-date share (a month-level "
-            "date inside the window). The judge's score is in brackets.",
+            f"date inside the window) and {METADATA_MISDATED_WEIGHT} × the misdated "
+            "share. The judge's score is in brackets.",
             "",
-            "| Provider | metadata_integrity | rows | no-date | stale | partial-date | no-publisher |",
-            "|---|---|---|---|---|---|---|",
+            "*Misdated* rows carry a date that independent evidence contradicts: the "
+            "page's own date, the Internet Archive's first capture or a date in the URL "
+            f"shows the article existed more than {MISDATE_TOLERANCE_DAYS} days earlier. "
+            "*Checked* counts the rows that had such evidence; the rest are unknown and "
+            "cost nothing. A misdated row whose real date is outside the window is "
+            "stale for precision, and every misdated row caps trust at 10 − "
+            f"{TRUST_MISDATED_WEIGHT / 100:g} × its percentage of rows.",
+            "",
+            "| Provider | metadata_integrity | rows | no-date | stale | partial-date "
+            "| no-publisher | misdated (of which stale) | checked | trust ceiling |",
+            "|---|---|---|---|---|---|---|---|---|---|",
         ]
         for label in order:
             m = metrics[label]
+            ceiling = m.get("trust_ceiling")
             lines.append(
                 f"| {label_to_provider.get(label, label)} | {m['metadata']} "
                 f"({judge_meta.get(label)}) | {m['meta_rows']} | {m['no_date']} | {m['stale']} "
-                f"| {m['partial_date']} | {m['no_publisher']} |"
+                f"| {m['partial_date']} | {m['no_publisher']} "
+                f"| {m.get('misdated', 0)} ({m.get('misdated_stale', 0)}) "
+                f"| {m.get('date_checked', 0)} | {'–' if ceiling is None else ceiling} |"
             )
+        for label in order:
+            ex = metrics[label].get("misdated_examples") or []
+            if not ex:
+                continue
+            lines += ["", f"**{label_to_provider.get(label, label)}: confirmed misdated rows**", ""]
+            for e in ex:
+                lines.append(
+                    f"- {e['item']}: \"{e['headline'][:90]}\" dated {e['provider_date'][:25]}, "
+                    f"but {e['evidence']}{' (stale)' if e['stale'] else ''} — {e['url'][:120]}"
+                )
     for label in order:
         m = metrics[label]
         if not (m["padded"] or m["control_hits"]):
@@ -1570,6 +1703,13 @@ Non-negotiable rules:
        is FP-not-news: count each one against precision and quote the counts.
        The flag is a floor, not a ceiling — other not-news content (product
        catalogues, registry listings, personal blogs) still needs your reading.
+     - `MISDATED: page|archive|url YYYY-MM-DD ⚠` on a row's date and the
+       `misdated: N` header count mark dates the harness has confirmed wrong:
+       the article's own page, the Internet Archive's first capture or the URL
+       shows it existed more than a week before the provider's date. That is
+       fabricated metadata. Count it against trust (the harness also caps trust
+       by the misdated share) and, where the real date is outside the window,
+       against precision as a stale row passed off as recent.
      - `[NO RESULTS RETURNED ⚠]` items and the `answered: X/Y` count in each
        provider header drive coverage.
      - `*** ERROR ***` rows and the `errors: N` header count drive trust.
@@ -2009,7 +2149,9 @@ def _format_article(
         date = "NO DATE ⚠"
     else:
         raw = art.get("published_date_clean") or art.get("published_date") or ""
-        if bucket == "stale":
+        if art.get("misdated"):
+            date = f"{raw} MISDATED: {art['misdate_evidence']} ⚠"
+        elif bucket == "stale":
             date = f"{raw} STALE>{STALE_DAYS}d ⚠"
         elif bucket == "partial":
             date = f"{raw} PARTIAL DATE ⚠"
@@ -2063,6 +2205,7 @@ def _group_summary(
 ) -> list[str]:
     no_date, stale, partial = _date_counts(all_real, reference_date)
     no_publisher = _no_publisher_count(all_real)
+    misdated = sum(1 for a in all_real if a.get("misdated"))
     total = len(all_real)
 
     def with_pct(n: int) -> str:
@@ -2078,7 +2221,8 @@ def _group_summary(
             f"|  partial-date: {with_pct(partial)}  "
             f"|  no-publisher: {with_pct(no_publisher)}  "
             f"|  dup: {with_pct(total_dups)}  |  mkt-report: {with_pct(total_mkt)}  "
-            f"|  not-news: {with_pct(total_not_news)}"
+            f"|  not-news: {with_pct(total_not_news)}  "
+            f"|  misdated: {with_pct(misdated)}"
         ),
         "=" * 60,
     ]
@@ -2107,6 +2251,9 @@ def _item_header(
         parts.append(f"{stale} stale")
     if partial:
         parts.append(f"{partial} partial-date")
+    misdated = sum(1 for a in real if a.get("misdated"))
+    if misdated:
+        parts.append(f"{misdated} misdated")
     if dup:
         parts.append(f"{dup} dup")
     if mkt:
@@ -2618,7 +2765,8 @@ def generate_readme_summary(
 # ---------------------------------------------------------------------------
 
 def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MODEL,
-        max_articles: int = DEFAULT_MAX_ARTICLES, label_model: str | None = None):
+        max_articles: int = DEFAULT_MAX_ARTICLES, label_model: str | None = None,
+        url_checks_mode: str = "full"):
     if output_dir is None:
         output_dir = results_dir
 
@@ -2636,6 +2784,14 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     companies_rows = load_csv(companies_csv)
     industries_rows = load_csv(industries_csv)
 
+    reference_date = reference_date_from_results_dir(results_dir)
+    if url_checks_mode != "off":
+        print("Checking article dates against pages, the archive and URLs…")
+        checks = ensure_url_checks(results_dir, companies_rows + industries_rows,
+                                   archive=url_checks_mode == "full")
+        misdated = annotate_misdates(companies_rows + industries_rows, checks, reference_date)
+        print(f"  Confirmed misdated rows: {dict(misdated) or 'none'}")
+
     providers = sorted(
         {r["provider"] for r in companies_rows + industries_rows if r.get("provider")}
     )
@@ -2647,7 +2803,6 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
 
     client = anthropic.Anthropic(api_key=api_key)
 
-    reference_date = reference_date_from_results_dir(results_dir)
     print(f"Recency reference date (from results dir): {reference_date.date()}  "
           f"| stale threshold: >{STALE_DAYS} days")
 
@@ -2991,6 +3146,14 @@ Examples:
         help="Model for the per-company and per-topic row-labelling passes (default: same as --model)",
     )
     parser.add_argument(
+        "--url-checks",
+        choices=["full", "no-archive", "off"],
+        default="full",
+        help="Check article dates against pages (cached in url-checks.json): 'full' also asks "
+             "the Wayback Machine about unreadable pages (slow the first time), 'off' skips "
+             "the check and its penalties (default: full)",
+    )
+    parser.add_argument(
         "--readme-only",
         action="store_true",
         help="Skip analysis; generate README snippet from existing AI-analysis files",
@@ -2999,7 +3162,8 @@ Examples:
     if args.readme_only:
         run_readme_only(args.results_dir, args.model)
     else:
-        run(args.results_dir, args.output_dir, args.model, args.max_articles, args.label_model)
+        run(args.results_dir, args.output_dir, args.model, args.max_articles, args.label_model,
+            args.url_checks)
 
 
 if __name__ == "__main__":

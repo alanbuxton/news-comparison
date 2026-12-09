@@ -50,8 +50,15 @@ results/2026-03-08/
   queries.json      # what was queried: company profiles, which names are controls,
                     # each provider's client and tier
   usage.jsonl       # one line per API call: provider, tier, success, cost in USD
+  url-checks.json   # each article page's own date, or its earliest archive capture
   errors/           # per-provider error logs
 ```
+
+After the run every returned article page is fetched once, while it is fresh,
+and its own publication date recorded. Pages that cannot be read (bot walls,
+dead links) are looked up in the Internet Archive instead. The analysis uses
+this to catch dates a provider got wrong (see [Misdated articles](#misdated-articles)).
+Pass `--skip-page-checks` to leave this to the analysis step.
 
 Every API call is logged with its cost. Exa and Perplexity Agent report their
 own cost in each response, so that figure is used. Linkup and Perplexity Search
@@ -214,11 +221,41 @@ These are marked on each article before the judge sees it, and counted per provi
 | Market report | A market-research landing page or SEO announcement, not news |
 | Not news | Social posts, forum threads, videos and company About pages |
 | No results | The provider returned nothing for that company or topic |
+| Misdated | Independent evidence shows the article existed more than a week before the provider's date. See below |
 
 The judge also gets two harness-computed sections when they apply:
 
 - **Provider self-reported relevance.** Where a provider returns its own relevance score (in practice only Tavily), the harness reports items where it returned many articles but scored all of them as weak. Nothing is filtered out on the score.
 - **Spelling-variant consistency.** Some companies are queried under two spellings (e.g. "Klöckner Pentaplast" and "Klockner Pentaplast"). For each provider this shows the article count for each spelling and how many URLs the two have in common. Answering only one spelling counts as a missed company.
+
+### Misdated articles
+
+Some providers have a model write each row, including its date. A model can
+give an old article a recent date, and nothing in the row would show it: on the
+2026-11-28 run one provider dated Economic Times and FreshPlaza articles from
+2012–2025 as November 2026. So the harness checks dates against evidence the
+provider did not supply:
+
+- the article page's own publication date, fetched once per run;
+- for pages that cannot be read (bot walls, dead links), the Internet
+  Archive's earliest capture of the URL, which shows the page already existed
+  by then (section and company pages are skipped, since they exist for years
+  whatever story is attached to them);
+- a date written in the URL itself.
+
+A row is *misdated* when any of these shows the article existed more than 7
+days before the provider's date. Such a row:
+
+- counts as stale, and so as a false positive, when its real date is outside
+  the 90-day window;
+- costs twice as much on metadata integrity as an undated row, because a
+  confident wrong date misleads where a blank does not;
+- caps trust at 10 − 1.5 × the misdated percentage of the provider's rows, so
+  about 4% engages the trust cap (final score ≤ 4.0).
+
+A row with no evidence costs nothing, so citing publishers that block automated
+requests is not penalised. That also makes each provider's misdated share a
+floor. The report lists every misdated row with its evidence.
 
 ## Interpreting the output
 

@@ -7,7 +7,7 @@ Always use `uv run python` — never `python` directly or `pip`.
 ```sh
 uv run python main.py 2026-03-08          # run benchmark, saves to results/2026-03-08/
 uv run python main.py 2026-03-08-sweep --tier-sweep   # also run premium tiers; not for history.csv
-uv run python analyse.py results/2026-03-08   # run AI analysis on those results
+uv run python analyse.py results/2026-03-08   # run AI analysis on those results (checks article dates first)
 uv run python analyse.py results/2026-03-02   # re-analyse an older run
 ```
 
@@ -28,7 +28,8 @@ Commit directly to `main`. Do not create a branch unless asked to.
 |---|---|
 | `main.py` | Runs all providers at their lineup tiers, writes companies.csv + industries.csv + queries.json |
 | `analyse.py` | Calls Claude API with anonymised data, writes analysis markdown |
-| `audit_urls.py` | Fetches a run's article URLs and checks each page's own date, title and site against the provider's row; writes `{run}/url-audit/` |
+| `url_checks.py` | Fetches every article URL once per run (cached in `{run}/url-checks.json`) and gives independent date evidence per URL: page date, Wayback Machine first capture, date in the URL |
+| `audit_urls.py` | One-off audit: checks a run's rows against their pages (date, title, site) with corroboration and archive fallbacks; writes `{run}/url-audit/` |
 | `history.py` | Regenerates `docs/rank-history-{companies,industries}.svg` and the README's results-history tables from `results/history.csv`; append each new run's ranks there, and add an entry to `ERAS` when the scoring method changes |
 | `examples.py` | Company names, company profiles, made-up control companies and industry/location combos |
 | `utils.py` | Shared config: API key loading, 90-day date window, error logging, `publisher_domain`, usage/spend logging and `LIST_PRICES_USD` |
@@ -516,8 +517,34 @@ each other provider; fetched 2026-12-08):
   archive trace (Linkup 5, Agent 2) could be removed pages or mangled slugs;
   they cannot be told apart from here.
 "Provider earlier than page" is not a finding: it is nearly always a page whose
-date tags hold its last-modified time or today's date. The audit is not yet
-part of the analysis, so the re-dated rows still count as recent and clean.
+date tags hold its last-modified time or today's date. The check is now part of
+the analysis; see the next entry.
+
+**Why confirmed misdates are penalised hard:** a stale article dated as recent
+is invisible to a caller, who acts on it as news; it is the hallucination this
+benchmark most needs to catch. `url_checks.py` fetches every returned URL once
+per run (`main.py` does it straight after the run, while pages are fresh;
+`analyse.py` does it if `url-checks.json` is missing) and, for pages it cannot
+read, asks the Wayback Machine for the earliest capture. `annotate_misdates`
+then marks a row *misdated* when the page's own date, that capture (section
+and company pages excluded) or a date in the URL shows the article existed
+more than `MISDATE_TOLERANCE_DAYS` (7) before the provider's date. Only rows the
+provider dates as recent or month-level are checked; undated and admitted-stale
+rows are already penalised. Penalties, all harness-computed:
+- precision: a misdated row whose real date is outside the window classifies
+  as stale, so it is never clean;
+- metadata: each misdated row costs `METADATA_MISDATED_WEIGHT` (34), twice an
+  undated row, since a confident wrong date misleads where a blank does not;
+- trust: capped at 10 − 1.5 × the misdated percentage of the provider's rows
+  (`TRUST_MISDATED_WEIGHT`), so about 4% engages the trust cap (final ≤ 4.0).
+  The judge's trust score is kept as `judge_score`.
+A row with no evidence (bot wall, no date on the page, not archived) costs
+nothing, so citing Reuters or other bot-walled publishers is not penalised; the
+misdated share is a floor for every provider. The judge sees `MISDATED: page
+2021-03-14 ⚠` on the row and a `misdated:` header count. Use `analyse.py
+--url-checks no-archive` to skip the slow archive step, `off` to skip the check
+and its penalties. Scores from runs analysed before 2026-12-08 carry no misdate
+penalty and are not comparable with later ones.
 
 **Why the system prompt forbids hedging:** The point of this tool is to get honest competitive intelligence about where Syracuse falls short. A model that hedges or refuses to rank defeats the purpose.
 

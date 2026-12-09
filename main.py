@@ -17,6 +17,7 @@ from examples import (
     industry_location_examples, company_name_examples, company_profiles, make_control_companies,
 )
 from utils import MIN_DATE, set_error_log_dir, publisher_domain, provider_scope
+import url_checks
 
 @dataclass(frozen=True)
 class Provider:
@@ -304,7 +305,19 @@ def add_controls_to_run(run_dir: str) -> str:
     # Still backfilled: the real-company list is that run's CSV, not today's examples.
     return write_query_manifest(run_dir, controls, backfilled=True, clients=clients)
 
-def run_comparison(prefix: str, output_dir: str = 'results', clients: dict | None = None):
+def check_article_pages(run_dir: str) -> str:
+    """Fetch every returned article page now, while it is fresh, so analyse.py
+    can compare the page's own date with the provider's (url_checks.py)."""
+    urls = []
+    for name in ("companies.csv", "industries.csv"):
+        with open(os.path.join(run_dir, name), newline="", encoding="utf-8") as f:
+            urls += [r["document_url"] for r in csv.DictReader(f) if r["headline"] != "*** ERROR ***"]
+    url_checks.check_run(run_dir, urls)
+    return os.path.join(run_dir, url_checks.CACHE_NAME)
+
+
+def run_comparison(prefix: str, output_dir: str = 'results', clients: dict | None = None,
+                   check_pages: bool = True):
     """Run comparison and output results to CSV files"""
     clients = clients or CLIENTS
     # Create a per-run subdirectory: {output_dir}/{prefix}/
@@ -360,12 +373,19 @@ def run_comparison(prefix: str, output_dir: str = 'results', clients: dict | Non
     
     manifest_file = write_query_manifest(run_dir, control_companies, clients=clients)
 
+    checks_file = None
+    if check_pages:
+        print("\nChecking article pages (dates for the misdate check)…")
+        checks_file = check_article_pages(run_dir)
+
     print()
     print("✓ Results written to:")
     print(f"  - {companies_file}")
     print(f"  - {industries_file}")
     print(f"  - {manifest_file}")
     print(f"  - {os.path.join(run_dir, 'usage.jsonl')} (calls and spend)")
+    if checks_file:
+        print(f"  - {checks_file} (article page dates)")
     print(f"  - {run_dir}/errors/ (if any errors occurred)")
 
 def main():
@@ -415,6 +435,13 @@ Examples:
              'labelled by tier. Costs more; do not add the run to history.csv.'
     )
 
+    parser.add_argument(
+        '--skip-page-checks',
+        action='store_true',
+        help='Do not fetch article pages after the run. analyse.py will fetch them '
+             'later instead, when some may have gone.'
+    )
+
     args = parser.parse_args()
 
     if args.add_controls:
@@ -426,7 +453,8 @@ Examples:
         return
 
     run_comparison(args.prefix, args.output_dir,
-                   clients=tier_sweep_lineup() if args.tier_sweep else CLIENTS)
+                   clients=tier_sweep_lineup() if args.tier_sweep else CLIENTS,
+                   check_pages=not args.skip_page_checks)
 
 if __name__ == '__main__':
     main()
