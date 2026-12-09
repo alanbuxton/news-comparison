@@ -143,14 +143,15 @@ company_name_examples = [
 
 # Who each queried company actually is. Shown only to the judge and the row
 # labeller (analyse.py), never sent to providers — they get the bare name, as a
-# real caller would. Without it the judge guessed identities (it called ZETA
-# TECHNICAL SERVICES "a Dubai firm" and Tricon Dry Chemicals "Indian", and
-# labelled Tricon Energy, the actual parent, as a wrong entity). Names absent
-# here could not be identified with confidence (checked 2026-10-26): a wrong
-# profile is worse than none, because it turns correct rows into "wrong entity".
-# TODO identify: Sigma Chemtrade, Fritz Fross, ZETA TECHNICAL SERVICES,
-# ICOF EUROPE, IMPACT RETAIL.
+# real caller would.
 company_profiles = {
+    "ZETA TECHNICAL SERVICES": "ZETA provides end-to-end services for pharma and biotech—from process optimization and scale-up to automation, EPCMV, and sustainability.",
+    "IMPACT RETAIL": "Retail strategy and design to transform your brand stories into an incredible shopper experience.",
+    "ALL SIZE MIRACLES": "Suppliers of branded corporate gifts, custom signage, tote bag merchandise, pullup banners & event assets.",
+    "CLOUDWORKS CONSULTING": "Managed IT services, help desk, cloud migration, and cybersecurity for growing businesses.",
+    "GM HUB FACILITIES MARKETING E EVENTOS": "GM-Hub Facilities Marketing e Eventos Ltda (trade name GF Menezes Eventos) organizes trade shows, congresses, exhibitions, and events.",
+    "GUANGDONG KANGHE NEW MATERIALS": "specialty chemical and adhesive manufacturer based in Zhongshan, Guangdong Province, China",
+    "SUITES OPERADORA DEL PACIFICO SA DE CV": "It operates hotels and temporary accommodation services",
     "ExxonMobil": "US oil and gas major (Exxon Mobil Corporation), Irving, Texas.",
     "Borouge": "UAE polyolefins producer, ADNOC/Borealis joint venture; includes Borouge Group International.",
     "HPCL Mittal Energy": "Indian refining and petrochemicals JV of HPCL and Mittal Energy (HMEL); Guru Gobind Singh Refinery, Bathinda.",
@@ -188,6 +189,21 @@ company_profiles = {
     "GREEN BAY PACKAGING": "US paper, containerboard and corrugated packaging company, Green Bay, Wisconsin.",
     "SEERTECH SOLUTIONS": "Learning-management-system software provider (iLearning PLUS), Lakewood, Colorado.",
     "NUBIZ PLASTIC": "Nubiz Plastic (Nantong) Co., Chinese maker of dispensing pumps and sprayers for packaging.",
+    "Fritz Fross": "Freight forwarder in Teningen near Freiburg, Germany; owned by the Noerpel logistics group (Ulm) since 2009 and trading as Noerpel since 2013; Noerpel news counts.",
+    "Sigma Chemtrade": "Sigma Chemtrade Pvt Ltd, Indian chemicals company, Indore, Madhya Pradesh (incorporated 2007). Not Chemtrade Logistics (Canada).",
+    "ICOF EUROPE": "ICOF Europe GmbH, European arm of Inter-Continental Oils & Fats (ICOF), the marketing company of Singapore's Musim Mas palm-oil and oleochemicals group; Musim Mas news counts.",
+    "CARCANO ANTONIO": "Carcano Antonio S.p.A., Italian aluminium foil and flexible-packaging maker (since 1880), plants in Delebio, Andalo Valtellino and Mandello del Lario.",
+    "FYFF AG": "FYFF AG, owner-managed marketing and design agency group, Nuremberg, Germany (founded 2013).",
+    "GENERATOR NEW ZEALAND": "Generator, flexible-workspace and events provider in Auckland and Wellington owned by Precinct Properties; rebranded Precinct Flex in August 2025. Precinct Flex news counts.",
+    "NEW LONDON UTILITIES": "Municipal electric and water utility of the City of New London, Wisconsin (New London Utility Commission).",
+    "PHDATA": "phData, US data engineering and AI consultancy (Snowflake/cloud data partner), Minneapolis.",
+    "QUICK MART": "Quickmart (Quick Mart Limited), Kenyan supermarket chain, Nairobi. Not US convenience stores of the same name.",
+    "RHENUS": "Rhenus Group, German logistics company (Rethmann group), Holzwickede.",
+    "SPUR REPLY": "Spur Reply, North American go-to-market and technology consultancy (formerly The Spur Group, Bellevue, Washington), part of Italy's Reply group since 2022.",
+    "STERIMED": "Sterimed, French maker of sterile medical packaging and medical-grade paper (formerly Arjowiggins Healthcare).",
+    "Wise": "Wise plc (formerly TransferWise), London-based money-transfer and payments company. Not Wise Foods, the snack maker, nor the ordinary word.",
+    "Wise Foods": "Wise Foods, Inc., US snack maker (Wise potato chips, Cheez Doodles), Berwick, Pennsylvania; owned by Mexico's Arca Continental. Not Wise plc, the money-transfer company.",
+    "TAYLORED SERVICES": "Taylored Services, US third-party logistics and fulfilment provider, Edison, New Jersey; owned by Yusen Logistics since 2023.",
 }
 
 # Made-up companies: every article returned for one is a false positive by
