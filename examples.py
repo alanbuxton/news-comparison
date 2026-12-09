@@ -112,7 +112,33 @@ company_name_examples = [
     # "TRANE",
     "SEERTECH SOLUTIONS",
     "NUBIZ PLASTIC",
+    # Ambiguous on purpose: "Wise" alone means the money-transfer company
+    # (the most common reading), and Wise Foods is queried by its full name.
+    # Rows about the other one are wrong entity in each case.
     "Wise",
+    "Wise Foods",
+    # Added 2026-12-09: 15 names drawn at random (random.Random(20261209)) from
+    # a ~1,500-row real supplier list (large and small firms), after mechanical
+    # exclusions: government, tax and customs bodies, placeholders, people,
+    # ledger/account codes, single-property vehicles, and names already
+    # queried or cut. Drawn, not chosen, so the list is not shaped by the
+    # author of Syracuse. Spelling as in the source list, as a caller would
+    # send it.
+    "ALL SIZE MIRACLES",
+    "CARCANO ANTONIO",
+    "CLOUDWORKS CONSULTING",
+    "FYFF AG",
+    "GENERATOR NEW ZEALAND",
+    "GM HUB FACILITIES MARKETING E EVENTOS",
+    "GUANGDONG KANGHE NEW MATERIALS",
+    "NEW LONDON UTILITIES",
+    "PHDATA",
+    "QUICK MART",
+    "RHENUS",
+    "SPUR REPLY",
+    "STERIMED",
+    "SUITES OPERADORA DEL PACIFICO SA DE CV",
+    "TAYLORED SERVICES",
 ]
 
 # Who each queried company actually is. Shown only to the judge and the row
