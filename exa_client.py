@@ -1,4 +1,4 @@
-from utils import EXA_API_KEY, MIN_DATE, MAX_DATE, log_error, record_call
+from utils import EXA_API_KEY, MIN_DATE, MAX_DATE, log_error, record_call, rank_in_order
 from datetime import datetime
 from exa_py import Exa
 from queries import company_keyword_query, industry_keyword_query
@@ -20,7 +20,7 @@ def get_industry_articles_for(industry: str, industry_context: str, location: st
     for item in resp.results:
         article = item_to_article(item, query_context)
         articles.append(article)
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     query = company_query(company)
@@ -32,7 +32,7 @@ def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     for item in resp.results:
         article = item_to_article(item, query_context)
         articles.append(article)
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 def industry_query(industry, industry_context, location):
     return industry_keyword_query(industry, industry_context, location)

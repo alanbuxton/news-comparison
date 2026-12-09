@@ -1,5 +1,5 @@
 from linkup import LinkupClient
-from utils import LINKUP_API_KEY, MAX_DATE, MIN_DATE, log_error, log_undated, parse_loose_date, record_call
+from utils import LINKUP_API_KEY, MAX_DATE, MIN_DATE, log_error, log_undated, parse_loose_date, record_call, rank_in_order
 from queries import company_prose_query, industry_prose_query
 import json
 from datetime import datetime, timezone
@@ -18,7 +18,7 @@ def get_industry_articles_for(industry: str, industry_str: str, location: str, t
     for item in results['articles']:
         article = item_to_article(item, query_context)
         articles.append(article)
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     query = company_query(company)
@@ -28,7 +28,7 @@ def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     for item in results['articles']:
         article = item_to_article(item, query_context)
         articles.append(article)
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 def output_schema():
     schema = {

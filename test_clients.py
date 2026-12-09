@@ -339,6 +339,22 @@ class TestReportedCost:
 import main
 
 
+class TestRank:
+    def test_rank_is_provider_order_not_date_order(self):
+        from utils import rank_in_order
+        arts = [{"published_date": "2026-01-01"}, {"published_date": "2026-03-01"}]
+        out = sorted(rank_in_order(arts), key=lambda x: x["published_date"], reverse=True)
+        assert [a["rank"] for a in out] == [2, 1]
+
+    def test_tavily_rows_carry_rank(self, monkeypatch):
+        monkeypatch.setattr(tv, "do_query", lambda *a, **k: {"results": [
+            {"title": "Old", "url": "https://x.com/1", "content": "c", "published_date": "2026-01-01"},
+            {"title": "New", "url": "https://x.com/2", "content": "c", "published_date": "2026-03-01"},
+        ]})
+        arts = tv.get_company_articles_for("Acme")
+        assert [(a["headline"], a["rank"]) for a in arts] == [("New", 2), ("Old", 1)]
+
+
 class TestLineup:
     def test_regular_lineup_is_standard_tier(self):
         tiers = {k: p.tier for k, p in main.CLIENTS.items()}

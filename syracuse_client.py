@@ -1,4 +1,4 @@
-from utils import SYRACUSE_API_KEY, log_error, record_call
+from utils import SYRACUSE_API_KEY, log_error, record_call, rank_in_order
 import requests
 from typing import Union
 from datetime import datetime
@@ -49,7 +49,7 @@ def parse_response(resp_json, query_context: str) -> list[dict]:
         for item in resp_json['results']:
             article = item_to_article(item, query_context)
             articles.append(article)
-        return articles
+        return rank_in_order(articles)
     except Exception as e:
         log_error(PROVIDER_NAME, "PARSE_RESPONSE", query_context, str(e), resp_json)
         return []

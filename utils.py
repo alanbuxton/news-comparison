@@ -154,6 +154,16 @@ LIST_PRICES_USD = {
     ("Syracuse", None): None,
 }
 
+def rank_in_order(articles: list[dict]) -> list[dict]:
+    """Record each article's position in the provider's own list as `rank`
+    (1 = first), before the client re-sorts by date. The CSV is date-sorted,
+    so without this the provider's ranking is lost, and with it the analysis
+    can score each provider's top 5 / 10 / 20 from one call."""
+    for i, art in enumerate(articles, 1):
+        art["rank"] = i
+    return articles
+
+
 USAGE_LOG_NAME = "usage.jsonl"
 _provider_label = None
 

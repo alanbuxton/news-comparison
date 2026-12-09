@@ -1,6 +1,6 @@
 from tavily import TavilyClient
 from utils import (TAVILY_API_KEY, MAX_DATE, MIN_DATE, log_error, log_undated, parse_loose_date,
-                   record_call, TAVILY_USD_PER_CREDIT, LIST_PRICES_CHECKED)
+                   record_call, rank_in_order, TAVILY_USD_PER_CREDIT, LIST_PRICES_CHECKED)
 from queries import company_keyword_query, industry_keyword_query
 import json
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ def get_industry_articles_for(industry: str, industry_context: str, location: st
     for item in results['results']:
         article = item_to_article(item, query_context)
         articles.append(article)
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     query = company_query(company)
@@ -32,7 +32,7 @@ def get_company_articles_for(company: str, tier: str = DEFAULT_TIER):
     for item in results['results']:
         article = item_to_article(item, query_context)
         articles.append(article)
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 def industry_query(industry, industry_context, location):
     return industry_keyword_query(industry, industry_context, location)
@@ -55,6 +55,9 @@ def do_query(query, query_context, tier: str = DEFAULT_TIER):
         client = TavilyClient(api_key=TAVILY_API_KEY)
         response = client.search(query=query[:400],
             search_depth=tier,
+            # Its maximum, like Exa and Perplexity Search; the analysis scores
+            # the top 5 / 10 / 20 by `rank`, so a smaller request is measured
+            # without another call.
             max_results=20,
             topic="news",
             start_date=MIN_DATE.date().isoformat(),

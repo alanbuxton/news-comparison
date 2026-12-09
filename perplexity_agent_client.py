@@ -19,7 +19,7 @@ purpose.
 """
 
 import requests
-from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, log_undated, parse_loose_date, record_call
+from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, log_undated, parse_loose_date, record_call, rank_in_order
 from queries import company_prose_query, industry_prose_query, industry_str
 from datetime import date, datetime, timezone
 import json
@@ -114,7 +114,7 @@ def parse_perplexity_responses(perplexity_content: list, query_context: str) -> 
                 "published_by": "",
                 "document_url": item.get('document_url', 'unknown'),
             })
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 
 def extract_message_text(response: dict) -> str:

@@ -581,6 +581,7 @@ Both CSVs share the same columns:
 | `document_url` | URL of the article |
 | `summary_text` | Provider-supplied summary or scraped text |
 | `relevance_score` | Provider's own relevance score; blank where it supplies none (only Tavily's is meaningful). Reported, never used to filter |
+| `rank` | Position in the provider's own result list (1 = first), before the client re-sorts by date. Since 2026-12-09; blank in earlier runs |
 
 Error rows have `headline = "*** ERROR ***"` and are counted separately in the analysis — they are a signal of provider reliability.
 

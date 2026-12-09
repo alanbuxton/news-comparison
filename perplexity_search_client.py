@@ -1,5 +1,5 @@
 import requests
-from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, record_call
+from utils import PERPLEXITY_API_KEY, MIN_DATE, MAX_DATE, log_error, record_call, rank_in_order
 from queries import company_keyword_query, industry_keyword_query
 from datetime import date, datetime, timezone
 
@@ -26,7 +26,7 @@ def perplexity_response_to_articles(response, query_context: str):
         log_error(PROVIDER_NAME, "PARSE_RESPONSE", query_context, str(e), response)
         return []
     articles = [item_to_article(item, query_context) for item in results]
-    return sorted(articles, key=lambda x: x.get("published_date", ""), reverse=True)
+    return sorted(rank_in_order(articles), key=lambda x: x.get("published_date", ""), reverse=True)
 
 def item_to_article(item: dict, query_context: str):
     try:

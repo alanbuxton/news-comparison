@@ -198,7 +198,10 @@ def write_articles_to_csv(csv_writer, company=None, industry=None, industry_cont
                 # to drop rows, so the analysis can report what a provider
                 # thought of results it returned anyway.
                 'relevance_score': article.get('relevance_score', '')
-                    if article.get('relevance_score') is not None else ''
+                    if article.get('relevance_score') is not None else '',
+                # Position in the provider's own list (utils.rank_in_order);
+                # the rows above are date-sorted.
+                'rank': article.get('rank', ''),
             }
             csv_writer.writerow(row)
 
@@ -339,7 +342,7 @@ def run_comparison(prefix: str, output_dir: str = 'results', clients: dict | Non
     csv_headers = [
         'company', 'industry', 'industry_context', 'location', 'provider', 'headline', 
         'published_by', 'publisher_domain', 'published_date', 'published_date_clean', 
-        'activity_type', 'document_url', 'summary_text', 'relevance_score'
+        'activity_type', 'document_url', 'summary_text', 'relevance_score', 'rank'
     ]
     
     # Write companies results
