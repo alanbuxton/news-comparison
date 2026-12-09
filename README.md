@@ -8,7 +8,7 @@ Providers currently in the comparison:
 - [Linkup](https://linkup.so)
 - [Perplexity](https://perplexity.ai) *(two entries: Search API and Agent API)*
 - [Syracuse](https://syracuse.1145.am) *(author's project)*
-- [Tavily](https://tavily.com) *(left out of runs since 2026-09-06 as a consistently poor performer for this use case)*
+- [Tavily](https://tavily.com) *(left out of runs from 2026-09-06 to 2026-11-28 as a consistently poor performer for this use case; back from 2026-12-09 at its standard tier, under the current scoring)*
 
 ## How it works
 
@@ -100,6 +100,22 @@ Perplexity Agent 1st in both query types.
 
 - **Companies:** **Use Perplexity Agent** — it clears the bar comfortably with final 8.7, precision 9.1, no caps engaged and zero control-company false positives.
 - **Industries:** **Use Perplexity Agent** — it clears the bar with final 8.0, precision 7.1, no caps engaged and the cleanest metadata in the run.
+
+**Re-analysed 2026-12-09 with the misdate check.** Every returned URL was checked against independent evidence of its date: the page's own date, the Wayback Machine's first capture, or a date in the URL. A row counts as *misdated* when that evidence shows the article existed more than 7 days before the date the provider gave. Misdated rows cost precision (when the real date is outside the window), metadata and trust. The ranks above are unchanged, but the gaps at the top narrowed. The scores above are from the original analysis, not this one.
+
+| Provider | Companies: misdated rows | final (was) | Industries: misdated rows | final (was) |
+|---|---|---|---|---|
+| Perplexity Agent | 8 of 210 (4%) | 7.93 (8.7) | 5 of 139 (4%) | 7.25 (8.0) |
+| Syracuse | 0 of 327 | 7.86 (7.5) | 0 of 266 | 6.38 (6.3) |
+| Linkup | 2 of 228 | 6.08 (6.2) | 2 of 115 | 3.92 (4.2) |
+| Exa | 1 of 840 | 4.92 (4.8) | 1 of 400 | 7.04 (7.0) |
+| Perplexity Search | 13 of 657 (2%) | 3.6 (3.7) | 4 of 348 | 3.69 (3.6) |
+
+- The Perplexity Agent re-dated older articles as November 2026: three 2025 Economic Times stories under HPCL Mittal Energy, and Economic Times packaging stories from 2021 and 2025 and a 2024 C.H. Robinson sale under industry topics. This caps its trust score at 4.3 (companies) and 4.6 (industries).
+- Perplexity Search did the same, for example a 2017 Economic Times story on Jindal Poly Films dated 2026-10-25.
+- Syracuse had no misdated rows. Exa and Linkup had one or two each, all within weeks of the real date except one Exa industry row: a 2025 BusinessMirror molasses story.
+- After the penalty, Perplexity Agent and Syracuse are within noise of each other on companies: the Agent stays ahead in 56% of resamples. On industries the Agent and Exa are within noise too (77%).
+- The check is a floor: rows whose page could not be fetched and was not archived cost nothing. See [claude-companies-20261209-010950.md](results/2026-11-28/AI-analysis/claude-companies-20261209-010950.md) and [claude-industries-20261209-010950.md](results/2026-11-28/AI-analysis/claude-industries-20261209-010950.md) for every misdated row.
 
 
 #### 2026-10-25
