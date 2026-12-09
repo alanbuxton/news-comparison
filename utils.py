@@ -164,6 +164,14 @@ def rank_in_order(articles: list[dict]) -> list[dict]:
     return articles
 
 
+# Providers whose price depends on how many results a call returns, keyed by
+# client name: (results included in the base price, USD per extra result).
+# Exa: $7 / 1k requests covers 10 results, then $1 / 1k per result above 10
+# (exa.ai/pricing, checked 2026-12-08, auto). analyse.cost_at_k uses it to price
+# a provider's top 5 / 10 / 20 from one 20-result call. Perplexity Search and
+# Tavily charge per request whatever the count, so they are not listed.
+RESULT_COUNT_PRICING = {"Exa": (10, 0.001)}
+
 USAGE_LOG_NAME = "usage.jsonl"
 _provider_label = None
 

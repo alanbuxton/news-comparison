@@ -70,6 +70,16 @@ per *useful* query: one whose results could be fed into a pipeline unfiltered
 (at least one clean row, and at least two-thirds of the rows shown clean).
 Spend never affects a score.
 
+How many results to ask for is the caller's choice, and for a ranked search
+engine the later results are where the junk is. Every row records its position
+in the provider's own list (`rank`), so the analysis also scores each
+provider's top 5, 10 and 20 from the same call and prices them (Exa charges per
+result above 10; the others charge per call). The *Result count* section and
+its `cost-quality-*.svg` chart show cost per query against the share of useful
+queries at each count. Providers with no price appear as a line, with the
+price per call at which they would match each point. This section is reported,
+not scored.
+
 To also see what paying more buys, run a tier sweep:
 
 ```sh

@@ -239,6 +239,24 @@ so it is not handicapped on `coverage`. Exa's own ranking is worth respecting �
 70% on-target at ranks 1-5 decaying to 23% at 41-50 — and at 50 you also pay
 Exa for every result past the tenth.
 
+**Why rows carry the provider's rank, and the report scores top 5 / 10 / 20:**
+asking every provider for 20 penalised the ranked engines twice. Their tail is
+where the wrong-entity padding sits (Exa's own ranking: 70% on-target at ranks
+1–5), so precision and the useful-query rate fall, and Exa charges $1 / 1k per
+result above 10, so 20 results cost $0.017 against $0.007 at 10, its default.
+Every client used to sort by date, which threw the provider's order away, so a
+smaller request could not be simulated from saved data. Since 2026-12-09
+`utils.rank_in_order` numbers each result in the provider's order before the
+client sorts, the CSV has a `rank` column, `row_metrics(top_k=…)` keeps only a
+provider's first *k*, and `cost_at_k` reprices from
+`utils.RESULT_COUNT_PRICING` (Exa only; the others charge per request). The
+report's *Result count* section and `cost-quality-{kind}-{ts}.svg` show cost
+per query against useful-query share for each provider at 5, 10 and 20, and,
+for a provider with no price (Syracuse), the per-call price at which it would
+match each point. The scores stay at the full list: this is a buyer's view,
+not a rescoring. It assumes asking for *k* returns the provider's top *k* of a
+20-result call. That is plausible for a ranked index, but untested.
+
 **Why Tavily is back at `basic`:** it was dropped after the 2026-09-06 run
 for poor results, which an earlier bug in this repo (dates dropped) and the
 older rubric partly explain. It rejoins from 2026-12-09 at `search_depth=basic`

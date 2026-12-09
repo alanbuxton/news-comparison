@@ -1749,3 +1749,68 @@ class TestMisdatePenalties:
         annotate_misdates(rows, {"https://a.com/x/0": _ok("2021-01-01")}, REF)
         text = format_companies_data(rows, {"Perplexity Agent": "B"}, 20, REF)
         assert "MISDATED: page 2021-01-01" in text and "misdated: 1" in text
+
+
+# ---------------------------------------------------------------------------
+# Result count: each provider's top 5 / 10 / 20 from its own rank, repriced.
+# ---------------------------------------------------------------------------
+
+from analyse import cost_at_k, top_k_table, top_k_md, cost_quality_svg, has_ranks
+
+
+def _ranked(company, n, provider="Exa"):
+    rows = [_crow(company, f"https://r.com/{company}/{i}", provider=provider,
+                  headline=f"{company} story {i}") for i in range(1, n + 1)]
+    for i, r in enumerate(rows, 1):
+        r["rank"] = str(i)
+    return rows
+
+
+class TestTopK:
+    def test_top_k_keeps_only_the_providers_first_k(self):
+        rows = _ranked("Acme", 4)
+        groups = _groups(rows)
+        # Provider's ranks 1-2 on target, 3-4 wrong entity (labels in row order).
+        labels = _labels(A={"Acme": ["on_target", "on_target", "wrong_entity", "wrong_entity"]})
+        full = row_metrics(groups, {}, labels, REF, 20, ["Acme"])["A"]
+        top2 = row_metrics(groups, {}, labels, REF, 20, ["Acme"], top_k=2)["A"]
+        assert (full["precision"], full["useful"]) == (5.0, 0)
+        assert (top2["precision"], top2["useful"], top2["labelled_rows"]) == (10.0, 1, 2)
+
+    def test_rows_without_rank_are_kept(self):
+        rows = [_crow("Acme", "https://a.com/1")]
+        m = row_metrics(_groups(rows), {}, _labels(A={"Acme": ["on_target"]}), REF, 20,
+                        ["Acme"], top_k=5)["A"]
+        assert m["labelled_rows"] == 1 and not has_ranks(_groups(rows))
+
+    def test_exa_repriced_per_result_above_ten(self):
+        st = {"calls": 2, "failed": 0, "unpriced": 0, "cost_usd": 0.034,
+              "client": "Exa", "n_results": [20, 20]}
+        assert cost_at_k(st, 20) == pytest.approx(0.034)
+        assert cost_at_k(st, 10) == pytest.approx(0.014)
+        assert cost_at_k(st, 5) == pytest.approx(0.014)
+
+    def test_per_request_pricing_unchanged_and_unknown_counts(self):
+        flat = {"calls": 1, "failed": 0, "unpriced": 0, "cost_usd": 0.005,
+                "client": "Perplexity Search", "n_results": [None]}
+        assert cost_at_k(flat, 5) == 0.005
+        exa = {**flat, "client": "Exa", "cost_usd": 0.017}
+        assert cost_at_k(exa, 5) is None
+        assert cost_at_k({"calls": 1, "failed": 0, "unpriced": 1, "cost_usd": 0.0}, 5) is None
+
+    def test_break_even_for_unpriced_provider(self):
+        rows = _ranked("Acme", 1) + _ranked("Acme", 1, provider="Perplexity Agent")
+        labels = _labels(A={"Acme": ["on_target"]}, B={"Acme": ["on_target"]})
+        topk = {k: row_metrics(_groups(rows), {}, labels, REF, 20, ["Acme", "Beta"], top_k=k)
+                for k in (5, 20)}
+        usage = {"Exa": {"companies": {"calls": 2, "failed": 0, "unpriced": 0, "cost_usd": 0.02,
+                                       "client": "Exa", "n_results": [1, 0]}}}
+        table = top_k_table(topk, usage, {"A": "Exa", "B": "Perplexity Agent"}, "companies", 2)
+        md = top_k_md(table, "companies", 2, "chart.svg")
+        # Exa: $0.02 for 1 useful of 2 queries; the Agent (unpriced) is also
+        # useful on 1 of 2, so it matches at $0.02 x 1/2 = $0.01 per call.
+        exa20 = next(l for l in md.splitlines() if l.startswith("| Exa | 20"))
+        assert "$0.0200" in exa20 and exa20.rstrip().endswith("$0.0100 |")
+        assert "Perplexity Agent matches at" in md and "chart.svg" in md
+        svg = cost_quality_svg(table, "companies")
+        assert svg.startswith("<svg") and "Perplexity Agent: price not set" in svg

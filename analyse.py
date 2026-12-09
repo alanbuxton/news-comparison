@@ -17,6 +17,7 @@ Usage:
 import argparse
 import csv
 import json
+import math
 import os
 import random
 import re
@@ -32,6 +33,7 @@ import anthropic
 from dotenv import load_dotenv
 from utils import publisher_domain
 import url_checks
+import utils
 
 load_dotenv()
 
@@ -1120,6 +1122,14 @@ def label_rows(
     return out
 
 
+def _rank(art: dict) -> int | None:
+    """The provider's own position for a row (utils.rank_in_order), or None."""
+    try:
+        return int(art.get("rank") or "")
+    except (TypeError, ValueError):
+        return None
+
+
 def row_metrics(
     data: dict[str, dict[str, list[dict]]],
     controls: dict[str, dict[str, list[dict]]],
@@ -1128,8 +1138,14 @@ def row_metrics(
     max_articles: int,
     queried: list[str] | None = None,
     mkt_allowance: int = 0,
+    top_k: int | None = None,
 ) -> dict[str, dict]:
     """Per provider: precision and coverage computed from the row labels.
+
+    With `top_k`, only rows the provider itself ranked in its first `top_k`
+    count (its `rank` column), as if the call had asked for that many: how the
+    analysis measures result count without another call. Rows with no rank
+    (runs before 2026-12-09) are always kept.
 
     A row is *clean* if labelled on_target and not otherwise disqualified by a
     harness flag (duplicate, stale, undated, market report, not-news) — the same
@@ -1162,8 +1178,13 @@ def row_metrics(
             mkt_seen = 0
             labels = row_labels.get(label, {}).get(name) or [None] * len(shown)
             clean_here = 0
+            labelled_here = 0
+            kept_rows = 0
             wrong_about: list[str] = []
             for art, gid, entry in zip(shown, groups, labels):
+                if top_k is not None and (_rank(art) or 0) > top_k:
+                    continue
+                kept_rows += 1
                 is_dup = gid in first_seen
                 first_seen.add(gid)
                 is_mkt = _is_market_report(art)
@@ -1178,6 +1199,7 @@ def row_metrics(
                 if entry is None:
                     counts["unlabelled"] += 1
                     continue
+                labelled_here += 1
                 counts[entry["label"]] += 1
                 if len(set(entry.get("votes") or ())) > 1:
                     counts["split"] += 1
@@ -1189,21 +1211,20 @@ def row_metrics(
                     else:
                         clean_here += 1
             counts["clean"] += clean_here
-            per_item[name] = {
-                "clean": clean_here,
-                "labelled": sum(1 for e in labels if e is not None),
-            }
+            per_item[name] = {"clean": clean_here, "labelled": labelled_here}
             if clean_here:
                 answered.append(name)
-            elif any(labels):
+            elif labelled_here:
                 padded.append({
                     "item": name,
-                    "rows": len(shown),
+                    "rows": kept_rows,
                     "about": sorted(set(wrong_about))[:4],
                 })
         control_hits = []
         for name, arts in sorted(controls.get(label, {}).items()):
             real = _real_rows(arts)
+            if top_k is not None:
+                real = [a for a in real if (_rank(a) or 0) <= top_k]
             if real:
                 control_hits.append({
                     "item": name,
@@ -1588,12 +1609,16 @@ def load_usage(results_dir: str) -> dict[str, dict[str, dict]]:
             kind = "companies" if e.get("query_context", "").startswith("company=") else "industries"
             st = out.setdefault(e["provider"], {}).setdefault(kind, {
                 "calls": 0, "failed": 0, "cost_usd": 0.0, "unpriced": 0,
-                "tiers": [], "sources": [],
+                "tiers": [], "sources": [], "client": e.get("client"),
+                # Results per successful call, for repricing at a smaller
+                # result count (cost_at_k). None where the log has no count.
+                "n_results": [],
             })
             st["calls"] += 1
             if not e.get("ok"):
                 st["failed"] += 1
                 continue
+            st["n_results"].append(e.get("n_results"))
             if e.get("cost_usd") is None:
                 st["unpriced"] += 1
             else:
@@ -1660,6 +1685,207 @@ def spend_md(
             f"| {_usd(per_useful)} | {source} |"
         )
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Result count: what each provider's top 5 / 10 / 20 is worth and costs
+# ---------------------------------------------------------------------------
+
+# A caller chooses how many results to ask for, and for a ranked engine the
+# tail is where the junk is. Scoring every provider only at the count the
+# harness happened to request penalises the engines that return 20 on both
+# quality and (for Exa) price. Since 2026-12-09 every row carries the
+# provider's own rank, so one call is scored at each of these counts.
+TOP_K = (5, 10, 20)
+
+
+def has_ranks(groups: dict[str, dict[str, list[dict]]]) -> bool:
+    return any(_rank(a) is not None
+               for items in groups.values() for arts in items.values() for a in arts)
+
+
+def cost_at_k(st: dict, k: int) -> float | None:
+    """What the calls in usage stats `st` would have cost asking for `k`
+    results. Unchanged for per-request pricing; for a provider in
+    utils.RESULT_COUNT_PRICING, the extra-result charge above `k` is taken
+    off each call. None if unpriced, or if the result counts are not logged."""
+    if not st or st["calls"] - st["failed"] - st["unpriced"] <= 0:
+        return None
+    rule = utils.RESULT_COUNT_PRICING.get(st.get("client"))
+    if rule is None:
+        return st["cost_usd"]
+    included, per_extra = rule
+    counts = st.get("n_results") or []
+    if any(n is None for n in counts):
+        return None
+    saving = sum(per_extra * (max(0, n - included) - max(0, min(n, k) - included))
+                 for n in counts)
+    return max(0.0, st["cost_usd"] - saving)
+
+
+def top_k_table(
+    topk: dict[int, dict[str, dict]], usage: dict, label_to_provider: dict,
+    kind: str, n_queries: int,
+) -> list[dict]:
+    """One entry per provider and result count: rows, precision, useful
+    queries and their share of every query asked (controls included), and
+    cost per query and per useful query at that count."""
+    out = []
+    for k, metrics in sorted(topk.items()):
+        for label, m in metrics.items():
+            provider = label_to_provider.get(label, label)
+            st = usage.get(provider, {}).get(kind)
+            cost = cost_at_k(st, k) if st else None
+            calls = st["calls"] if st else 0
+            out.append({
+                "provider": provider, "k": k, "rows": m["labelled_rows"],
+                # False only when the provider has no price at all; a priced
+                # provider whose cost cannot be repriced to k just has no cost.
+                "priced": bool(st) and st["calls"] - st["failed"] - st["unpriced"] > 0,
+                "precision": m["precision"], "answered": m["answered"],
+                "useful": m["useful"],
+                "useful_share": m["useful"] / n_queries if n_queries else 0.0,
+                "cost_per_query": cost / calls if cost is not None and calls else None,
+                "cost_per_useful": cost / m["useful"] if cost is not None and m["useful"] else None,
+            })
+    return out
+
+
+def top_k_md(table: list[dict], kind: str, n_queries: int, svg_name: str | None = None) -> str:
+    """Markdown for the result-count section. Providers with no price get a
+    break-even column each: the price per call at which they would match that
+    row's cost per useful query, from their own full list."""
+    if not table:
+        return ""
+    words = _KIND_WORDS[kind]
+    k_max = max(r["k"] for r in table)
+    unpriced = sorted({r["provider"] for r in table if not r["priced"]})
+    full = {r["provider"]: r for r in table if r["k"] == k_max}
+    lines = [
+        "## Result count: top 5 / 10 / 20 (harness — reported, not scored)",
+        "",
+        "Each provider's rows cut to its own first *k* results, as if the call had asked "
+        f"for *k* — the same labels, flags and *useful* rule as above, over all {n_queries} "
+        f"{words['items']} queried"
+        + (" (controls included)" if kind == "companies" else "")
+        + ". Exa's cost is repriced to *k* results; the others charge per call whatever "
+        "the count. A provider that returns fewer than *k* results is the same at every "
+        "larger *k*. The scores above are at the full list; this table is not scored.",
+        "",
+    ]
+    if svg_name:
+        lines += [f"![Cost per query against share of useful {words['items']}, "
+                  f"per provider and result count]({svg_name})", ""]
+    head = ("| Provider | top k | rows | precision | answered | useful | useful share "
+            "| per query | per useful query |")
+    sep = "|---|---|---|---|---|---|---|---|---|"
+    for u in unpriced:
+        head += f" {u} matches at |"
+        sep += "---|"
+    lines += [head, sep]
+    for r in sorted(table, key=lambda r: (r["provider"], r["k"])):
+        row = (f"| {r['provider']} | {r['k']} | {r['rows']} | {r['precision']} | {r['answered']} "
+               f"| {r['useful']} | {r['useful_share']:.0%} | {_usd(r['cost_per_query'])} "
+               f"| {_usd(r['cost_per_useful'])} |")
+        for u in unpriced:
+            be = None
+            if r["cost_per_useful"] is not None and full.get(u) and n_queries:
+                be = r["cost_per_useful"] * full[u]["useful"] / n_queries
+            row += f" {_usd(be)} |"
+        lines.append(row)
+    if unpriced:
+        lines += ["", "*matches at*: the price per call at which that provider, as it "
+                  f"answered at its full list, would cost the same per useful {words['item']} "
+                  "as the row's provider at that result count."]
+    return "\n".join(lines) + "\n"
+
+
+def cost_quality_svg(table: list[dict], kind: str) -> str:
+    """Scatter of cost per query (x) against share of useful queries (y), one
+    line per provider through its top-k points. Providers with no price are a
+    dashed horizontal line at their full-list share. Colours and marker shapes
+    follow history.py, so a provider looks the same on every chart."""
+    import history as H
+    words = _KIND_WORDS[kind]
+    W, Hh, ML, MR, PT, PB = 760, 460, 64, 190, 92, 52
+    PW, PH = W - ML - MR, Hh - PT - PB
+    names = [n for n, _ in H.PROVIDERS]
+    base = lambda p: p.split(" (")[0]
+    slot = lambda p: (names.index(base(p)) if base(p) in names else len(names) - 1)
+    priced = [r for r in table if r["cost_per_query"] is not None]
+    unpriced = {r["provider"]: r for r in table
+                if not r["priced"] and r["k"] == max(x["k"] for x in table)}
+    # Log scale: per-query prices here span more than tenfold.
+    costs = [r["cost_per_query"] for r in priced if r["cost_per_query"] > 0] or [0.001, 0.01]
+    lo = 10 ** math.floor(math.log10(min(costs)))
+    hi = max(10 ** math.ceil(math.log10(max(costs))), lo * 10)
+    span = math.log10(hi) - math.log10(lo)
+    X = lambda v: ML + PW * (math.log10(max(v, lo)) - math.log10(lo)) / span
+    Y = lambda s: PT + PH * (1 - s)
+    title = f"{kind.capitalize()}: cost per query against useful {words['items']}"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {Hh}" width="{W}" '
+           f'height="{Hh}" role="img" aria-labelledby="title">',
+           f"<style>{H.style()}</style>",
+           f'<rect class="bg" width="{W}" height="{Hh}" rx="6"/>',
+           f'<text id="title" class="t1" x="16" y="28" font-size="16" font-weight="600">'
+           f'{H.esc(title)}</text>',
+           f'<text class="t2" x="16" y="48" font-size="12">Points are each provider\'s top 5, '
+           f'10 and 20 results. Up and to the left is better.</text>']
+    for i in range(5):
+        s = i / 4
+        out.append(f'<line class="grid" x1="{ML}" y1="{Y(s):.1f}" x2="{ML+PW}" y2="{Y(s):.1f}"/>')
+        out.append(f'<text class="t3" x="{ML-8}" y="{Y(s)+4:.1f}" font-size="11" '
+                   f'text-anchor="end">{s:.0%}</text>')
+    decade = lo
+    while decade <= hi * 1.0001:
+        for m in (1, 2, 5):
+            v = decade * m
+            if v > hi * 1.0001:
+                break
+            out.append(f'<line class="grid" x1="{X(v):.1f}" y1="{PT}" x2="{X(v):.1f}" '
+                       f'y2="{PT+PH}"/>')
+            out.append(f'<text class="t3" x="{X(v):.1f}" y="{PT+PH+18}" font-size="11" '
+                       f'text-anchor="middle">${v:g}</text>')
+        decade *= 10
+    out.append(f'<text class="t2" x="{ML+PW/2}" y="{Hh-12}" font-size="12" '
+               f'text-anchor="middle">cost per query (USD, log scale)</text>')
+    out.append(f'<text class="t2" x="16" y="{PT-14}" font-size="12">'
+               f'share of {words["items"]} useful</text>')
+    marks, labels = [], []
+    for p, r in sorted(unpriced.items()):
+        cls = f"s{slot(p)+1}"
+        y = Y(r["useful_share"])
+        out.append(f'<line class="{cls} bridge" x1="{ML}" y1="{y:.1f}" x2="{ML+PW}" y2="{y:.1f}"/>')
+        labels.append(f'<text class="t1" x="{ML+PW+8}" y="{y+4:.1f}" font-size="12">'
+                      f'{H.esc(p)}: price not set</text>')
+    by_provider: dict[str, list[dict]] = {}
+    for r in priced:
+        by_provider.setdefault(r["provider"], []).append(r)
+    for p, rs in sorted(by_provider.items()):
+        rs.sort(key=lambda r: r["k"])
+        i = slot(p)
+        cls = f"s{i+1}"
+        if len(rs) > 1:
+            pts = " ".join(f"{X(r['cost_per_query']):.1f},{Y(r['useful_share']):.1f}" for r in rs)
+            out.append(f'<polyline class="{cls} line" points="{pts}"/>')
+        placed: list[tuple[float, float]] = []
+        for r in rs:
+            x, y = X(r["cost_per_query"]), Y(r["useful_share"])
+            tip = (f"{p}, top {r['k']}: {_usd(r['cost_per_query'])} per query, "
+                   f"{r['useful_share']:.0%} useful, {_usd(r['cost_per_useful'])} per useful")
+            marks.append(H.marker(H.SHAPES[i % len(H.SHAPES)], cls, x, y, tip))
+            # k to the left of its marker, skipped where it would overlap one
+            # already placed (points of one provider often stack).
+            if len(rs) > 1 and all(abs(x - px) > 22 or abs(y - py) > 12 for px, py in placed):
+                placed.append((x, y))
+                labels.append(f'<text class="t3" x="{x-10:.1f}" y="{y+4:.1f}" font-size="10" '
+                              f'text-anchor="end">{r["k"]}</text>')
+        last = rs[-1]
+        labels.append(f'<text class="t1" x="{X(last["cost_per_query"])+10:.1f}" '
+                      f'y="{Y(last["useful_share"])+16:.1f}" font-size="12">{H.esc(p)}</text>')
+    out += marks + labels
+    out.append("</svg>")
+    return "\n".join(out)
 
 
 def reference_date_from_results_dir(results_dir: str) -> datetime:
@@ -2946,6 +3172,32 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     companies_spend_md = spend_md(usage, companies_metrics, label_to_provider, "companies")
     industries_spend_md = spend_md(usage, industries_metrics, label_to_provider, "industries")
 
+    # Result count (top 5 / 10 / 20), from the providers' own ranks. Runs
+    # before 2026-12-09 have no rank column and get no section.
+    topk_tables: dict[str, list[dict]] = {}
+    topk_mds: dict[str, str] = {}
+    for kind, groups, ctrl, labels, kw in (
+        ("companies", company_groups, control_groups, row_labels,
+         {"queried": manifest["queried"]}),
+        ("industries", industry_groups, {}, industry_labels,
+         {"mkt_allowance": INDUSTRY_MKT_REPORT_ALLOWANCE}),
+    ):
+        if not has_ranks(groups):
+            continue
+        topk = {k: row_metrics(groups, ctrl, labels, reference_date, max_articles,
+                               top_k=k, **kw) for k in TOP_K}
+        first = next(iter(topk[TOP_K[-1]].values()), {})
+        n_queries = first.get("universe", 0) + (len(manifest["controls"]) if kind == "companies" else 0)
+        table = top_k_table(topk, usage, label_to_provider, kind, n_queries)
+        svg_name = f"cost-quality-{kind}-{timestamp}.svg"
+        if any(r["cost_per_query"] is not None for r in table):
+            with open(os.path.join(ai_dir, svg_name), "w") as f:
+                f.write(cost_quality_svg(table, kind) + "\n")
+        else:
+            svg_name = None
+        topk_tables[kind] = table
+        topk_mds[kind] = top_k_md(table, kind, n_queries, svg_name)
+
     companies_path = os.path.join(ai_dir, f"claude-companies-{timestamp}.md")
     with open(companies_path, "w") as f:
         f.write(f"# Companies Analysis — {timestamp}\n\n")
@@ -2961,6 +3213,9 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
         if companies_spend_md:
             f.write("\n---\n\n")
             f.write(companies_spend_md)
+        if topk_mds.get("companies"):
+            f.write("\n---\n\n")
+            f.write(topk_mds["companies"])
         boot_md = bootstrap_md(companies_bootstrap, companies_scorecard, label_to_provider)
         if boot_md:
             f.write("\n---\n\n")
@@ -2988,6 +3243,9 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
         if industries_spend_md:
             f.write("\n---\n\n")
             f.write(industries_spend_md)
+        if topk_mds.get("industries"):
+            f.write("\n---\n\n")
+            f.write(topk_mds["industries"])
         boot_md = bootstrap_md(industries_bootstrap, industries_scorecard, label_to_provider,
                                "industries")
         if boot_md:
@@ -3011,6 +3269,8 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     industries_scorecard["self_reported_scores"] = industries_scores
     industries_scorecard["row_label_metrics"] = industries_metrics
     industries_scorecard["ranking_uncertainty"] = industries_bootstrap
+    companies_scorecard["result_count"] = topk_tables.get("companies", [])
+    industries_scorecard["result_count"] = topk_tables.get("industries", [])
     # Keyed by real provider name: spend is never shown to the judge.
     for card, metrics, kind in ((companies_scorecard, companies_metrics, "companies"),
                                 (industries_scorecard, industries_metrics, "industries")):
@@ -3019,7 +3279,8 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
             if kind not in k:
                 continue
             useful = metrics.get(provider_to_label.get(p, p), {}).get("useful")
-            card["spend"][p] = {**k[kind], "useful_queries": useful,
+            card["spend"][p] = {**{f: v for f, v in k[kind].items() if f != "n_results"},
+                                "useful_queries": useful,
                                 "useful_clean_share": round(USEFUL_CLEAN_SHARE, 3)}
 
     companies_json_path = os.path.join(ai_dir, f"claude-companies-{timestamp}.json")
