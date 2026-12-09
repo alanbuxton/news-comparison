@@ -239,6 +239,14 @@ so it is not handicapped on `coverage`. Exa's own ranking is worth respecting �
 70% on-target at ranks 1-5 decaying to 23% at 41-50 — and at 50 you also pay
 Exa for every result past the tenth.
 
+**Why Tavily is back at `basic`:** it was dropped after the 2026-09-06 run
+for poor results, which an earlier bug in this repo (dates dropped) and the
+older rubric partly explain. It rejoins from 2026-12-09 at `search_depth=basic`
+(1 credit), like every other provider's standard tier, with `advanced`
+(2 credits, what every earlier run used) in `PREMIUM_TIERS` and
+`LEGACY_TIERS`. Cost is the response's `usage.credits` (`include_usage=True`)
+× Tavily's pay-as-you-go $0.008 per credit (`TAVILY_USD_PER_CREDIT`).
+
 **Why `relevance_score` is recorded but never filtered on:** Tavily returns a
 real relevance score and sorts by it, and it separates cleanly — in a
 12-company probe, none of the 414 results scoring below 0.1 were on-target,

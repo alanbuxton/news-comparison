@@ -132,6 +132,10 @@ def log_error(provider: str, error_type: str, query_context: str, error_message:
 # Update the date and the figure together when a price changes; runs record the
 # price they used, so old runs are not reinterpreted.
 LIST_PRICES_CHECKED = "2026-12-08"
+# docs.tavily.com/documentation/api-credits: "Pay-as-you-go: $0.008 per
+# credit"; monthly plans run $0.0075 down to $0.005. Pay-as-you-go is the price
+# any caller can get, so it is the one used, as for every other provider.
+TAVILY_USD_PER_CREDIT = 0.008
 LIST_PRICES_USD = {
     # docs.linkup.so search overview, "Pricing": structured output carries a
     # $0.001 premium over searchResults. linkup.so/pricing shows only
@@ -141,6 +145,10 @@ LIST_PRICES_USD = {
     # docs.perplexity.ai/getting-started/pricing: $5 / 1k requests (search_type
     # not "fast"), billed per successful request.
     ("Perplexity Search", None): 0.005,
+    # docs.tavily.com/documentation/api-credits: basic 1 credit, advanced 2,
+    # at the pay-as-you-go rate. Used only if a response omits usage.credits.
+    ("Tavily", "basic"): 0.008,
+    ("Tavily", "advanced"): 0.016,
     # Syracuse's published list price. Left unset until there is one: a cost
     # the author of Syracuse chose for this table would not be credible.
     ("Syracuse", None): None,

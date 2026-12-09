@@ -25,11 +25,12 @@ Keys needed:
 | `ANTHROPIC_API_KEY` | Claude (for the analysis step) |
 
 Which providers run, and at which tier, is set by the `CLIENTS` dict in
-`main.py`. Comment a provider out to drop it from a run. Tavily has been left
-out of runs since 2026-09-06.
+`main.py`. Comment a provider out to drop it from a run. Tavily was left out
+of runs from 2026-09-06 and is back from 2026-12-09, at `basic`.
 
 Since 2026-12-08 every provider with tiers runs at its standard, single-pass
-tier: Exa `auto`, Linkup `standard` and Perplexity Agent `fast`. Earlier runs
+tier: Exa `auto`, Linkup `standard`, Perplexity Agent `fast` and Tavily
+`basic`. Earlier runs
 used Linkup `deep` and Perplexity Agent `low`.
 
 ### 2. Run the comparison

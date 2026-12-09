@@ -36,8 +36,9 @@ class Provider:
         return self.client.get_industry_articles_for(industry, industry_context, location, **self.kwargs())
 
 
-# Excluding NewsAPI because it generates too much noise; Tavily was dropped for
-# poor results.
+# Excluding NewsAPI because it generates too much noise. Tavily was dropped
+# after 2026-08 for poor results and is back from 2026-12-09 at its standard
+# tier (basic), under the current rubric.
 # Perplexity ships two different APIs with very different result shapes:
 #   Search — /search, real indexed pages, no publisher field, 20 results max
 #   Agent  — /v1/agent, LLM-synthesised summaries with publisher names
@@ -54,12 +55,13 @@ CLIENTS = {"Exa": Provider(exa_client, "auto"),
            "Perplexity Search": Provider(perplexity_search_client),
            "Perplexity Agent": Provider(perplexity_agent_client, "fast"),
            "Syracuse": Provider(syracuse_client),
-#           "Tavily": Provider(tavily_client),
+           "Tavily": Provider(tavily_client, "basic"),
         }
 
 # Added by --tier-sweep: each tiered provider's multi-step tier, to see what
 # paying more buys. A sweep run is not appended to results/history.csv.
-PREMIUM_TIERS = {"Exa": "deep", "Linkup": "deep", "Perplexity Agent": "medium"}
+PREMIUM_TIERS = {"Exa": "deep", "Linkup": "deep", "Perplexity Agent": "medium",
+                 "Tavily": "advanced"}
 
 
 def tier_sweep_lineup() -> dict:
@@ -74,7 +76,8 @@ def tier_sweep_lineup() -> dict:
 
 
 # The tiers every run before 2026-12-08 used. Their queries.json records none.
-LEGACY_TIERS = {"Exa": "auto", "Linkup": "deep", "Perplexity Agent": "low"}
+LEGACY_TIERS = {"Exa": "auto", "Linkup": "deep", "Perplexity Agent": "low",
+                "Tavily": "advanced"}
 
 
 def provider_for_label(label: str, manifest: dict | None = None) -> Provider | None:

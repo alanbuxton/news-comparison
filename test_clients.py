@@ -301,6 +301,31 @@ class TestReportedCost:
     def test_agent_cost_missing_or_not_usd(self, body):
         assert pxa.response_cost(body) is None
 
+    def test_tavily_credits_priced_per_credit(self):
+        assert tv.response_cost({"usage": {"credits": 2}}) == 0.016
+        assert tv.response_cost({"results": []}) is None
+
+    def test_tavily_search_uses_tier_and_reports_usage(self, monkeypatch, tmp_path):
+        import utils
+        seen = {}
+
+        class FakeClient:
+            def __init__(self, api_key):
+                pass
+
+            def search(self, **kw):
+                seen.update(kw)
+                return {"results": [{"title": "T", "url": "https://x.com/1", "content": "c"}],
+                        "usage": {"credits": 2}}
+
+        monkeypatch.setattr(tv, "TavilyClient", FakeClient)
+        monkeypatch.setattr(tv, "TAVILY_API_KEY", "k")
+        monkeypatch.setattr(utils, "ERROR_LOG_DIR", str(tmp_path / "errors"))
+        tv.get_company_articles_for("Acme", tier="advanced")
+        assert seen["search_depth"] == "advanced" and seen["include_usage"] is True
+        entry = json.loads((tmp_path / "usage.jsonl").read_text().splitlines()[0])
+        assert (entry["tier"], entry["cost_usd"]) == ("advanced", 0.016)
+
     def test_agent_payload_uses_tier(self):
         assert pxa.build_payload("u", "s", "medium")["preset"] == "medium"
         assert pxa.build_payload("u", "s")["preset"] == pxa.DEFAULT_TIER
@@ -320,6 +345,7 @@ class TestLineup:
         assert tiers["Linkup"] == "standard"
         assert tiers["Exa"] == "auto"
         assert tiers["Perplexity Agent"] == "fast"
+        assert tiers["Tavily"] == "basic"
 
     def test_tiers_are_valid_for_their_clients(self):
         for p in main.tier_sweep_lineup().values():
@@ -330,6 +356,7 @@ class TestLineup:
         labels = set(main.tier_sweep_lineup())
         assert {"Linkup (standard)", "Linkup (deep)", "Exa (auto)", "Exa (deep)",
                 "Perplexity Agent (fast)", "Perplexity Agent (medium)",
+                "Tavily (basic)", "Tavily (advanced)",
                 "Syracuse", "Perplexity Search"} == labels
 
     def test_recorded_tier_wins(self):
