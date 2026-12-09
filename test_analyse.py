@@ -1580,7 +1580,7 @@ class TestSpend:
         assert u["Linkup (deep)"]["industries"]["calls"] == 1
         assert u["Exa"]["companies"]["sources"] == ["reported by API"]
 
-    def test_per_clean_row_and_unpriced(self, tmp_path):
+    def test_per_useful_query_and_unpriced(self, tmp_path):
         _write_usage(tmp_path, [
             {"provider": "Exa", "tier": "auto", "query_context": "company=A",
              "ok": True, "cost_usd": 0.02, "cost_source": "response"},
@@ -1590,12 +1590,23 @@ class TestSpend:
              "ok": True, "cost_usd": None},
         ])
         md = spend_md(load_usage(str(tmp_path)),
-                      {"A": {"clean": 4}, "B": {"clean": 3}},
+                      {"A": {"useful": 4}, "B": {"useful": 3}},
                       {"A": "Exa", "B": "Syracuse"})
         exa = next(l for l in md.splitlines() if l.startswith("| Exa"))
         assert "$0.0400" in exa and "$0.0200" in exa and "$0.0100" in exa
         syr = next(l for l in md.splitlines() if l.startswith("| Syracuse"))
         assert "no price set" in syr and "| – |" in syr
+
+    def test_useful_needs_majority_clean(self):
+        from analyse import useful_count
+        per_item = {
+            "all clean": {"clean": 5, "labelled": 5},
+            "two of three": {"clean": 2, "labelled": 3},   # exactly at 2/3: useful
+            "half": {"clean": 5, "labelled": 10},          # mostly-junk tail: not useful
+            "padded": {"clean": 0, "labelled": 20},
+            "unanswered": {"clean": 0, "labelled": 0},
+        }
+        assert useful_count(per_item) == 2
 
     def test_partial_pricing_is_flagged(self, tmp_path):
         _write_usage(tmp_path, [

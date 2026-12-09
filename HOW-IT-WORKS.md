@@ -64,8 +64,10 @@ Every API call is logged with its cost. Exa and Perplexity Agent report their
 own cost in each response, so that figure is used. Linkup and Perplexity Search
 don't, so their list prices are taken from `LIST_PRICES_USD` in `utils.py`
 (dated; update it when a price changes). Syracuse has no list price set yet.
-The analysis reports spend per provider beside the scores. Spend never affects
-a score.
+The analysis reports spend per provider beside the scores, including the cost
+per *useful* query: one whose results could be fed into a pipeline unfiltered
+(at least one clean row, and at least two-thirds of the rows shown clean).
+Spend never affects a score.
 
 To also see what paying more buys, run a tier sweep:
 

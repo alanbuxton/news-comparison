@@ -765,6 +765,12 @@ ROW_LABELS = ("on_target", "name_drop", "wrong_entity", "not_news", "bad_url")
 # many genuinely answered ones in the coverage score.
 PADDED_ITEM_PENALTY = 1.0
 
+# A query is *useful* when its shown rows could feed a pipeline unfiltered: at
+# least one clean row and at least this share of them clean. Spend is reported
+# per useful query, since a buyer pays per call, not per row, and a call whose
+# rows are mostly junk is not worth acting on. Reported only, never scored.
+USEFUL_CLEAN_SHARE = 2 / 3
+
 # The industries rubric counts up to this many market-report pages per topic as
 # useful state-of-market context; only the excess is a false positive. Company
 # queries allow none.
@@ -1244,10 +1250,17 @@ def row_metrics(
             "control_rows": control_rows,
             "labelled_rows": labelled,
             "per_item": per_item,
+            "useful": useful_count(per_item),
             **meta,
             **counts,
         }
     return out
+
+
+def useful_count(per_item: dict[str, dict]) -> int:
+    """Items whose shown rows meet USEFUL_CLEAN_SHARE (see there)."""
+    return sum(1 for it in per_item.values()
+               if it["clean"] and it["clean"] >= USEFUL_CLEAN_SHARE * it["labelled"] - 1e-9)
 
 
 def apply_row_metrics(
@@ -1608,8 +1621,8 @@ def spend_md(
     label_to_provider: dict, kind: str = "companies",
 ) -> str:
     """Markdown table of each provider's spend for this query kind, with cost
-    per query and per clean row (clean rows from row_metrics). Reported beside
-    the scores, never part of them."""
+    per query and per useful query (useful counts from row_metrics). Reported
+    beside the scores, never part of them."""
     provider_to_label = {v: k for k, v in label_to_provider.items()}
     rows = {p: kinds[kind] for p, kinds in usage.items() if kind in kinds}
     if not rows:
@@ -1622,24 +1635,29 @@ def spend_md(
         + (", including control companies" if kind == "companies" else "")
         + ", and failed calls. Cost is the provider's own "
         "figure where its API reports one, otherwise the list price in `utils.py` "
-        "on the date shown. *Per clean row* divides by the rows counted clean above, "
-        "so it is the price of a usable result. Spend does not enter any score.",
+        "on the date shown. A *useful* query is one whose shown rows could feed a "
+        f"pipeline unfiltered: at least one clean row and at least {USEFUL_CLEAN_SHARE:.0%} "
+        "of them clean. *Per useful query* divides all spend, including calls that "
+        "returned nothing, junk or answers for made-up companies, by those, so it is "
+        "the price of a result worth acting on. Spend does not enter any score.",
         "",
-        "| Provider | tier | calls | failed | spend | per query | per clean row | cost source |",
-        "|---|---|---|---|---|---|---|---|",
+        f"| Provider | tier | calls | failed | spend | per query | useful {words['items']} "
+        "| per useful query | cost source |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for provider in sorted(rows):
         st = rows[provider]
         priced = st["calls"] - st["failed"] - st["unpriced"]
         known = st["cost_usd"] if priced else None
         partial = " ⚠ partial" if priced and st["unpriced"] else ""
-        clean = metrics.get(provider_to_label.get(provider, provider), {}).get("clean")
+        useful = metrics.get(provider_to_label.get(provider, provider), {}).get("useful")
         per_query = known / st["calls"] if known is not None and st["calls"] else None
-        per_clean = known / clean if known is not None and clean else None
+        per_useful = known / useful if known is not None and useful else None
         source = "; ".join(st["sources"]) or "no price set"
         lines.append(
             f"| {provider} | {', '.join(st['tiers']) or '–'} | {st['calls']} | {st['failed']} "
-            f"| {_usd(known)}{partial} | {_usd(per_query)} | {_usd(per_clean)} | {source} |"
+            f"| {_usd(known)}{partial} | {_usd(per_query)} | {'–' if useful is None else useful} "
+            f"| {_usd(per_useful)} | {source} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -2994,8 +3012,15 @@ def run(results_dir: str, output_dir: str | None = None, model: str = DEFAULT_MO
     industries_scorecard["row_label_metrics"] = industries_metrics
     industries_scorecard["ranking_uncertainty"] = industries_bootstrap
     # Keyed by real provider name: spend is never shown to the judge.
-    companies_scorecard["spend"] = {p: k["companies"] for p, k in usage.items() if "companies" in k}
-    industries_scorecard["spend"] = {p: k["industries"] for p, k in usage.items() if "industries" in k}
+    for card, metrics, kind in ((companies_scorecard, companies_metrics, "companies"),
+                                (industries_scorecard, industries_metrics, "industries")):
+        card["spend"] = {}
+        for p, k in usage.items():
+            if kind not in k:
+                continue
+            useful = metrics.get(provider_to_label.get(p, p), {}).get("useful")
+            card["spend"][p] = {**k[kind], "useful_queries": useful,
+                                "useful_clean_share": round(USEFUL_CLEAN_SHARE, 3)}
 
     companies_json_path = os.path.join(ai_dir, f"claude-companies-{timestamp}.json")
     with open(companies_json_path, "w") as f:

@@ -180,9 +180,14 @@ cost, as none of these APIs documents billing for them. Linkup's docs table
 page, which shows only "$0.005 - $0.006"; the docs are used. Syracuse's price
 is deliberately unset until it has a published list price: a figure the author
 of Syracuse chose for this table would not be credible. `analyse.py` writes a
-Spend section after the row-label table (total, per query, per clean row) and a
-`spend` block in the JSON scorecard, both keyed by real provider name, after
-the judge has run. The judge never sees spend.
+Spend section after the row-label table (total, per query, per useful query)
+and a `spend` block in the JSON scorecard, both keyed by real provider name,
+after the judge has run. The judge never sees spend. The unit is the *useful
+query* (`USEFUL_CLEAN_SHARE`: at least one clean row and two-thirds of the
+shown rows clean), not the clean row: a buyer pays per call and acts on the
+whole result set, so a cheap per-row price earned by padding 20 rows with a few
+good ones is not cheap. On 2026-11-28 per clean row put Perplexity Search
+cheapest; per useful query it costs 2-3x the Perplexity Agent.
 
 **Why Linkup's error rates fell in 2026-10:** almost all of them were a bug in
 this repo, like Tavily's dates. Linkup's schema asks for a date-time, but it
