@@ -10,6 +10,7 @@ import syracuse_client as sy
 import linkup_client as lk
 import perplexity_agent_client as pxa
 import tavily_client as tv
+import tinysearch_client as ts
 from utils import set_error_log_dir
 
 
@@ -393,3 +394,96 @@ class TestLineup:
             providers = json.load(f)["providers"]
         assert providers["Linkup"] == {"client": "Linkup", "tier": "standard"}
         assert providers["Syracuse"] == {"client": "Syracuse", "tier": None}
+
+
+# ---------------------------------------------------------------------------
+# TinySearch mapping and paging. No API calls: requests.get is replaced.
+# ---------------------------------------------------------------------------
+
+
+class _FakeResponse:
+    def __init__(self, body, status=200):
+        self._body, self.status_code = body, status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise ts.requests.HTTPError(f"{self.status_code} error")
+
+    def json(self):
+        return self._body
+
+
+def _ts_page(start, n):
+    return {"results": [{"position": i + 1, "title": f"T{start + i}", "url": f"https://x.com/{start + i}",
+                         "snippet": "a\nb", "site_name": "x.com", "date": "2026-12-01",
+                         "publisher": "X News"} for i in range(n)]}
+
+
+class TestTinySearch:
+    @pytest.fixture
+    def calls(self, monkeypatch):
+        sent = []
+        monkeypatch.setattr(ts, "TINYFISH_API_KEY", "test-key\n")
+        monkeypatch.setattr(ts, "record_call", lambda *a, **k: sent.append(("record", k.get("ok"))))
+        return sent
+
+    def test_maps_fields(self):
+        art = ts.item_to_article(_ts_page(0, 1)["results"][0], "ctx")
+        assert art["headline"] == "T0"
+        assert art["summary_text"] == "a b"
+        assert art["published_by"] == "X News"
+        assert art["published_date_clean"].tzinfo is not None
+
+    def test_null_fields_are_blank_not_error(self):
+        art = ts.item_to_article({"title": "T", "url": "https://x.com/1", "snippet": None,
+                                  "date": None, "publisher": None}, "ctx")
+        assert (art["summary_text"], art["published_date"], art["published_by"]) == ("", "", "")
+
+    def test_missing_url_is_error_row(self):
+        assert ts.item_to_article({"title": "T"}, "ctx")["headline"] == "*** ERROR ***"
+
+    def test_one_request_ranked_in_api_order(self, monkeypatch, calls):
+        sent = []
+
+        def fake_get(url, headers, params, timeout):
+            sent.append(params)
+            assert headers["X-API-Key"] == "test-key"
+            return _FakeResponse(_ts_page(0, 10))
+
+        monkeypatch.setattr(ts.requests, "get", fake_get)
+        arts = ts.get_company_articles_for("Acme")
+        assert len(sent) == 1 and "page" not in sent[0]
+        assert sent[0]["domain_type"] == "news"
+        assert sent[0]["query"] == q.company_keyword_query("Acme")
+        assert {a["document_url"]: a["rank"] for a in arts}["https://x.com/0"] == 1
+        assert sorted(a["rank"] for a in arts) == list(range(1, 11))
+        assert calls == [("record", True)]
+
+    def test_failed_request_is_failed_call(self, monkeypatch, calls):
+        monkeypatch.setattr(ts.requests, "get", lambda url, headers, params, timeout: _FakeResponse({}, 401))
+        assert ts.get_company_articles_for("Acme") == []
+        assert calls == [("record", False)]
+
+    def test_key_with_control_character_is_not_sent(self, monkeypatch, calls):
+        monkeypatch.setattr(ts, "TINYFISH_API_KEY", "abc\ndef")
+        monkeypatch.setattr(ts.requests, "get", lambda *a, **k: pytest.fail("called"))
+        assert ts.get_company_articles_for("Acme") == []
+        assert calls == []
+
+    def test_non_dict_results_are_skipped(self, monkeypatch, calls):
+        body = {"results": ["oops", *_ts_page(0, 2)["results"]]}
+        monkeypatch.setattr(ts.requests, "get", lambda url, headers, params, timeout: _FakeResponse(body))
+        assert len(ts.get_company_articles_for("Acme")) == 2
+
+    def test_no_key_makes_no_call(self, monkeypatch):
+        monkeypatch.setattr(ts, "TINYFISH_API_KEY", None)
+        monkeypatch.setattr(ts.requests, "get", lambda *a, **k: pytest.fail("called"))
+        assert ts.get_company_articles_for("Acme") == []
+
+    def test_industry_query_and_date_window(self, monkeypatch, calls):
+        sent = []
+        monkeypatch.setattr(ts.requests, "get",
+                            lambda url, headers, params, timeout: sent.append(params) or _FakeResponse({"results": []}))
+        ts.get_industry_articles_for("PAPER", "", "Europe")
+        assert sent[0]["query"] == q.industry_keyword_query("PAPER", "", "Europe")
+        assert sent[0]["after_date"] < sent[0]["before_date"]

@@ -13,6 +13,7 @@ import linkup_client
 import exa_client
 import newsapi_client
 import tavily_client
+import tinysearch_client
 from examples import (
     industry_location_examples, company_name_examples, company_profiles, make_control_companies,
 )
@@ -56,6 +57,7 @@ CLIENTS = {"Exa": Provider(exa_client, "auto"),
            "Perplexity Agent": Provider(perplexity_agent_client, "fast"),
            "Syracuse": Provider(syracuse_client),
            "Tavily": Provider(tavily_client, "basic"),
+        #    "TinySearch": Provider(tinysearch_client),   # needs TINYFISH_API_KEY
         }
 
 # Added by --tier-sweep: each tiered provider's multi-step tier, to see what

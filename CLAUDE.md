@@ -40,6 +40,7 @@ Commit directly to `main`. Do not create a branch unless asked to.
 | `perplexity_agent_client.py` | Perplexity Agent API wrapper (`/v1/agent`) |
 | `syracuse_client.py` | Syracuse provider wrapper |
 | `tavily_client.py` | Tavily provider wrapper |
+| `tinysearch_client.py` | TinySearch wrapper (commented out in CLIENTS in main.py until a key is set). One request per query: TinySearch has no result-count parameter, so it returns its first page (the docs' example holds 10) where the others are asked for 20. Location is left at the API default (US) |
 | `newsapi_client.py` | NewsAPI wrapper (currently excluded from CLIENTS in main.py) |
 
 Results go to `results/{prefix}/` (companies.csv, industries.csv, queries.json, errors/, AI-analysis/).
@@ -111,7 +112,8 @@ defect. Results from before this fix understate Tavily and are not comparable
 with later runs on the date axis.
 
 **Why `published_by` and `publisher_domain` are separate:** only some APIs
-return a publisher name (Linkup, Syracuse, Perplexity Agent). Exa, Tavily and
+return a publisher name (Linkup, Syracuse, Perplexity Agent, and TinySearch
+for `domain_type=news` results). Exa, Tavily and
 Perplexity Search return none. Exa's client used to synthesise one from
 `netloc` plus `item.author`, which made it look better than Perplexity Search on
 identical underlying data — and `item.author` is unreliable anyway, sometimes a
@@ -634,6 +636,7 @@ LINKUP_API_KEY
 PERPLEXITY_API_KEY
 SYRACUSE_API_KEY
 TAVILY_API_KEY
+TINYFISH_API_KEY
 NEWSAPI_API_KEY
 ANTHROPIC_API_KEY     # required for analyse.py
 ```

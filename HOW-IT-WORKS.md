@@ -21,6 +21,7 @@ Keys needed:
 | `PERPLEXITY_API_KEY` | Perplexity (both Search and Agent) |
 | `SYRACUSE_API_KEY` | Syracuse |
 | `TAVILY_API_KEY` | Tavily |
+| `TINYFISH_API_KEY` | TinySearch (client exists, commented out in `CLIENTS`) |
 | `NEWSAPI_API_KEY` | NewsAPI (client exists but is not run) |
 | `ANTHROPIC_API_KEY` | Claude (for the analysis step) |
 
@@ -40,7 +41,7 @@ uv run python main.py 2026-03-08
 ```
 
 Each provider is asked for news from the last 90 days, at most 20 results per
-query. Alongside the real companies, three made-up companies, with new names each run, are queried as
+query (TinySearch returns one page of up to 10, so its top-20 figures equal its top-10). Alongside the real companies, three made-up companies, with new names each run, are queried as
 controls (see [Controls](#made-up-control-companies)). Results are written to
 `results/2026-03-08/`:
 
